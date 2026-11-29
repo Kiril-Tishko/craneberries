@@ -380,7 +380,13 @@ huggingface.co, about 15 min per hour of audio).
     word in the clip and its context. It holds only the American channels he picked
     (`tools/real-video/index/channels.json`: sitcoms, late-night shows, YouTubers; Nov 24, his wish: court shows,
     Frank Caprio's "Caught in Providence" above all, Judge Judy and Hot Bench, and Steve Harvey: his channel and
-    Family Feud) and grows by itself: a hidden
+    Family Feud. Nov 29, his words: "Sydney Serena is really nice source of clips … she says words clearly and
+    repeats them sometimes", and Good Mythical Morning is "hard to understand most of the times": so `"rank":
+    "clear"` = a channel's clips take their turn first in each search (Sydney Serena and 7 like her, `first`, 100
+    each: Brooke Miccio, bestdressed, Hannah Meloche, Alisha Marie, Haley Pham, Matt D'Avella, Nathaniel Drew:
+    one person talking to the camera about everyday life), `"rank": "low"` = after all the others unless liked, and
+    `"per": 0` = no new videos. Fast talk is not the problem (she speaks ~214 words a minute, as fast as most):
+    one clear voice is; crosstalk and noise are) and grows by itself: a hidden
     scheduled task runs `collect.pl` logged out (no cookies), each channel's longest videos first, one caption
     request a video, a 4-hour rest after every 120 (YouTube said 429 after about 160 twice on Nov 19), about 400-500
     videos a day; if YouTube still pushes back it stops for hours, then goes slower. `perl tools/real-video/index/collect.pl --status` says how far it has got (`--stop`,

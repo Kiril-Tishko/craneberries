@@ -262,6 +262,12 @@ my %keep = map { $_->[0] => 1 } eval { sql("SELECT lid FROM marks WHERE kind IN 
 my %super = map { $_->[0] => 1 } eval { sql("SELECT lid FROM marks WHERE kind='super';") };
 # 0 = ★ super liked, 1 = ♥ liked, 2 = the rest (his wish, Nov 24: super likes before the others of that search).
 sub mark_rank { my $lid = shift; $super{$lid} ? 0 : $keep{$lid} ? 1 : 2 }
+# Channels easy to understand ("rank": "clear" in channels.json; Sydney Serena, his words, Nov 29: "she says words
+# clearly and repeats them sometimes") take their turn first in each round; hard ones ("low": Good Mythical Morning,
+# "hard to understand most of the times") come after all the others. 0 clear, 1 the rest, 2 low.
+my %crank = map { $_->{key} => (($_->{rank} // '') eq 'clear' ? 0 : ($_->{rank} // '') eq 'low' ? 2 : 1) }
+  eval { load_channels("$BIN/channels.json") };
+sub crank { $crank{$_[0] // ''} // 1 }
 my %video;
 for my $r (@rows) {
   my ($lid, $s, $e, $text, $w, $ntext, $ne, $nw, $ns, $k, $vid, $title, $views, $kind, $alive, $checked, $ckey, $cname, $dur) = @$r;
@@ -319,12 +325,14 @@ for my $v (sort { mark_rank($a->{best}{lid}) <=> mark_rank($b->{best}{lid}) || $
 my %by;
 push @{$by{$_->{ckey}}}, $_ for @videos;
 for (values %by) { @$_ = sort { $a->{best}{tier} <=> $b->{best}{tier} || $a->{best}{score} <=> $b->{best}{score} || $b->{views} <=> $a->{views} } @$_ }
-my @order = sort { $by{$a}[0]{best}{tier} <=> $by{$b}[0]{best}{tier} || $by{$a}[0]{best}{score} <=> $by{$b}[0]{best}{score} || @{$by{$b}} <=> @{$by{$a}} } keys %by;
+my @order = sort { crank($a) <=> crank($b) || $by{$a}[0]{best}{tier} <=> $by{$b}[0]{best}{tier} || $by{$a}[0]{best}{score} <=> $by{$b}[0]{best}{score} || @{$by{$b}} <=> @{$by{$a}} } keys %by;
 my @list;
 while (grep { @{$by{$_}} } @order) { for (@order) { push @list, shift @{$by{$_}} if @{$by{$_}} } }
 # Clips he super-liked (★ on the page) come first, then the ones he liked (♥), then the rest; within each, the phrase
-# as typed, then with words between, then other forms (--forms), each in the same order.
-my @ix = sort { mark_rank($list[$a]{best}{lid}) <=> mark_rank($list[$b]{best}{lid}) || $list[$a]{best}{tier} <=> $list[$b]{best}{tier} || $a <=> $b } 0 .. $#list;
+# as typed, then with words between, then other forms (--forms), each in the same order; "low" channels' clips
+# (not liked) after all of those.
+my $low = sub { my $v = $list[shift]; mark_rank($v->{best}{lid}) == 2 && crank($v->{ckey}) == 2 ? 1 : 0 };
+my @ix = sort { mark_rank($list[$a]{best}{lid}) <=> mark_rank($list[$b]{best}{lid}) || $low->($a) <=> $low->($b) || $list[$a]{best}{tier} <=> $list[$b]{best}{tier} || $a <=> $b } 0 .. $#list;
 @list = @list[@ix];
 
 my $from = ($page - 1) * $limit;

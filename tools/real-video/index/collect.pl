@@ -265,7 +265,8 @@ sub list_channel {
 }
 
 # Queues the most-viewed videos of a channel, up to --per-channel.
-sub per_channel { my $key = shift; my $c = first { $_->{key} eq $key } channels(); $c && $c->{per} ? $c->{per} : $opt{per} }
+# "per": 0 = no new videos from this channel (Good Mythical Morning, Nov 29); its fetched ones stay.
+sub per_channel { my $key = shift; my $c = first { $_->{key} eq $key } channels(); $c && defined $c->{per} ? $c->{per} : $opt{per} }
 # The longest video taken from a channel: "max" seconds (a singer's concerts and compilations are left out), else 3 h
 # (chosen "videos" can be any length).
 sub max_len { my $c = shift; $c->{videos} ? 1e9 : $c->{max} || 3 * 3600 }
@@ -737,7 +738,7 @@ sub round {
   update_ytdlp();
   my $old = time - 30 * 86400;
   my %first = map { $_ => 1 } first_keys();
-  my @unlisted = grep { $known->{$_} } map { $_->[0] } sql("SELECT key FROM channels WHERE listed_at IS NULL OR listed_at < $old ORDER BY listed_at IS NOT NULL, listed_at, rowid;");
+  my @unlisted = grep { $known->{$_} && per_channel($_) > 0 } map { $_->[0] } sql("SELECT key FROM channels WHERE listed_at IS NULL OR listed_at < $old ORDER BY listed_at IS NOT NULL, listed_at, rowid;");
   @unlisted = ((grep { $first{$_} } @unlisted), (grep { !$first{$_} } @unlisted));
   my $row = sub { my %v; @v{qw(k id channel tries lines views)} = @{$_[0]}; \%v };
   # Longest videos first (of each channel's most-viewed): one caption request gives up to 3 hours of speech.
