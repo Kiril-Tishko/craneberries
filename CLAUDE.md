@@ -602,8 +602,17 @@ huggingface.co, about 15 min per hour of audio).
     no listening games where the voice says a phrase and she taps a picture; picture taps, building and gaps instead,
     and the voice only plays when she taps a line herself.
   - **Woman / Man / Mixed and Normal / Slow** (Nov 29, his wish; tried on Julia's What a Week! first, then for everyone):
-    `prep.py … --voices` also records the lines slow (0.75; normal is 0.9) and with a man reading the learner's lines
-    (am_michael; the woman then reads the other people's): `audio-fs/`, `audio-m/`, `audio-ms/`, same file names as `audio/`.
+    `prep.py … --voices` also records the lines slow and with a man reading the learner's lines (am_michael; the woman
+    then reads the other people's): `audio-fs/`, `audio-m/`, `audio-ms/`, same file names as `audio/`.
+    **How every recording is made** (Nov 29, after he listened to three test pages; `voice.py`): always at normal speed
+    (0.9) with the full Kokoro model (`kokoro-v1.0.onnx` beside the int8 one); slow = that recording stretched to 0.8
+    afterwards (ffmpeg rubberband, short window, formant preserved: his "less echo" pick; Kokoro's own slow speed warped
+    words like meeting and muddied the start of If sentences); a short silence before and after each clip. Michael
+    overdoes the American tap t ("meeting" sounded like "miring"): his lines say it as a d, except gotta. Every clip is
+    checked by speech recognition (faster-whisper small): a missing or different word gets it recorded again with the
+    other model, then with Eric (am_eric) for a man's line; what still fails is listed in `<work-dir>/voice-check.json`:
+    name those lines in the reply so he plays them once. Subtle warping isn't caught automatically: when he names a word
+    that sounds wrong, add a fix for it in voice.py (like "live" and the tap t).
     The student picks F 👩 / 👨 M / 👩👨 at the bottom of the ☰ menu (student site, menu.js; only on a page that has them;
     no speed buttons, his wish): a second tap on the same line plays it slow, the next normal again. Mixed = the voices swap
     screen by screen, so a dialogue always has two voices (his choice, Nov 29). The woman at normal speed stays the default.
