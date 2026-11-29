@@ -601,6 +601,11 @@ huggingface.co, about 15 min per hour of audio).
     **No voice-led games on kids' pages** (Nov 25, his words: "get rid of AI narrated exercises, they are annoying"):
     no listening games where the voice says a phrase and she taps a picture; picture taps, building and gaps instead,
     and the voice only plays when she taps a line herself.
+  - **Woman / Man / Mixed and Normal / Slow** (Nov 29, his wish; tried on Julia's What a Week! first, then for everyone):
+    `prep.py … --voices` also records the lines slow (0.75; normal is 0.9) and with a man reading the learner's lines
+    (am_michael; the woman then reads the other people's): `audio-fs/`, `audio-m/`, `audio-ms/`, same file names as `audio/`.
+    The student picks them at the bottom of the ☰ menu (student site, menu.js; only on a page that has them); Mixed =
+    each line its own voice, always the same one. The woman at normal speed stays the default.
   - **No lone words in the recordings** (Nov 24, his rule: the voice says about one single word in 10–20 wrong, and he
     can't check every one before a lesson): sound screens and listening games use short phrases ("take the bus" ·
     "my boss"), never a word on its own. When a single word has to stay (a kids' page), name it in the reply so he
