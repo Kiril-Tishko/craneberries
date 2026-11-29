@@ -384,7 +384,7 @@ huggingface.co, about 15 min per hour of audio).
     scheduled task runs `collect.pl` logged out (no cookies), each channel's longest videos first, one caption
     request a video, a 4-hour rest after every 120 (YouTube said 429 after about 160 twice on Nov 19), about 400-500
     videos a day; if YouTube still pushes back it stops for hours, then goes slower. `perl tools/real-video/index/collect.pl --status` says how far it has got (`--stop`,
-    `--start`); after changing anything in `tools/real-video/index/`, run `collect.pl --install` so the task runs
+    `--start`); A hidden "Caption index backup" task (`backup.pl`, Nov 29: he has power cuts half the day) copies the index once a day, keeps the last 2 (`--list`, `--restore`). after changing anything in `tools/real-video/index/`, run `collect.pl --install` so the task runs
     the new copy. Downloading captions breaks YouTube's terms (he chose it for private use), so the index
     (`~/.cache/caption-index/`) never goes in the repo, a page or a commit: only the clip lines saved in `words/`.
     **Then Caption Search** when the index has too few good matches (a rare phrase, a channel it doesn't have) and in
