@@ -18,6 +18,11 @@ Never carry this over to anyone else. For everyone else, Russian- or Polish-look
 errors of Ukrainian, never Russian or Polish. Some lessons are
 recorded on the teacher's phone and catch mostly the teacher's voice: say so and keep the student's
 mistakes list short. The teacher sometimes sends the lesson materials (slides) too.
+**Where she was** (Nov 29, his wish): when the lesson used a page on the student site, her page recorded each screen she
+had open, her taps and typed answers, with the time. Before reading a transcript, run `python3 tools/trail.py <siteCode>
+<YYYY-MM-DD> --transcript <file>` in the lessons repo (attach it as for lesson pages): the transcript with her screens in
+it (▸ lines: what was on the screen, what she was to say, 💡 Hint / Answer taps, "led" when he led). Use it to tell who
+said what and what she was trying to say; a sentence read off the screen is not her own English.
 
 **Students.** English: American for a student whose `brief` says so; for everyone else international English is a
 bit better, but American is fine too (words and spelling). Their notes are **not in this repo, because it is public**: each
