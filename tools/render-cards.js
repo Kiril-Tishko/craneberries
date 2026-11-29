@@ -71,8 +71,8 @@ const body = {
 
   phrases: (c) => kid ? `<div class="kph">${c.items.map((p, i) => `
     <div class="kprow t${(i + 2) % 6}"><span class="kemo md">${esc(p.emoji || '')}</span><span class="kphr">${mark(p.en)}</span></div>`).join('')}</div>`
-    : c.items.some((p) => p.emoji) ? `<ol class="phrases">${c.items.map((p) => p.break ? '<li class="pbreak" aria-hidden="true"></li>' : `
-    <li class="pe"><span class="pemo2">${esc(p.emoji || '')}</span><div class="pet"><span class="ph">${mark(p.en).replace(/\n/g, '<br>')}</span>${p.note ? `<span class="note">${esc(p.note)}</span>` : ''}</div></li>`).join('')}</ol>`
+    : c.items.some((p) => p.emoji || p.svg) ? `<ol class="phrases">${c.items.map((p) => p.break ? '<li class="pbreak" aria-hidden="true"></li>' : `
+    <li class="pe">${p.svg ? `<span class="pemo2 psvg">${p.svg}</span>` : `<span class="pemo2">${esc(p.emoji || '')}</span>`}<div class="pet"><span class="ph">${mark(p.en).replace(/\n/g, '<br>')}</span>${p.note ? `<span class="note">${esc(p.note)}</span>` : ''}</div></li>`).join('')}</ol>`
     : `<ol class="phrases">${c.items.map((p) => `
     <li><span class="ph">${mark(p.en).replace(/\n/g, '<br>')}</span>${p.note ? `<span class="note">${esc(p.note)}</span>` : ''}</li>`).join('')}</ol>`,
 
