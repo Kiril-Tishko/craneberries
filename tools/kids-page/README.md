@@ -1,0 +1,21 @@
+# Kids' picture-slide pages
+
+The format a young student's lesson pages use (the teacher's choice for Vaselina, Nov 16): one card per screen, tabs that
+appear as she goes, tap quizzes, word tiles to build, gaps to type, Robo's mistakes, stories, dialogues to tap, drawing.
+Not `tools/lesson-page`.
+
+1. Write `<work-dir>/decks.js` (TABS + DECKS, like `example-decks.js`; card helpers: quiz_, story_, type_, build_,
+   chat_, show_, rule_; `v: {emo}` or `v: {svg}` for a drawn picture, `anim` for calm movement).
+2. `python3 tools/kids-page/make.py <work-dir> "<Title>" <save-key>` → page without sound.
+3. `node tools/kids-page/lines.js <work-dir>` → phrases.json (the lines to record: dialogue bubbles and examples).
+4. `python3 tools/kids-page/voice.py <work-dir> <kokoro dir>` → page/audio/all.wav + audio-map.js.
+5. `python3 tools/kids-page/make.py <work-dir> "<Title>" <save-key> audio` → the page with sound.
+6. `node tools/kids-page/check.js <work-dir>` → no scrolling at phone / laptop size, no errors; look at the shots.
+7. Publish on the student site from the lessons repo:
+   `python3 tools/add-page.py <work-dir>/page <code> <YYYY-MM-DD>-<name> "<Title>" <emoji> --kids --lesson`,
+   then `node tools/previews.js <code>`, commit, push. When the family laptop can't open the site, also publish
+   `<work-dir>/page/index.html` as a Claude artifact with `files: {"audio/all.wav": …}`.
+
+His rules for these pages (craneberries CLAUDE.md, the student's brief): no voice-led games (the voice plays only when
+she taps a line), no "say it" cards or talk-only prompts, no fetching things, very simple reading, no wrong forms,
+enough cards (Nov 28: "don't make it too short"; about 14 tabs and 100 taps), stories and Robo's mistakes, drawing last.
