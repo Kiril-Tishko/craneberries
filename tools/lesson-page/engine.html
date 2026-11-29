@@ -317,15 +317,16 @@ const xs = (t) => esc(t).replace(/~~(.+?)~~/g, '<s class="no">$1</s>')   // ~~wr
 /* ---------- voice: recorded clips (Kokoro neural voice), browser voice only as a fallback ---------- */
 const AUDIO = /*AUDIO*/{};
 // Other recordings of the same lines (Nov 29, his wish): 'fs' = the woman, slow; 'm' = a man; 'ms' = a man, slow.
-// The student picks Woman / Man / Mixed and Normal / Slow at the bottom of the ☰ menu (the student site's menu.js;
-// kept in the browser: lessons-voice = {v: 'f' | 'm' | 'mix', slow}). Mixed = each line its own voice, the same every time.
+// The student picks F 👩 / 👨 M / 👩👨 (mixed) at the bottom of the ☰ menu (the student site's menu.js; kept in the
+// browser: lessons-voice = {v: 'f' | 'm' | 'mix'}). Mixed = each line its own voice, the same every time.
+// Slow needs no button (his wish): tapping the same line again plays it slow, then normal again, and so on.
 const AUDIO_SETS = /*AUDIOSETS*/[];
 window.LESSON_VOICES = AUDIO_SETS;
-function voicePref(){ try { const p = JSON.parse(localStorage.getItem('lessons-voice') || '{}'); return {v: p.v || 'f', slow: !!p.slow}; } catch (e) { return {v: 'f', slow: false}; } }
-function clipPath(text){
+function voicePref(){ try { const p = JSON.parse(localStorage.getItem('lessons-voice') || '{}'); return {v: p.v || 'f'}; } catch (e) { return {v: 'f'}; } }
+function clipPath(text, slow){
   const p = AUDIO[text];
   if (!p || !AUDIO_SETS.length) return p;
-  const {v, slow} = voicePref();
+  const {v} = voicePref();
   let h = 0; for (const c of text) h = (h * 31 + c.charCodeAt(0)) >>> 0;
   const who = v === 'mix' ? (h % 2 ? 'm' : 'f') : v;
   const set = who === 'm' ? (slow ? 'ms' : 'm') : (slow ? 'fs' : '');
@@ -339,14 +340,15 @@ if ('speechSynthesis' in window){ pickVoice(); speechSynthesis.addEventListener(
 let allBtn = null;
 function allDone(){ if (allBtn){ allBtn.textContent = allBtn.dataset.label; allBtn.classList.remove('on'); allBtn = null; } }
 function stopAll(){ queue = []; allDone(); try { if (clip){ clip.pause(); clip = null; } } catch (e) {} try { speechSynthesis.cancel(); } catch (e) {} }
-function play(text, done){
+function play(text, done, slow){
   if (AUDIO[text]){
-    try { clip = new Audio(clipPath(text)); clip.onended = () => { clip = null; if (done) done(); }; clip.play().catch(() => {}); return; } catch (e) {}
+    try { clip = new Audio(clipPath(text, slow)); clip.onended = () => { clip = null; if (done) done(); }; clip.play().catch(() => {}); return; } catch (e) {}
   }
   fallback(text);
   if (done) setTimeout(done, 1800);
 }
-function say(text){ stopAll(); play(text); }
+let lastSaid = null, lastSlow = false;
+function say(text){ stopAll(); lastSlow = text === lastSaid ? !lastSlow : false; lastSaid = text; play(text, null, lastSlow); }
 function burst(el){   // a few stars fly up from a right answer (fixed position: nothing on the card moves)
   const r = el.getBoundingClientRect();
   ['⭐', '🎉', '✨', '⭐', '✨'].forEach((t, n) => {
