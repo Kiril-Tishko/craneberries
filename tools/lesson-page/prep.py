@@ -10,8 +10,12 @@ the Artifact tool, `root: <work-dir>` and `files` = the list in files.json. Then
 [model-dir] (default: $KOKORO_DIR or <work-dir>/../tts-model) holds the two Kokoro files, see voice.py."""
 import json, os, pathlib, subprocess, sys
 here = pathlib.Path(__file__).parent
-content, title, work = sys.argv[1], sys.argv[2], pathlib.Path(sys.argv[3])
-model = sys.argv[4] if len(sys.argv) > 4 else os.environ.get('KOKORO_DIR', str(work.parent / 'tts-model'))
+# --voices (Nov 29, his wish): also record the woman slow (audio-fs/), a man (audio-m/) and a man slow (audio-ms/), so the
+# student can pick Woman / Man / Mixed and Normal / Slow in the ☰ menu. Same file names in every folder.
+VOICES = '--voices' in sys.argv
+args = [a for a in sys.argv[1:] if a != '--voices']
+content, title, work = args[0], args[1], pathlib.Path(args[2])
+model = args[3] if len(args) > 3 else os.environ.get('KOKORO_DIR', str(work.parent / 'tts-model'))
 (work / 'audio').mkdir(parents=True, exist_ok=True)
 lines = json.loads(subprocess.run(['node', str(here / 'extract.js'), content], capture_output=True, text=True, check=True).stdout)
 lines = [[t, who] for t, who in lines if len(t) >= 3]
@@ -31,8 +35,19 @@ used = {t: amap[t] for t, _ in lines}
 mapf.write_text(json.dumps(amap, ensure_ascii=False))
 whof.write_text(json.dumps(voices, ensure_ascii=False))
 (work / 'used-map.json').write_text(json.dumps(used, ensure_ascii=False))
-subprocess.run([sys.executable, str(here / 'build.py'), content, str(work / 'used-map.json'), title, str(work / 'page.html')], check=True)
-files = [{'path': p} for p in sorted(set(used.values()))]
+sets, extra = [], []
+if VOICES:
+    for st in ('fs', 'm', 'ms'):
+        want = [[t, who] for t, who in lines if not (work / used[t].replace('audio/', f'audio-{st}/', 1)).exists()]
+        if want:
+            todo = work / 'to-record.json'
+            todo.write_text(json.dumps(want, ensure_ascii=False))
+            subprocess.run([sys.executable, str(here / 'voice.py'), str(todo), model, str(work / f'audio-{st}'), str(work / 'set-map.json'), f'audio-{st}', st], check=True)
+        print(st, len(lines) - len(want), 'already recorded;', len(want), 'recorded')
+        sets.append(st)
+        extra += [used[t].replace('audio/', f'audio-{st}/', 1) for t, _ in lines]
+subprocess.run([sys.executable, str(here / 'build.py'), content, str(work / 'used-map.json'), title, str(work / 'page.html'), json.dumps(sets)], check=True)
+files = [{'path': p} for p in sorted(set(used.values()) | set(extra))]
 (work / 'files.json').write_text(json.dumps(files))
-missing = [p for p in used.values() if not (work / p).exists()]
+missing = [f['path'] for f in files if not (work / f['path']).exists()]
 print(len(files), 'clips; missing:', missing)

@@ -2,7 +2,10 @@
 """Record every line of a lesson page with the Kokoro voice.
 
   node tools/lesson-page/extract.js <content.js> > phrases.json
-  python3 tools/lesson-page/voice.py phrases.json <model-dir> <out-dir> <audio-map.json> [prefix]
+  python3 tools/lesson-page/voice.py phrases.json <model-dir> <out-dir> <audio-map.json> [prefix] [set]
+
+[set] = which recording (Nov 29): f (default: the woman reads the learner's lines, a man the others, speed 0.9),
+fs (the same, slow: 0.75), m (swapped: a man reads the learner's lines, the woman the others), ms (m, slow).
 
 <model-dir> holds kokoro-v1.0.int8.onnx and voices-v1.0.bin (from the kokoro-onnx GitHub release
 model-files-v1.0); needs `pip install kokoro-onnx soundfile` and ffmpeg. The learner's lines use af_heart,
@@ -12,8 +15,10 @@ import soundfile as sf
 from kokoro_onnx import Kokoro
 phrases, model, outdir, mapfile = sys.argv[1:5]
 prefix = sys.argv[5] if len(sys.argv) > 5 else 'audio'
+SET = sys.argv[6] if len(sys.argv) > 6 else 'f'
+SPEED = 0.75 if SET.endswith('s') else 0.9
 k = Kokoro(f"{model}/kokoro-v1.0.int8.onnx", f"{model}/voices-v1.0.bin")
-VOICE = {"me": "af_heart", "them": "am_michael"}
+VOICE = {"me": "af_heart", "them": "am_michael"} if SET[0] == 'f' else {"me": "am_michael", "them": "af_heart"}
 def spoken(t):
     t = t.replace("’", "'")
     t = re.sub("[\U0001F000-\U0001FAFF\u2600-\u27BF\u2B00-\u2BFF\uFE0F\u200D]", "", t).strip()   # an emoji is not read out (Nov 27)
@@ -29,8 +34,8 @@ def say(text, voice):
     t = spoken(text)
     if re.search(r"\blive\b", t, re.I) and not LIVE_ADJ.search(t):
         ph = re.sub(r"(?<!\S)l([ˈˌ]?)aɪv(?=[\s?.!,;:]|$)", r"l\1ɪv", k.tokenizer.phonemize(t, "en-us"))
-        return k.create(ph, voice=voice, speed=0.9, lang="en-us", is_phonemes=True)
-    return k.create(t, voice=voice, speed=0.9, lang="en-us")
+        return k.create(ph, voice=voice, speed=SPEED, lang="en-us", is_phonemes=True)
+    return k.create(t, voice=voice, speed=SPEED, lang="en-us")
 out = {}
 pathlib.Path(outdir).mkdir(parents=True, exist_ok=True)
 for text, who in json.load(open(phrases)):
