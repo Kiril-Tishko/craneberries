@@ -348,6 +348,7 @@ function play(text, done, slow){
   if (done) setTimeout(done, 1800);
 }
 let lastSaid = null, lastSlow = false;
+document.addEventListener('lesson-voice', () => { lastSaid = null; });   // a new voice starts at normal speed
 function say(text){ stopAll(); lastSlow = text === lastSaid ? !lastSlow : false; lastSaid = text; play(text, null, lastSlow); }
 function burst(el){   // a few stars fly up from a right answer (fixed position: nothing on the card moves)
   const r = el.getBoundingClientRect();
