@@ -387,7 +387,9 @@ huggingface.co, about 15 min per hour of audio).
     that he ♥ / ★ liked, pulled toward the average (24% on Nov 29) while there are few. In a search the channels take
     turns in order of score x the line's length (his likes: 1-4 words 22%, 5-8 19%, longer 11%); in the queue a
     channel 1.3x the average gets two videos a round, one under 0.7x (15+ clips watched) one every third round
-    ("first" channels as before). It updates itself with every like. `"rank": "clear"` starts a channel at 1.6x the
+    ("first" channels as before). It updates itself with every like. `"credit": 1.5` multiplies a channel's score
+    (the court shows, Family Feud and Steve Harvey, Nov 29, his words: "give them more credit because I asked", a
+    student likes them; "you don't have to keep them first": so no longer `first`; "that's for now"). `"rank": "clear"` starts a channel at 1.6x the
     average (Sydney Serena and 7 like her, `first`, 100 each: Brooke Miccio, bestdressed, Hannah Meloche, Alisha Marie,
     Haley Pham, Matt D'Avella, Nathaniel Drew: one person talking to the camera about everyday life), `"low"` at 0.4x
     and after all the others unless liked; `"per": 0` = no new videos. Nov 29: sitcoms and talk-to-camera YouTubers

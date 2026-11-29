@@ -238,12 +238,15 @@ sub channel_scores {
   my ($W, $L) = (0, 0); $W += $_ for values %w; $L += $_ for values %l;
   my $avg = $W >= 50 ? $L / $W : 0.2;
   my %rank = map { $_->{key} => $_->{rank} // '' } @channels;
+  # "credit": a show he asked for (Nov 29, the court shows and Steve Harvey: "give them more credit because I asked")
+  # counts this many times its share.
+  my %credit = map { $_->{key} => $_->{credit} || 1 } @channels;
   my %score;
   for my $k (keys %rank, keys %w) {
     next if $score{$k};
     my $guess = $rank{$k} && $rank{$k} eq 'clear' ? $avg * 1.6 : $rank{$k} && $rank{$k} eq 'low' ? $avg * 0.4 : $avg;
     my ($wn, $ln) = ($w{$k} // 0, $l{$k} // 0);
-    $score{$k} = {rate => ($ln + 10 * $guess) / ($wn + 10), watched => $wn, liked => $ln};
+    $score{$k} = {rate => ($credit{$k} // 1) * ($ln + 10 * $guess) / ($wn + 10), watched => $wn, liked => $ln};
   }
   (\%score, $avg);
 }
