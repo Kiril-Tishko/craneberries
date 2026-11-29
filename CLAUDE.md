@@ -381,12 +381,19 @@ huggingface.co, about 15 min per hour of audio).
     (`tools/real-video/index/channels.json`: sitcoms, late-night shows, YouTubers; Nov 24, his wish: court shows,
     Frank Caprio's "Caught in Providence" above all, Judge Judy and Hot Bench, and Steve Harvey: his channel and
     Family Feud. Nov 29, his words: "Sydney Serena is really nice source of clips … she says words clearly and
-    repeats them sometimes", and Good Mythical Morning is "hard to understand most of the times": so `"rank":
-    "clear"` = a channel's clips take their turn first in each search (Sydney Serena and 7 like her, `first`, 100
-    each: Brooke Miccio, bestdressed, Hannah Meloche, Alisha Marie, Haley Pham, Matt D'Avella, Nathaniel Drew:
-    one person talking to the camera about everyday life), `"rank": "low"` = after all the others unless liked, and
-    `"per": 0` = no new videos. Fast talk is not the problem (she speaks ~214 words a minute, as fast as most):
-    one clear voice is; crosstalk and noise are) and grows by itself: a hidden
+    repeats them sometimes", and Good Mythical Morning is "hard to understand most of the times"; then "analyze my
+    likes and figure out which channels are the most useful so I get better results". So **his likes steer it**
+    (`channel_scores` in CaptionIndex.pm): a channel's score = the share of its clips he played on the page or liked
+    that he ♥ / ★ liked, pulled toward the average (24% on Nov 29) while there are few. In a search the channels take
+    turns in order of score x the line's length (his likes: 1-4 words 22%, 5-8 19%, longer 11%); in the queue a
+    channel 1.3x the average gets two videos a round, one under 0.7x (15+ clips watched) one every third round
+    ("first" channels as before). It updates itself with every like. `"rank": "clear"` starts a channel at 1.6x the
+    average (Sydney Serena and 7 like her, `first`, 100 each: Brooke Miccio, bestdressed, Hannah Meloche, Alisha Marie,
+    Haley Pham, Matt D'Avella, Nathaniel Drew: one person talking to the camera about everyday life), `"low"` at 0.4x
+    and after all the others unless liked; `"per": 0` = no new videos. Nov 29: sitcoms and talk-to-camera YouTubers
+    liked most (Sydney Serena 45%, Gilmore Girls, Dhar Mann, Modern Family, Colbert, Brooklyn Nine-Nine, Friends), Mark
+    Rober, Jubilee, SNL, Hot Ones, MrBeast, the court shows least; caption kind and video length made no difference.
+    Fast talk is not the problem (she speaks ~214 words a minute); one clear voice is) and grows by itself: a hidden
     scheduled task runs `collect.pl` logged out (no cookies), each channel's longest videos first, one caption
     request a video, a 4-hour rest after every 120 (YouTube said 429 after about 160 twice on Nov 19), about 400-500
     videos a day; if YouTube still pushes back it stops for hours, then goes slower. `perl tools/real-video/index/collect.pl --status` says how far it has got (`--stop`,

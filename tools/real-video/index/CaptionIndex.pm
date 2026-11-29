@@ -10,7 +10,7 @@ use Unicode::Normalize qw(NFD); use POSIX qw(strftime);
 use Exporter 'import';
 our @EXPORT = qw(win_path home_dir data_dir db_path tool sql sql_quote tokens fmt_time fmt_sec slurp read_state
   write_state channel_key load_channels init_db now
-  page_tables clean_caps clip_views clip_view);
+  page_tables clean_caps clip_views clip_view channel_scores);
 
 sub now { time }
 sub win_path {   # Windows programs and this Perl both take C:/x/y (Git Bash's /c/x/y would be C:\c\x\y to them)
@@ -220,5 +220,32 @@ sub clip_views {
   map { $build->($_) } @p;
 }
 sub clip_view { (clip_views([@_]))[0] }
+
+# How useful each channel has been to him (his wish, Nov 29: "analyze my likes and figure out which channels are
+# the most useful so I get better results"): of the clips he played on the page (seen) or liked, the share he liked
+# (♥ or ★), pulled toward a starting guess while there are few (as if 10 more clips had that share). The guess is
+# the share over all channels; "rank": "clear" in channels.json starts a channel well above it (Sydney Serena and
+# the channels like her), "low" well below. It changes by itself as he likes more. Returns (\%score, $average),
+# %score = channel key -> {rate, watched, liked}; a channel he hasn't watched gets its starting guess.
+sub channel_scores {
+  my @channels = @_;
+  my (%w, %l);
+  for (eval { sql("WITH w AS (SELECT lid FROM seen UNION SELECT lid FROM marks WHERE kind IN ('keep','super')) " .
+      "SELECT v.channel, count(*), ifnull(sum(m.kind IN ('keep','super')), 0) FROM w JOIN videos v ON v.k = w.lid / 100000 " .
+      "LEFT JOIN marks m ON m.lid = w.lid GROUP BY v.channel;") }) {
+    ($w{$_->[0]}, $l{$_->[0]}) = ($_->[1], $_->[2]);
+  }
+  my ($W, $L) = (0, 0); $W += $_ for values %w; $L += $_ for values %l;
+  my $avg = $W >= 50 ? $L / $W : 0.2;
+  my %rank = map { $_->{key} => $_->{rank} // '' } @channels;
+  my %score;
+  for my $k (keys %rank, keys %w) {
+    next if $score{$k};
+    my $guess = $rank{$k} && $rank{$k} eq 'clear' ? $avg * 1.6 : $rank{$k} && $rank{$k} eq 'low' ? $avg * 0.4 : $avg;
+    my ($wn, $ln) = ($w{$k} // 0, $l{$k} // 0);
+    $score{$k} = {rate => ($ln + 10 * $guess) / ($wn + 10), watched => $wn, liked => $ln};
+  }
+  (\%score, $avg);
+}
 
 1;

@@ -746,8 +746,22 @@ sub round {
   # channels taking turns (a long show doesn't keep the songs waiting).
   my $in = join ',', map { sql_quote($_) } grep { $known->{$_} } keys %first;
   my @batch = $in ? map { $row->($_) } sql("SELECT k, id, channel, tries, ifnull(lines,0), views FROM (SELECT *, row_number() OVER (PARTITION BY channel ORDER BY dur IS NOT NULL, dur DESC, views DESC, k) r FROM videos WHERE status='todo' AND channel IN ($in)) ORDER BY r, dur IS NOT NULL, dur DESC LIMIT 12;") : ();
-  @batch = map { $row->($_) } grep { $known->{$_->[2]} } sql("SELECT k, id, channel, tries, ifnull(lines,0), views FROM (SELECT *, row_number() OVER (PARTITION BY channel ORDER BY dur IS NULL, dur DESC, views DESC, k) r FROM videos WHERE status='todo') WHERE r=1;")
-    unless @batch;
+  # The other channels take turns, a video each a round, changed by how useful each has been to him (his likes,
+  # channel_scores in CaptionIndex.pm; his wish, Nov 29): a channel liked well above the average gets two a round,
+  # one liked well below it (and watched enough to tell) one every third round.
+  unless (@batch) {
+    my ($sc, $avg) = channel_scores(channels());
+    my $round = ++$run->{rounds};
+    my @all = grep { $known->{$_->[2]} } sql("SELECT k, id, channel, tries, ifnull(lines,0), views, r FROM (SELECT *, row_number() OVER (PARTITION BY channel ORDER BY dur IS NULL, dur DESC, views DESC, k) r FROM videos WHERE status='todo') WHERE r<=2;");
+    my @pick = grep {
+      my $s = $sc->{$_->[2]};
+      my $good = $s && $s->{rate} >= $avg * 1.3;
+      my $poor = $s && $s->{watched} >= 15 && $s->{rate} <= $avg * 0.7;
+      $_->[6] == 1 ? (!$poor || $round % 3 == 0) : $good
+    } @all;
+    @pick = grep { $_->[6] == 1 } @all unless @pick;   # only the least useful are left: they go on as before
+    @batch = map { $row->($_) } @pick;
+  }
   if (@unlisted && $first{$unlisted[0]}) { $run->{since_list} = 12 }   # a "first" channel is listed at once
   if (@unlisted && ($run->{since_list} >= 12 || !@batch)) {   # a new channel after every 12 videos
     my ($c) = grep { $_->{key} eq $unlisted[0] } channels();

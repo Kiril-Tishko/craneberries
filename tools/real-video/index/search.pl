@@ -262,12 +262,18 @@ my %keep = map { $_->[0] => 1 } eval { sql("SELECT lid FROM marks WHERE kind IN 
 my %super = map { $_->[0] => 1 } eval { sql("SELECT lid FROM marks WHERE kind='super';") };
 # 0 = ★ super liked, 1 = ♥ liked, 2 = the rest (his wish, Nov 24: super likes before the others of that search).
 sub mark_rank { my $lid = shift; $super{$lid} ? 0 : $keep{$lid} ? 1 : 2 }
-# Channels easy to understand ("rank": "clear" in channels.json; Sydney Serena, his words, Nov 29: "she says words
-# clearly and repeats them sometimes") take their turn first in each round; hard ones ("low": Good Mythical Morning,
-# "hard to understand most of the times") come after all the others. 0 clear, 1 the rest, 2 low.
-my %crank = map { $_->{key} => (($_->{rank} // '') eq 'clear' ? 0 : ($_->{rank} // '') eq 'low' ? 2 : 1) }
-  eval { load_channels("$BIN/channels.json") };
+# Channels in each round go by how useful they have been to him (his likes; channel_scores in CaptionIndex.pm,
+# Nov 29): a channel whose clips he likes often takes its turn first. "rank": "clear" in channels.json gives a
+# channel a high start (Sydney Serena, his words: "she says words clearly and repeats them sometimes"); "low" (Good
+# Mythical Morning, "hard to understand most of the times") puts its clips after all the others.
+my @chlist = eval { load_channels("$BIN/channels.json") };
+my %crank = map { $_->{key} => (($_->{rank} // '') eq 'low' ? 2 : 1) } @chlist;
 sub crank { $crank{$_[0] // ''} // 1 }
+my ($cscore) = channel_scores(@chlist);
+# His likes also say short lines are liked more (Nov 29: 1-4 words 22% of the clips he played, 5-8 words 19%, longer
+# 11%), so a channel's turn uses its best line: the chance he likes it = the channel's share x this.
+sub line_factor { my $n = shift // 8; $n <= 4 ? 1.3 : $n <= 8 ? 1.1 : 0.65 }
+sub expect { my $v = shift; ($cscore->{$v->{ckey}} ? $cscore->{$v->{ckey}}{rate} : 0.2) * line_factor($v->{best}{words}) }
 my %video;
 for my $r (@rows) {
   my ($lid, $s, $e, $text, $w, $ntext, $ne, $nw, $ns, $k, $vid, $title, $views, $kind, $alive, $checked, $ckey, $cname, $dur) = @$r;
@@ -297,7 +303,7 @@ for my $r (@rows) {
     push @keys, 'b ' . $tok->(max(0, $m->[0] - 4) .. $m->[0] - 1) . " | $mt" if $m->[0] >= 3;
     push @keys, "a $mt | " . $tok->($m->[1] + 1 .. min($#T, $m->[1] + 4)) if $#T - $m->[1] >= 3;
     my $x = {lid => $lid, s => $s, e => ($spans && $ne ne '' ? $ne : $e), ws => $ws, we => $we, spans => $spans,
-      score => $score, tier => $m->[2] // 0, keys => \@keys};
+      score => $score, words => $words, tier => $m->[2] // 0, keys => \@keys};
     my $v = $video{$vid} //= {id => $vid, k => $k, title => $title, views => $views, kind => $kind, alive => $alive,
       checked => $checked, ckey => $ckey, cname => $cname, m => []};
     push @{$v->{m}}, $x;
@@ -325,7 +331,8 @@ for my $v (sort { mark_rank($a->{best}{lid}) <=> mark_rank($b->{best}{lid}) || $
 my %by;
 push @{$by{$_->{ckey}}}, $_ for @videos;
 for (values %by) { @$_ = sort { $a->{best}{tier} <=> $b->{best}{tier} || $a->{best}{score} <=> $b->{best}{score} || $b->{views} <=> $a->{views} } @$_ }
-my @order = sort { crank($a) <=> crank($b) || $by{$a}[0]{best}{tier} <=> $by{$b}[0]{best}{tier} || $by{$a}[0]{best}{score} <=> $by{$b}[0]{best}{score} || @{$by{$b}} <=> @{$by{$a}} } keys %by;
+my %exp = map { $_ => expect($by{$_}[0]) } keys %by;
+my @order = sort { crank($a) <=> crank($b) || $by{$a}[0]{best}{tier} <=> $by{$b}[0]{best}{tier} || $exp{$b} <=> $exp{$a} || $by{$a}[0]{best}{score} <=> $by{$b}[0]{best}{score} || @{$by{$b}} <=> @{$by{$a}} } keys %by;
 my @list;
 while (grep { @{$by{$_}} } @order) { for (@order) { push @list, shift @{$by{$_}} if @{$by{$_}} } }
 # Clips he super-liked (★ on the page) come first, then the ones he liked (♥), then the rest; within each, the phrase
