@@ -10,7 +10,7 @@ use Unicode::Normalize qw(NFD); use POSIX qw(strftime);
 use Exporter 'import';
 our @EXPORT = qw(win_path home_dir data_dir db_path tool sql sql_quote tokens fmt_time fmt_sec slurp read_state
   write_state channel_key load_channels init_db now
-  page_tables clean_caps clip_views clip_view channel_scores);
+  page_tables clean_caps clip_views clip_view channel_scores load_profiles);
 
 sub now { time }
 sub win_path {   # Windows programs and this Perl both take C:/x/y (Git Bash's /c/x/y would be C:\c\x\y to them)
@@ -220,6 +220,19 @@ sub clip_views {
   map { $build->($_) } @p;
 }
 sub clip_view { (clip_views([@_]))[0] }
+
+# Who he is looking for clips for (the page's "For:", search.pl --for; his wish, Nov 29): profiles.json in the data
+# folder, on his PC only, because it has students' names (never in the repo, a page or a commit):
+#   {"profiles": [{"name": "…", "about": "what they like", "channels": [channel keys], "genre": ["rock"],
+#                  "songs": true, "level": "a1"}]}
+# channels / genre (a channel's "genre" in channels.json) = those clips first; songs = singers' channels first;
+# level a1 = very simple lines first (common words, short, not fast) and the channels for beginners ("level": "a1").
+sub load_profiles {
+  my $f = data_dir() . '/profiles.json';
+  return () unless -e $f;
+  my $d = eval { JSON::PP->new->decode(slurp($f)) } or return ();
+  grep { ref $_ eq 'HASH' && length($_->{name} // '') } @{$d->{profiles} || []};
+}
 
 # How useful each channel has been to him (his wish, Nov 29: "analyze my likes and figure out which channels are
 # the most useful so I get better results"): of the clips he played on the page (seen) or liked, the share he liked

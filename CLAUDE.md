@@ -389,7 +389,21 @@ huggingface.co, about 15 min per hour of audio).
     channel 1.3x the average gets two videos a round, one under 0.7x (15+ clips watched) one every third round
     ("first" channels as before). It updates itself with every like. `"credit": 1.5` multiplies a channel's score
     (the court shows, Family Feud and Steve Harvey, Nov 29, his words: "give them more credit because I asked", a
-    student likes them; "you don't have to keep them first": so no longer `first`; "that's for now"). `"rank": "clear"` starts a channel at 1.6x the
+    student likes them; "you don't have to keep them first": so no longer `first`; "that's for now").
+    **"For:" a student** (his wish, Nov 29: "an option there to choose who I am looking the clips for, so the search
+    prioritizes certain videos"): a picker by the search box (remembered in his browser, `for=` in the address;
+    `search.pl --for NAME`). The profiles are in `profiles.json` in the index's data folder, **on his PC only**
+    (students' names: never in the repo, a page, a commit or picks.json): `{profiles: [{name, about, channels: [keys],
+    genre: ["rock"], songs: true, level: "a1"}]}`: their channels or genre count 3x, singers 2x, and `level: "a1"`
+    = very simple lines first (the 1,200 words most common in the index count as easy, kept in `easy-words.txt`; a
+    line with other words, long or faster than 200 words a minute goes later) and the beginners' channels
+    (`"level": "a1"` in channels.json) 2.5x. A new student's wish = a new entry there, nothing in the repo. Nov 29 he
+    added: clear speakers (Ryan Trahan, Thomas Frank, Cleo Abram, Safiya Nygaard; American teachers Speak English With
+    Vanessa / Tiffani, Rachel's English), A1 sources (VOA Learning English, EnglishClass101, Sesame Street, PBS KIDS,
+    Blippi, Super Simple Songs; `first`), movies (Movieclips, Pixar), and rock songs (`"genre": "rock"`, `first`, 40
+    each: Skillet on Atlantic Records' channel, System of a Down, Disturbed, Linkin Park, Breaking Benjamin, Papa
+    Roach, Evanescence, Shinedown; Three Days Grace's one song). GTA 6 (Nov 29): every cutscene movie still shows the
+    game's subtitles; look again later. `"rank": "clear"` starts a channel at 1.6x the
     average (Sydney Serena and 7 like her, `first`, 100 each: Brooke Miccio, bestdressed, Hannah Meloche, Alisha Marie,
     Haley Pham, Matt D'Avella, Nathaniel Drew: one person talking to the camera about everyday life), `"low"` at 0.4x
     and after all the others unless liked; `"per": 0` = no new videos. Nov 29: sitcoms and talk-to-camera YouTubers

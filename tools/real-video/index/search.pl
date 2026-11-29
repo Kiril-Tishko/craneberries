@@ -22,6 +22,8 @@
 #   --no-check      skip the online check (YouTube oEmbed: 200 = online, 404 = gone, 401/403 = private or no embed)
 #   --show breaking-bad   only this TV show (a student's favorite; part of the name is enough, "-" = a space);
 #                   --shows lists the shows and how much of each is searchable
+#   --for NAME      who the clips are for (the page's "For:"): that student's channels, songs or shows first, and
+#                   for a beginner (level a1) very simple lines first; profiles.json in the data folder (his PC only)
 #   --channels      the channels in the index and how many of their videos are searchable
 #   --clip          under each result, its clip entry for docs/real-video/words/<word>.json (v, s, e, line, an empty
 #                   note, around = one line before and after), ready to paste once the clip is watched
@@ -43,8 +45,8 @@ my (%opt, @args);
 @ARGV = map { my $x = $_; utf8::decode($x); $x } @ARGV;
 while (@ARGV) {
   my $arg = shift @ARGV;
-  if ($arg =~ /^--(page|channel|not|show)$/) { push @{$opt{$1}}, shift @ARGV }
-  elsif ($arg =~ /^--(page|channel|not|show)=(.*)$/) { push @{$opt{$1}}, $2 }
+  if ($arg =~ /^--(page|channel|not|show|for)$/) { push @{$opt{$1}}, shift @ARGV }
+  elsif ($arg =~ /^--(page|channel|not|show|for)=(.*)$/) { push @{$opt{$1}}, $2 }
   elsif ($arg =~ /^--(human|all|no-check|channels|shows|clip|json|forms|help)$/) { $opt{$1} = 1 }
   elsif ($arg =~ /^--/) { die "unknown option $arg (see the top of $0)\n" }
   else { push @args, $arg }
@@ -273,7 +275,40 @@ my ($cscore) = channel_scores(@chlist);
 # His likes also say short lines are liked more (Nov 29: 1-4 words 22% of the clips he played, 5-8 words 19%, longer
 # 11%), so a channel's turn uses its best line: the chance he likes it = the channel's share x this.
 sub line_factor { my $n = shift // 8; $n <= 4 ? 1.3 : $n <= 8 ? 1.1 : 0.65 }
-sub expect { my $v = shift; ($cscore->{$v->{ckey}} ? $cscore->{$v->{ckey}}{rate} : 0.2) * line_factor($v->{best}{words}) }
+# Who the clips are for (--for; the page's "For:", his wish, Nov 29: "so the search prioritizes certain videos"):
+# their channels, genre and songs count 3x / 3x / 2x, a beginner's (level a1) channels 2.5x and easy lines more.
+my $for;
+if ($opt{for} && length $opt{for}[-1]) {
+  ($for) = grep { lc $_->{name} eq lc $opt{for}[-1] } load_profiles();
+  die "No profile \"$opt{for}[-1]\" (profiles.json in the data folder)\n" unless $for;
+}
+my %boost;
+if ($for) {
+  my %ch = map { $_ => 1 } @{$for->{channels} || []};
+  my %genre = map { $_ => 1 } @{$for->{genre} || []};
+  for my $c (@chlist) {
+    my $b = 1;
+    $b *= 3 if $ch{$c->{key}} || ($c->{genre} && $genre{$c->{genre}});
+    $b *= 2 if $for->{songs} && $c->{song};
+    $b *= 2.5 if ($for->{level} // '') eq 'a1' && ($c->{level} // '') eq 'a1';
+    $boost{$c->{key}} = $b if $b != 1;
+  }
+}
+my $A1 = $for && ($for->{level} // '') eq 'a1';
+my %easy = $A1 ? easy_words() : ();
+my %qword = map { $_ => 1 } tokens($query);
+# Very simple English (A1): the 1,200 words most common in the index count as easy (cat, milk, pizza, sing are in;
+# allowed, character, personal are not), kept a week in easy-words.txt in the data folder.
+sub easy_words {
+  my $f = data_dir() . '/easy-words.txt';
+  unless (-e $f && -M $f < 7) {
+    my @w = map { $_->[0] } sql("CREATE VIRTUAL TABLE temp.vocab USING fts5vocab(main, 'win', 'row'); SELECT term FROM temp.vocab ORDER BY doc DESC LIMIT 1200;");
+    if (@w > 500 && open my $h, '>:encoding(UTF-8)', "$f.$$") { print $h join(' ', @w), "\n"; close $h; rename "$f.$$", $f }
+    return map { $_ => 1 } @w if @w;
+  }
+  map { $_ => 1 } split ' ', slurp($f);
+}
+sub expect { my $v = shift; ($cscore->{$v->{ckey}} ? $cscore->{$v->{ckey}}{rate} : 0.2) * line_factor($v->{best}{words}) * ($boost{$v->{ckey}} // 1) * ($v->{best}{ease} // 1) }
 my %video;
 for my $r (@rows) {
   my ($lid, $s, $e, $text, $w, $ntext, $ne, $nw, $ns, $k, $vid, $title, $views, $kind, $alive, $checked, $ckey, $cname, $dur) = @$r;
@@ -287,6 +322,16 @@ for my $r (@rows) {
     # Short lines first; short scene clips before long compilations (they repeat the same scenes and are harder to
     # watch): up to 10 minutes +0, up to 30 minutes +3, longer +6.
     my $score = $words + ($spans ? 4 : 0) + ($kind eq 'auto' ? 1 : 0) + ($dur > 1800 ? 6 : $dur > 600 ? 3 : 0);
+    # For a beginner: a line with words outside the easy ones (the searched words don't count), long or fast, later.
+    my $ease;
+    if ($A1) {
+      my @w = map { $_->[0] } ($spans ? @T : @t1);
+      my $hard = grep { !$easy{$_} && !$qword{$_} && !/^\d+$/ } @w;
+      my $ms = (($spans && $ne ne '' ? $ne : $e) - $s);
+      my $fast = @w * 60000 / max($ms, 500) > 200;
+      $score += 3 * $hard + ($fast ? 2 : 0);
+      $ease = 1 / (1 + 0.6 * $hard + ($fast ? 0.3 : 0) + 0.08 * max(0, @w - 6));
+    }
     # The words' own times, where the captions have them: first word's start to the next word's start.
     my ($ws, $we);
     my @off1 = split ' ', $w; my @off2 = split ' ', $nw;
@@ -303,7 +348,7 @@ for my $r (@rows) {
     push @keys, 'b ' . $tok->(max(0, $m->[0] - 4) .. $m->[0] - 1) . " | $mt" if $m->[0] >= 3;
     push @keys, "a $mt | " . $tok->($m->[1] + 1 .. min($#T, $m->[1] + 4)) if $#T - $m->[1] >= 3;
     my $x = {lid => $lid, s => $s, e => ($spans && $ne ne '' ? $ne : $e), ws => $ws, we => $we, spans => $spans,
-      score => $score, words => $words, tier => $m->[2] // 0, keys => \@keys};
+      score => $score, words => $words, ease => $ease, tier => $m->[2] // 0, keys => \@keys};
     my $v = $video{$vid} //= {id => $vid, k => $k, title => $title, views => $views, kind => $kind, alive => $alive,
       checked => $checked, ckey => $ckey, cname => $cname, m => []};
     push @{$v->{m}}, $x;

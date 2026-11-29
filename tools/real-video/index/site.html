@@ -144,6 +144,7 @@ button.more { display: block; margin: 6px auto 16px; padding: 8px 16px; border-r
   </div>
   <form id="f" autocomplete="off">
     <input type="search" id="q" name="q" placeholder="Search a phrase, e.g. it depends" aria-label="Phrase to find">
+    <select id="for" aria-label="Who the clips are for" title="Who you are looking for clips for: their shows, songs or level come first"><option value="">For anyone</option></select>
     <select id="show" aria-label="Show"><option value="">All shows and channels</option></select>
     <label class="check" title="shake also finds shakes, shook, shaken, shaking, shake his hand; didn’t = did not"><input type="checkbox" id="forms"> Any forms</label>
     <label class="check"><input type="checkbox" id="human"> Exact captions only</label>
@@ -215,6 +216,10 @@ async function loadStatus() {
     const sel = $('#show'), keep = sel.value;
     sel.innerHTML = '<option value="">All shows and channels</option>' + s.shows.map(x => `<option value="${esc(x.show)}">${esc(x.show)}</option>`).join('');
     sel.value = keep;
+    // "For:" a student (profiles.json on this PC): their shows, songs or level come first.
+    const fs = $('#for'), fkeep = fs.value || wantFor;
+    fs.innerHTML = '<option value="">For anyone</option>' + (s.profiles || []).map(x => `<option value="${esc(x.name)}" title="${esc(x.about)}">For ${esc(x.name)}${x.about ? ' · ' + esc(x.about) : ''}</option>`).join('');
+    fs.value = fkeep; if (fs.value !== fkeep) fs.value = '';
   } catch (e) { if (e.message !== 'PIN') $('#stat').textContent = 'Can’t reach the index. Is site.pl running?'; }
 }
 $('#info').addEventListener('click', e => {
@@ -271,6 +276,7 @@ async function copyText(t) {
 function params() {
   const p = new URLSearchParams();
   p.set('q', $('#q').value.trim());
+  if ($('#for').value) p.set('for', $('#for').value);
   if ($('#show').value) p.set('show', $('#show').value);
   if ($('#forms').checked) p.set('forms', '1');
   if ($('#human').checked) p.set('human', '1');
@@ -280,6 +286,11 @@ function params() {
 const formsKey = 'ci-forms';
 function rememberForms() { try { localStorage.setItem(formsKey, $('#forms').checked ? '1' : '0'); } catch (e) {} }
 function savedForms() { try { return localStorage.getItem(formsKey) === '1'; } catch (e) { return false; } }
+// "For:" stays as he left it too (the address's for= wins).
+const forKey = 'ci-for';
+function rememberFor() { try { localStorage.setItem(forKey, $('#for').value); } catch (e) {} }
+function savedFor() { try { return localStorage.getItem(forKey) || ''; } catch (e) { return ''; } }
+let wantFor = (() => { const u = new URLSearchParams(location.search); return u.has('for') ? u.get('for') : savedFor(); })();
 let loadingMore = false, morePromise = null;
 // The next page, once: the button, the end of the list coming into view, ▶ Next and a reload all ask here, so two of
 // them at once still load one page.
@@ -341,6 +352,7 @@ $('#f').addEventListener('submit', e => { e.preventDefault(); go(); });
 $('#show').addEventListener('change', () => { loadStatus(); if ($('#q').value.trim()) go(); });
 $('#human').addEventListener('change', () => { if ($('#q').value.trim()) go(); });
 $('#forms').addEventListener('change', () => { rememberForms(); if ($('#q').value.trim()) go(); });
+$('#for').addEventListener('change', () => { wantFor = $('#for').value; rememberFor(); if ($('#q').value.trim()) go(); });
 // The next results load by themselves when the end of the list comes into view (his wish, Nov 24: less paging);
 // "More results" stays as the button for it. Nothing in the list moves: the new ones are added under it.
 $('#side').addEventListener('scroll', () => {

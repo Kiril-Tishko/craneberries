@@ -398,6 +398,7 @@ sub search {
   push @args, '--channel', $q->{channel} if length($q->{channel} // '');
   push @args, '--human' if $q->{human};
   push @args, '--forms' if $q->{forms};   # "Any forms": shake = shook, shaking…; didn't = did not
+  push @args, '--for', $q->{for} if length($q->{for} // '');   # "For:" a student (profiles.json, his PC only)
   my $err = gensym;
   my $pid = open3(my $in, my $out, $err, $^X, "$BIN/search.pl", @args);
   close $in;
@@ -436,5 +437,6 @@ sub status {
    last_video_at => $s->{last_video_at}, last_video => $s->{last_video},
    round_n => $s->{round_n}, round_size => $s->{round_size}, gap => $s->{gap},
    mb => 0 + sprintf('%.0f', sum0(map { -s $_ // 0 } $db, "$db-wal") / 1e6),
-   shows => \@shows, channel_list => \@channels};
+   shows => \@shows, channel_list => \@channels,
+   profiles => [map { {name => $_->{name}, about => $_->{about} // ''} } load_profiles()]};
 }

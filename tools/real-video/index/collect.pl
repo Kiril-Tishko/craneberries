@@ -479,6 +479,8 @@ sub song_of {
   $t =~ s/\s+\|\s.*$//;   # "Elvis Presley - Suspicious Minds | Elvis '68 Comeback Special"
   $t =~ s/\s+(?:ft\.?|feat\.?|featuring)\s.*$//i;
   my ($art, $trk) = $t =~ /^(.*?)\s+[-\x{2013}\x{2014}]\s+(.+)$/ ? ($1, $2) : ($artist, $t);
+  # "Numb [Official Music Video] - Linkin Park": the band last.
+  ($art, $trk) = ($trk, $art) if $artist && lc($trk =~ s/^\s+|\s+$//gr) eq lc $artist && lc($art) ne lc $artist;
   # "Simon & Garfunkel" is the artist's own name; "Calvin Harris & Rihanna" is two.
   $art =~ s/\s*(?:,|&|\bx\b|\band\b)\s.*$//i unless lc $art eq lc($artist // '');
   s/^\s+|\s+$//g for $art, $trk;
