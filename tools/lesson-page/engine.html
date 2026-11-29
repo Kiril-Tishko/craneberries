@@ -318,7 +318,7 @@ const xs = (t) => esc(t).replace(/~~(.+?)~~/g, '<s class="no">$1</s>')   // ~~wr
 const AUDIO = /*AUDIO*/{};
 // Other recordings of the same lines (Nov 29, his wish): 'fs' = the woman, slow; 'm' = a man; 'ms' = a man, slow.
 // The student picks F 👩 / 👨 M / 👩👨 (mixed) at the bottom of the ☰ menu (the student site's menu.js; kept in the
-// browser: lessons-voice = {v: 'f' | 'm' | 'mix'}). Mixed = each line its own voice, the same every time.
+// browser: lessons-voice = {v: 'f' | 'm' | 'mix'}). Mixed = the voices swap screen by screen (below).
 // Slow needs no button (his wish): tapping the same line again plays it slow, then normal again, and so on.
 const AUDIO_SETS = /*AUDIOSETS*/[];
 window.LESSON_VOICES = AUDIO_SETS;
@@ -327,8 +327,11 @@ function clipPath(text, slow){
   const p = AUDIO[text];
   if (!p || !AUDIO_SETS.length) return p;
   const {v} = voicePref();
-  let h = 0; for (const c of text) h = (h * 31 + c.charCodeAt(0)) >>> 0;
-  const who = v === 'mix' ? (h % 2 ? 'm' : 'f') : v;
+  // Mixed (Nov 29, his choice): the voices swap screen by screen, so in a dialogue her line and the other person's are
+  // always two different voices (each set reads the two roles with different voices), and every other screen she
+  // hears a man read her lines.
+  let n = idx; for (let k = 0; k < sec; k++) n += SECTIONS[k].slides.length;
+  const who = v === 'mix' ? (n % 2 ? 'm' : 'f') : v;
   const set = who === 'm' ? (slow ? 'ms' : 'm') : (slow ? 'fs' : '');
   return set && AUDIO_SETS.includes(set) ? p.replace(/^([^/]+)\//, `$1-${set}/`) : p;
 }

@@ -605,8 +605,8 @@ huggingface.co, about 15 min per hour of audio).
     `prep.py … --voices` also records the lines slow (0.75; normal is 0.9) and with a man reading the learner's lines
     (am_michael; the woman then reads the other people's): `audio-fs/`, `audio-m/`, `audio-ms/`, same file names as `audio/`.
     The student picks F 👩 / 👨 M / 👩👨 at the bottom of the ☰ menu (student site, menu.js; only on a page that has them;
-    no speed buttons, his wish): a second tap on the same line plays it slow, the next normal again. Mixed = each line
-    its own voice, always the same one. The woman at normal speed stays the default.
+    no speed buttons, his wish): a second tap on the same line plays it slow, the next normal again. Mixed = the voices swap
+    screen by screen, so a dialogue always has two voices (his choice, Nov 29). The woman at normal speed stays the default.
   - **No lone words in the recordings** (Nov 24, his rule: the voice says about one single word in 10–20 wrong, and he
     can't check every one before a lesson): sound screens and listening games use short phrases ("take the bus" ·
     "my boss"), never a word on its own. When a single word has to stay (a kids' page), name it in the reply so he
