@@ -20,4 +20,8 @@ Not `tools/lesson-page`.
 
 His rules for these pages (craneberries CLAUDE.md, the student's brief): no voice-led games (the voice plays only when
 she taps a line), no "say it" cards or talk-only prompts, no fetching things, very simple reading, no wrong forms,
-enough cards (Nov 28: "don't make it too short"; about 14 tabs and 100 taps), stories and Robo's mistakes, drawing last.
+enough cards (Nov 28: "don't make it too short"; about 14 tabs and 100 taps), stories and mistakes to catch, drawing last.
+Nov 30: Robo is worn out ("do something new": the Zib page has an alien); new cards `choose_` (her pick decides what
+happens: `{t:'choose', q, opts:[[emoji, choice, picture, [lines]]]}`), letter tiles for a secret word (`build_` with
+`letters:true`), drawn scenes (`scene()` in the Zib decks: on / under / next to / behind). Every picture must match its
+words (colors above all), and every question must make sense.

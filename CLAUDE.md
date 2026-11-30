@@ -649,6 +649,11 @@ huggingface.co, about 15 min per hour of audio).
   - **No role-play** for now: he didn't like how it worked. Leave it out unless he asks for it.
   - Explain a word only in the meaning the topic needs (treat = лікувати at the dentist; no list of meanings).
   - **Never draw faces, mouths or body diagrams**: he found the drawn mouth creepy.
+  - **Every picture must match its words** (Nov 30, his rule: Vaselina's Nov 23 page said "My hat is red" next to 🧢, a
+    blue cap, and "My scarf is yellow" next to 🧣, a red one): before publishing, read every card with its picture and check
+    colors (an emoji has one color: 🧢 blue, 🧣 red, 🧤 blue-gray, 👽 gray, 🧥 blue; pick the color word from the emoji, or
+    draw an SVG in the color named), counts, sizes and who is where. Also check every question makes sense with its
+    answers (one answer clearly right, no nonsense or riddle).
 - **Site text is short and practical**: summary 1–2 short sentences; max 3 "went well" bullets; mistake
   notes a few words or empty; plan details one short line; teacher "worked" 3 bullets, "try next time"
   3–4 bullets, `why` a few words; no `talk`, `note` or `habits` text. Student `about` one line, `focus`

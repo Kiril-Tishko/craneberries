@@ -41,6 +41,37 @@ once('.fxbox{display:flex;justify-content:center}', """.fxbox{display:flex;justi
 @keyframes snowfall{0%{transform:translateY(-26px);opacity:.3}50%{opacity:1}100%{transform:translateY(26px);opacity:.3}}
 @keyframes roll{0%{transform:translateX(-30vw) rotate(0)}100%{transform:translateX(30vw) rotate(720deg)}}
 @media (prefers-reduced-motion:reduce){.an-shiver,.an-snow,.an-roll{animation:none}}""")
+# Nov 30: "choose what happens next" cards, letter tiles (secret code), drawn scenes, a hint only when given
+once("""    case 'end':""", """    case 'choose': {
+      if (c.pick == null) return vis(c.v, 'small') + '<div class="q sm">' + c.q + '</div><div class="opts long">' +
+        c.opts.map((o, k) => '<button class="opt ch" data-ch="' + k + '"><span class="che">' + o[0] + '</span><span>' + o[1] + '</span></button>').join('') + '</div>';
+      const o = c.opts[c.pick];
+      return '<div class="emo' + (o[2][0] !== '<' && glyphs(o[2]) > 1 ? ' row' : '') + '">' + o[2] + '</div>' +
+        '<div class="line"><div class="story">' + o[3].map(l => '<div class="sent">' + l + '</div>').join('') + '</div></div>' +
+        '<button class="quiet" data-chagain>↩ The other one?</button>';
+    }
+    case 'end':""")
+once("""  const b = t.closest('.opt');""", """  const chb = t.closest('[data-ch]');
+  if (chb && c.t === 'choose'){ c.pick = +chb.dataset.ch; c.done = true; render(0, true); return; }
+  if (t.closest('[data-chagain]') && c.t === 'choose'){ c.pick = null; render(0); return; }
+  const b = t.closest('.opt');""")
+once("""  if (c.t === 'glass'){ c.done = false; c.level = 0; }""", """  if (c.t === 'glass'){ c.done = false; c.level = 0; }
+  if (c.t === 'choose'){ c.done = false; c.pick = null; }""")
+once("""(c.done ? c.words.join(' ') : line || '&nbsp;') + '</div>' +
+        (c.done ? '' : '<div class="pool">' + pool + '</div>');""", """(c.done ? c.words.join(c.letters ? '' : ' ') : line || '&nbsp;') + '</div>' +
+        (c.done ? '' : '<div class="pool' + (c.letters ? ' let' : '') + '">' + pool + '</div>');""")
+once("""(c.tries && !c.bank ? '<div class="hint">am · is · are</div>' : '')""", """(c.tries && c.hint ? '<div class="hint">' + c.hint + '</div>' : '')""")
+once("""(c.who ? c.who[who === 'm' ? 1 : 0] : who === 'm' ? '👧' : '🧑‍💼')""", """(c.who ? c.who[who === 'm' ? 1 : 0] : who === 'm' || who === 'me' ? '👧' : '🧑‍💼')""")
+once('.fxbox{display:flex;justify-content:center}', """.fxbox{display:flex;justify-content:center}
+.opt.ch{display:flex;align-items:center;gap:12px;text-align:left;justify-content:flex-start}
+.opt.ch .che{font-family:var(--emoji);font-size:1.5em;line-height:1}
+.pool.let .wt{min-width:2.2em;text-transform:lowercase;font-size:clamp(22px,4.4vh,34px)}
+.built:has(+ .pool.let),.built.ok{letter-spacing:.04em}
+.emo svg.scn{width:2.3em;height:1.45em}
+.opt.p .emo{font-size:clamp(44px,8vh,66px)}
+.opt .emo svg.scn{width:2.4em;height:1.5em}
+.rows.pic .emo.mini svg.scn{width:1.9em;height:1.2em}""")
+
 a = s.index('const TABS = ['); b = s.index('if (!SOUND) Object.keys(DECKS)')
 s = s[:a] + (work / 'decks.js').read_text() + '\n' + s[b:]
 a = s.index('const AUDIO = {'); b = s.index('\n};', a) + 3
