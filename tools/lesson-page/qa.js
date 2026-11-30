@@ -1,10 +1,14 @@
 // Check a built lesson page on every screen, at phone and laptop size:
 //   node tools/lesson-page/qa.js <work-dir>        (the folder prep.py filled: page.html + audio/)
 // Reports: scrolling, sideways overflow, JS errors, anything that moves when a button is tapped (the page
-// must never jump), and lines without a recording. Exit code 1 when something is wrong.
+// must never jump), and lines without a recording (expected after prep.py --fast: then only counted). Exit code 1 when
+// something is wrong.
 // Needs Playwright (preinstalled in Claude cloud sessions).
 const fs = require('fs'); const path = require('path'); const { chromium } = require('playwright');
 const dir = path.resolve(process.argv[2]);
+// A fast build (prep.py --fast) has no recordings yet: lines without one are expected, and counted instead.
+const FAST = fs.existsSync(dir + '/fast.json');
+let waiting = 0;
 fs.writeFileSync(dir + '/qa.html', `<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"></head><body>${fs.readFileSync(dir + '/page.html', 'utf8')}</body></html>`);
 (async () => {
   const b = await chromium.launch();
@@ -50,13 +54,13 @@ fs.writeFileSync(dir + '/qa.html', `<!doctype html><html><head><meta charset=utf
             const a = new Audio(AUDIO[t]);
             return await new Promise((res) => { a.oncanplaythrough = () => res('ok'); a.onerror = () => res('file does not load'); setTimeout(() => res('timeout'), 3000); });
           }, t);
-          if (r === 'ok') clips++; else bad.push(`${r}: ${t}`);
+          if (r === 'ok') clips++; else if (FAST && r === 'no recording') waiting++; else bad.push(`${r}: ${t}`);
         }
       }
       if (await p.evaluate(() => document.getElementById('next').disabled)) break;
       await p.click('#next'); await p.waitForTimeout(450);   // let the entry animation finish before measuring
     }
-    done.push(`${name}: ${n} screens, ${taps} taps` + (name === 'laptop' ? `, ${clips} clips play` : ''));
+    done.push(`${name}: ${n} screens, ${taps} taps` + (name === 'laptop' ? `, ${clips} clips play` + (FAST ? `, ${waiting} lines wait for their recording (fast build)` : '') : ''));
     await p.close();
   }
   await b.close();

@@ -6,7 +6,9 @@ Not `tools/lesson-page`.
 
 1. Write `<work-dir>/decks.js` (TABS + DECKS, like `example-decks.js`; card helpers: quiz_, story_, type_, build_,
    chat_, show_, rule_; `v: {emo}` or `v: {svg}` for a drawn picture, `anim` for calm movement).
-2. `python3 tools/kids-page/make.py <work-dir> "<Title>" <save-key>` → page without sound.
+2. `python3 tools/kids-page/make.py <work-dir> "<Title>" <save-key>` → page without sound. **Publish it now** (step 7)
+   and give him the link (Nov 30, his wish: the page right away, the sound after); then steps 3–6 and publish again
+   (an open page loads the new copy by itself).
 3. `node tools/kids-page/lines.js <work-dir>` → phrases.json (the lines to record: dialogue bubbles and examples).
 4. `python3 tools/kids-page/voice.py <work-dir> <kokoro dir>` → page/audio/all.wav + audio-map.js.
 5. `python3 tools/kids-page/make.py <work-dir> "<Title>" <save-key> audio` → the page with sound.

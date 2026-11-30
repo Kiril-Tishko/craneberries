@@ -461,6 +461,20 @@ huggingface.co, about 15 min per hour of audio).
   the lines and builds `<work-dir>/page.html`; `qa.js <work-dir>` checks every screen at phone and laptop size
   (no scrolling, nothing jumps, every line has sound) and must say "no problems"; look at a few screens yourself;
   put it on the student site (next bullet); add its address to `materials/<slug>`):
+  - **Page first, sound after** (Nov 30, his wish: "I want to see the lesson right away as you make it … sometimes I
+    need it fast. And after that, you can add the audio. I want you to also check the lesson … if there are some
+    nonsensical questions"): build with `prep.py … --fast` (no recording, about a second; the lines use the browser's
+    voice for now), put it on the student site at once and **post the link in the chat right away** (one short line),
+    then keep working without waiting for him: start the recording in the background (`prep.py …` again without
+    `--fast`, with `--voices`) and meanwhile **read the whole page through**: `node tools/lesson-page/review.js
+    <work-dir>` prints every screen as text (prompt → answer) and flags what a machine can see (brackets, Russian
+    letters, a prompt used twice, a flip whose start doesn't lead to its answer). Read it as a native speaker: is
+    every question natural and clear, does each Ukrainian prompt say what its answer says, is anything nonsensical,
+    ambiguous, too hard or repeated? Fix what isn't in content.js (rebuild). Run qa.js too. Then the "ask again"
+    question (link in it again), his changes, and when the sound is done, publish again (add-lesson.pl, push): an
+    open page loads the new copy by itself, on the same screen. Last, one line to him: sound on, and checked (all
+    fine, or what you changed and why), plus any lines voice-check.json lists. Kids' pages the same way
+    (`tools/kids-page`: publish the page after step 2, the sound after).
   - **Lesson pages go on the student site** (https://lessons.ukrainglish.com, private repo kiril-tishko/lessons), from
     any chat, start to finish: attach the repo (`add_repo`, push access), clone it next to this one and follow its
     `CLAUDE.md` (`perl tools/add-lesson.pl <work-dir> <siteCode> <YYYY-MM-DD>-<short-name>`; the code is `siteCode` in
