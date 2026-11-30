@@ -16,6 +16,16 @@ const D = require('path').resolve(process.argv[2]) + '/';
       if (shots.includes(i)) await p.screenshot({ path: D + 'shot-' + i + '.png' });
       // finish the slide so Next works: tap the right answer / Done / reveal when present
       await p.evaluate(() => { const q = (s) => document.querySelector(s); const did = q('[data-did]'); if (did) did.click(); const rv = q('.reveal'); if (rv) rv.click(); });
+      // answer it right, so the page lets Next through (Nov 30: Next waits for the right answer)
+      await p.evaluate(() => { const c = DECKS[cur][pos[cur]]; if (c.done) return;
+        if (c.t === 'quiz' || c.t === 'listen'){ const b = document.querySelector('.opt[data-k="' + c.a + '"]'); if (b) b.click(); }
+        else if (c.t === 'choose'){ const b = document.querySelector('[data-ch="0"]'); if (b) b.click(); }
+        else if (c.t === 'type'){ const i = document.getElementById('blank'); if (i){ i.value = c.ans[0]; checkTyped(); } }
+        else if (c.t === 'build'){ for (let k = 0; k < c.words.length; k++){ const b = [...document.querySelectorAll('[data-pick]')].find(x => x.textContent === c.words[k] && !(c.picked || []).includes(+x.dataset.pick)); if (b) b.click(); } }
+        else if (c.t === 'like'){ const b = document.querySelector('[data-like="y"]'); if (b) b.click(); }
+      });
+      const stuck = await p.evaluate(() => { const c = DECKS[cur][pos[cur]]; return held(c) ? c.t + ': ' + (c.q || c.text || '') : ''; });
+      if (stuck) console.log('cannot answer', i, stuck);
       await p.evaluate(() => { const n = document.querySelector('#next'); if (n) n.click(); });
       await p.waitForTimeout(120);
     }

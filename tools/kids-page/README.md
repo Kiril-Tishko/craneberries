@@ -25,3 +25,5 @@ Nov 30: Robo is worn out ("do something new": the Zib page has an alien); new ca
 happens: `{t:'choose', q, opts:[[emoji, choice, picture, [lines]]]}`), letter tiles for a secret word (`build_` with
 `letters:true`), drawn scenes (`scene()` in the Zib decks: on / under / next to / behind). Every picture must match its
 words (colors above all), and every question must make sense.
+Nov 30, his rule: Next waits for the right answer (quizzes, typing, building, choices, Done); his own browser
+(lessons-teacher) is never held back, and his 📡 Lead still moves her. check.js answers each card to get through.

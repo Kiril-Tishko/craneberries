@@ -72,6 +72,19 @@ once('.fxbox{display:flex;justify-content:center}', """.fxbox{display:flex;justi
 .opt .emo svg.scn{width:2.4em;height:1.5em}
 .rows.pic .emo.mini svg.scn{width:1.9em;height:1.2em}""")
 
+# Nov 30, his rule: Next does nothing until the answer is right (quizzes, typing, building, choices, Done). His own
+# browser (lessons-teacher, set by his page) is never held back.
+once("""function go(d){
+  const deck = DECKS[cur];""", """const GATE = ['quiz', 'listen', 'type', 'build', 'choose', 'match', 'sort', 'show', 'like', 'pick'];
+const TEACHER = (() => { try { return !!localStorage.getItem('lessons-teacher'); } catch (e) { return false; } })();
+const held = c => !TEACHER && GATE.includes(c.t) && !c.done;
+function go(d){
+  const deck = DECKS[cur];
+  if (d > 0 && held(deck[pos[cur]])){ next.classList.remove('shake'); void next.offsetWidth; next.classList.add('shake'); return; }""")
+once("""  next.classList.toggle('go', !!(c.done || c.revealed));""", """  next.classList.toggle('go', !!(c.done || c.revealed));
+  next.classList.toggle('wait', held(c));""")
+once('.fxbox{display:flex;justify-content:center}', '.fxbox{display:flex;justify-content:center}\\n#next.wait{opacity:.3}')
+
 a = s.index('const TABS = ['); b = s.index('if (!SOUND) Object.keys(DECKS)')
 s = s[:a] + (work / 'decks.js').read_text() + '\n' + s[b:]
 a = s.index('const AUDIO = {'); b = s.index('\n};', a) + 3
