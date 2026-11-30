@@ -75,6 +75,9 @@ try:
     ASR = WhisperModel("Systran/faster-whisper-small", device="cpu", compute_type="int8")
 except Exception as e:
     ASR = None; print("no speech-recognition check:", e)
+_ONES = "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen".split()
+_TENS = "twenty thirty forty fifty sixty seventy eighty ninety".split()
+NUM = {str(n): _ONES[n] for n in range(20)} | {str(20 + 10 * k): t for k, t in enumerate(_TENS)}
 def norm(t):
     t = spoken(t).lower().replace("’", "'")
     return [w.strip("'") for w in re.sub(r"[^a-z0-9' ]+", " ", t).split()]
@@ -85,6 +88,7 @@ def missing(text, s, sr, wav):
     a = sf.read(wav + ".16.wav", dtype="float32")[0]; pathlib.Path(wav + ".16.wav").unlink()
     segs, _ = ASR.transcribe(a, language="en", beam_size=5)
     heard = set(norm(" ".join(g.text for g in segs)))
+    heard |= {NUM[w] for w in heard if w in NUM}   # the recognizer writes "at 10" for "at ten"
     return [w for w in norm(text) if len(w) >= 3 and w.isalpha() and w not in heard]
 
 out, flagged = {}, []
