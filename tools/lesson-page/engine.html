@@ -159,6 +159,9 @@ input.typed.ok{border:2px solid #1E8E4E;background:#EEF8F1;color:#0F5A30}
 .ntc.shown .nz{color:var(--swap);background:var(--swap-bg);box-shadow:0 0 0 2px var(--swap-bg);cursor:help;outline:none}
 .ntc.shown .nz.tip::after{content:attr(data-note);position:absolute;left:50%;top:calc(100% + 6px);transform:translateX(-50%);
   background:var(--ink);color:var(--bg);font-size:15px;font-weight:600;line-height:1.3;padding:6px 10px;border-radius:9px;white-space:nowrap;z-index:6;pointer-events:none}
+.nexp{visibility:hidden;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:clamp(20px,3.4vh,28px);font-weight:600;color:var(--muted)}
+.nexp b{color:var(--swap)}
+.nexp.shown{visibility:visible}
 @media (hover:hover){.ntc.shown .nz:hover::after{content:attr(data-note);position:absolute;left:50%;top:calc(100% + 6px);transform:translateX(-50%);
   background:var(--ink);color:var(--bg);font-size:15px;font-weight:600;line-height:1.3;padding:6px 10px;border-radius:9px;white-space:nowrap;z-index:6;pointer-events:none}}
 
@@ -552,10 +555,13 @@ function view(s){
   }
   if (s.t === 'notice'){
     const lines = s.lines.map((l) => `<li><span class="nl">${noticeMarks(l)}</span>${spk(noticePlain(l))}</li>`).join('');
+    // explain: true = 👀 Show also writes each marked part's note under the lines ("had to be = мусив"), its room kept
+    const notes = s.explain ? [...s.lines.join(' ').matchAll(/\{([^|}]+)\|([^}]*)\}/g)] : [];
     return `
     <div class="who">${esc(s.label || '👀 Read. What do you notice?')}</div>
     ${s.title ? `<div class="big" style="font-size:clamp(20px,3.4vh,28px)">${esc(s.title)}</div>` : ''}
     <ul class="ntc${s.text ? ' txt' : ''}">${lines}</ul>
+    ${notes.length ? `<div class="nexp">${notes.map((m) => `<div><b>${esc(m[1])}</b> = ${esc(m[2])}</div>`).join('')}</div>` : ''}
     <div class="row">${s.text ? '<button class="btn" data-playall>🔊 Read it aloud</button>' : ''}<button class="btn main" data-show="mark">${esc(s.button || '👀 Show')}</button></div>`;
   }
   if (s.t === 'write') return `
@@ -904,7 +910,7 @@ card.addEventListener('click', (e) => {
     const on = !card.querySelector('.ntc.shown');
     sh.dataset.label = sh.dataset.label || sh.textContent;
     sh.style.minWidth = Math.max(sh.offsetWidth, parseFloat(sh.style.minWidth) || 0) + 'px';
-    card.querySelectorAll('.ntc').forEach((x) => x.classList.toggle('shown', on));
+    card.querySelectorAll('.ntc, .nexp').forEach((x) => x.classList.toggle('shown', on));
     if (!on) card.querySelectorAll('.nz.tip').forEach((x) => x.classList.remove('tip'));
     sh.textContent = on ? '🙈 Hide' : sh.dataset.label;
     return;
