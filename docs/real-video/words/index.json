@@ -14,7 +14,7 @@
   {"slug":"calm-down","en":"calm down","ua":"заспокоїтися","pic":"😌","n":2},
   {"slug":"can-i-call-you-back","en":"Can I call you back?","ua":"Можна я вам передзвоню?","pic":"📞","n":5},
   {"slug":"can-i-get","en":"Can I get …?","ua":"Можна мені …? (замовлення)","pic":"☕","n":6},
-  {"slug":"can-you-yes-i-can","en":"Can you …? — Yes, I can.","ua":"Ти можеш …? — Так, можу.","pic":"👍","n":3},
+  {"slug":"can-you-yes-i-can","en":"Can you …? — Yes, I can.","ua":"Ти можеш …? — Так, можу.","pic":"👍","n":0},
   {"slug":"coast","en":"coast","ua":"узбережжя","pic":"🌊","n":1},
   {"slug":"come-here","en":"Come here!","ua":"Іди сюди!","pic":"👋","n":3},
   {"slug":"comfortable","en":"comfortable","ua":"зручний, комфортний (тілу або на душі)","pic":"🛋️","n":3},
