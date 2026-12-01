@@ -530,7 +530,7 @@ huggingface.co, about 15 min per hour of audio).
     side questions, like "by the sea"; she reads and says what she notices; 👀 Show marks only the past forms (not If,
     not would: his choice, Nov 26), written `{had|минула форма: have → had}`, and a tap or the mouse on one shows its note;
     the sentence she wanted to say goes in too, in general words: "If it happened in another country, I would sue him.") → a very short **story** with the
-    structure (`{t:'notice', text: true, title, lines}`: ▶ Read it aloud and 👀 Show) → one simple `rule` screen →
+    structure (`{t:'notice', text: true, title, lines}`: 👀 Show; Dec 1, his wish: "get rid of all the speaker buttons, you don't have to narrate it", so give notice screens `quiet: true`: no 🔊 per line, no Read it aloud) → one simple `rule` screen →
     drills (recall, then flips) → **Your turn** (`{t:'write', ua, prompts:[…]}`: she writes 1–2 of her own; he sees them in
     the boxes).
   - Keep each drill set short (about 4 items). A rule he asks for gets one `rule` screen
