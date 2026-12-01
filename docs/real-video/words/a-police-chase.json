@@ -50,7 +50,7 @@
     "like": "як, наче"
   },
   "clips": [
-    {"v":"xK4lAy9fQs8","s":969.6,"e":978.8,"line":"Up next, a police chase that ends with a splash.","note":"A TV news anchor says what the next story is: police chased a car, and it ended in the water.","noteUa":"Ведучий новин каже, який сюжет далі: поліція гналася за машиною, і все закінчилося у воді.","around":[[967,969.6,"Tony Nicole, thank you very much."]]},
+    {"v":"xK4lAy9fQs8","s":969.6,"e":978.8,"line":"Up next, a police chase that ends with a splash.","note":"A TV news anchor says what the next story is: police chased a car, and it ended in the water.","noteUa":"Ведучий новин каже, який сюжет далі: поліція гналася за машиною, і все закінчилося у воді.","around":[[967,969.6,"Tony Nicole, thank you very much."]],"hidden":true},
     {"v":"hQ8scPgahe8","s":456.68,"e":458.96,"line":"By involving us in a million-dollar high-speed police chase,","note":"Cartoon: the kids tell their dad the police chase was the coolest thing they have ever done.","noteUa":"Мультфільм: діти кажуть татові, що поліцейська погоня — найкрутіше, що вони коли-небудь робили.","around":[[453,456.68,"We just wanted to teach you that skipping school isn’t cool or exciting."],[458.96,461.5,"which is probably the most cool or exciting thing we’ve ever done."]],"hidden":true},
     {"v":"QGHqV2J3uYU","s":12974.64,"e":12977.44,"line":"That was like a police chase.","note":"A YouTuber is on a bike trip. After a fast, crazy ride he says: that was like a police chase.","noteUa":"Ютубер у велоподорожі. Після швидкої шаленої поїздки він каже: це було як поліцейська погоня."}
   ]
