@@ -46,8 +46,8 @@
     "it": "це"
   },
   "clips": [
-    {"v":"Tji5DtyLbNU","s":451.04,"e":453.12,"line":"grocery shopping on the weekend","note":"She doesn’t want to wait in line for an hour, so she says no to grocery shopping on the weekend.","noteUa":"Вона не хоче годину стояти в черзі, тому не йде по продукти на вихідних.","around":[[447.0,449.0,"out of other food and I don’t want to"],[449.0,451.04,"wait in the line for like an hour to go"]]},
-    {"v":"XSxZGrBn0Vo","s":2412.24,"e":2414.8,"line":"What do you do on the weekend?","note":"Two people meet in a park and talk. One asks what the other usually does on the weekend.","noteUa":"Двоє людей знайомляться в парку. Один питає, що інший зазвичай робить на вихідних.","around":[[2409.0,2412.24,"Yes, just five minutes away."],[2414.8,2419.0,"I take walks, I read, and sometimes I watch movies."]]},
+    {"v":"Tji5DtyLbNU","s":451.04,"e":453.12,"line":"grocery shopping on the weekend","note":"She doesn’t want to wait in line for an hour, so she says no to grocery shopping on the weekend.","noteUa":"Вона не хоче годину стояти в черзі, тому не йде по продукти на вихідних.","around":[[447,449,"out of other food and I don’t want to"],[449,451.04,"wait in the line for like an hour to go"]],"hidden":true},
+    {"v":"XSxZGrBn0Vo","s":2412.24,"e":2414.8,"line":"What do you do on the weekend?","note":"Two people meet in a park and talk. One asks what the other usually does on the weekend.","noteUa":"Двоє людей знайомляться в парку. Один питає, що інший зазвичай робить на вихідних.","around":[[2409,2412.24,"Yes, just five minutes away."],[2414.8,2419,"I take walks, I read, and sometimes I watch movies."]]},
     {"v":"NvTduUDqozE","s":1660.56,"e":1661.92,"line":"Can we do it on the weekend?","note":"Friends plan something. One asks if they can do it on the weekend.","noteUa":"Друзі щось планують. Один питає, чи можна зробити це на вихідних."}
   ]
 }
