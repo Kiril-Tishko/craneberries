@@ -504,11 +504,16 @@ huggingface.co, about 15 min per hour of audio).
     order (for example: repeat old phrases → new useful phrases → change the time → grammar). Start with recall of
     earlier phrases: the Ukrainian prompt first, she says the English, then taps Answer.
   - One thing per screen, an "All together" screen at the end of each part, no scrolling.
-  - **Extra drills in reserve** (Nov 21, his wish): a part with `extra: true` (`{label:'More drills', extra:true,
-    slides:[…]}`) has no tab and Next goes past it; a dashed "➕ More drills" tab sits where it is: a tap opens it, the ✕ on
-    its tab puts it away again, as often as he likes (with 📡 Lead his ➕ / ✕ change the student's page too). When he asks for "more exercises if
-    we need them", add one (e.g. another big tense drills part with its own "All together" screens) before "Before you
-    go"; qa.js checks it too.
+  - **Extra drills in reserve, on every lesson page** (Nov 21, his wish; Dec 1: "add more of these extras to the lesson
+    … even to the same tab, so of the same drill I can have more if I need to"): a part with `extra: true`
+    (`{label:'More drills', extra:true, slides:[…]}`) has no tab and Next goes past it; **spare screens inside a part**:
+    screens with `extra: true` at the part's end (a helper `X(screen)`; `X(screen, 'b')` starts a second set that opens
+    on its own) become a small "➕ more" right after that part's tab. **Only he sees the ➕ and the ✕** (engine `IS_T`:
+    his browser, `lessons-teacher`; the student never sees a reserve until he opens it with 📡 Lead, and has no ✕); a tap
+    opens it ("＋ more" then, in place), ✕ puts it away again, as often as he likes; with 📡 Lead his ➕ / ✕ change the
+    student's page too. So every lesson page gets reserve drills without being asked: a spare set or two at the end of
+    the main drill part (same drill, new sentences, its own "All together") and, where it fits, a "More drills" part
+    before "Before you go" (e.g. a mix of the lesson's structures); qa.js opens and checks them too.
   - **Homework on the same page** (Nov 23, his wish: clips can't be played in their lessons, so the student does them
     afterwards; "not a separate page, but shown a bit separate"): parts with `home: true` go last, after My sentences.
     The tab bar puts a "🏠 At home" divider before them and shows their tabs in a warm color, their screens say

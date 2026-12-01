@@ -53,6 +53,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 /* A part kept in reserve ({extra: true}): only a dashed ➕ tab until it is opened during the lesson. */
 .tab.more{border:2px dashed var(--line);color:var(--accent);padding:5px 11px}
 .tab.more:hover{border-color:var(--accent)}
+.tab.sub{padding:4px 9px;font-size:.9em}
 /* Homework on the same page ({home: true} parts, his wish Nov 23): after a "🏠 At home" divider, in a warm color;
    their screens say "🏠 At home" beside the dots. */
 .tabsep{flex:none;align-self:center;font-size:13px;font-weight:700;color:var(--home);white-space:nowrap;margin-left:6px;padding:3px 4px 3px 12px;border-left:2px solid var(--line)}
@@ -259,6 +260,30 @@ s.no{text-decoration:line-through;text-decoration-thickness:2px;text-decoration-
 if (window.LESSON_KEY) SECTIONS.forEach((x) => {
   x.slides = x.slides.flatMap((s) => (s.t === 'clips' && s.words.length > 1 ? s.words.map((w) => ({...s, words: [w]})) : [s]));
 });
+// Spare screens inside a part (Dec 1, his wish: "of the same drill I can have more if I need to"): screens with
+// extra: true (put them at the part's end) become a reserve part right after it (sub: true), shown to him as a small
+// dashed "➕ more" and opened like any reserve part. A new value (extra: 'b', 'c' …) starts another set, so the sets
+// open one at a time.
+(() => {
+  const out = [];
+  SECTIONS.forEach((x) => {
+    const keep = [], runs = [];
+    x.slides.forEach((s) => {
+      if (!s.extra) { keep.push(s); return; }
+      const last = runs[runs.length - 1];
+      if (last && last.key === s.extra) last.slides.push(s); else runs.push({key: s.extra, slides: [s]});
+    });
+    if (!runs.length || !keep.length) { out.push(x); return; }
+    out.push({...x, slides: keep});
+    runs.forEach((r) => out.push({label: x.label, home: x.home, type: x.type, extra: true, sub: true, slides: r.slides}));
+  });
+  SECTIONS.splice(0, SECTIONS.length, ...out);
+})();
+// Only the teacher sees the reserve (Dec 1, his rule): the ➕ tabs and the ✕ that puts a part away. On the student
+// site that is his browser (lessons-teacher, as live.js decides; ?as=student shows her side); a page off the site
+// (qa, a local copy) shows them.
+const IS_T = (() => { if (!window.LESSON_KEY) return true;
+  try { return !!localStorage.getItem('lessons-teacher') && !/[?&]as=student\b/.test(location.search); } catch (e) { return false; } })();
 const MOUTH = '';
 let jawDeg = 0;
 function setJaw(to){
@@ -631,8 +656,8 @@ function drawBar(){
   const tabsEl = document.getElementById('tabs'), keepX = tabsEl.scrollLeft;   // the bar keeps where it was scrolled
   const firstHome = SECTIONS.findIndex((s) => s.home);
   tabsEl.innerHTML = SECTIONS.map((s, n) => (n === firstHome ? '<span class="tabsep">🏠 At home</span>' : '') + (!isOpen(n)
-    ? `<button class="tab more" data-more="${n}" title="Open this part">➕ ${esc(s.label)}</button>`
-    : `<button class="tab${s.home ? ' home' : ''}" role="tab" data-sec="${n}" aria-selected="${n === sec}">${esc(s.label)}${s.extra ? `<span class="shut" data-shut="${n}" title="Put this part away">✕</span>` : ''}</button>`)).join('');
+    ? (IS_T ? `<button class="tab more${s.sub ? ' sub' : ''}" data-more="${n}" title="Open ${s.sub ? 'more of this part' : 'this part'}">➕ ${s.sub ? 'more' : esc(s.label)}</button>` : '')
+    : `<button class="tab${s.home ? ' home' : ''}${s.sub ? ' sub' : ''}" role="tab" data-sec="${n}" aria-selected="${n === sec}">${s.sub ? '＋ more' : esc(s.label)}${s.extra && IS_T ? `<span class="shut" data-shut="${n}" title="Put this part away">✕</span>` : ''}</button>`)).join('');
   tabsEl.scrollLeft = keepX;
   const onTab = tabsEl.querySelector('[aria-selected="true"]');   // and always shows the part that is open
   if (onTab && (onTab.offsetLeft < tabsEl.scrollLeft + 28 || onTab.offsetLeft + onTab.offsetWidth > tabsEl.scrollLeft + tabsEl.clientWidth - 28))
