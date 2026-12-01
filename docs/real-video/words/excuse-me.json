@@ -6,11 +6,15 @@
  "hl": "excuse me",
  "together": {
   "Excuse me": "вибачте",
-  "passing through": "проходжу"
+  "passing through": "проходжу",
+  "Would you mind": "ви не проти",
+  "bus stop": "автобусна зупинка"
  },
  "togetherRu": {
   "Excuse me": "извините",
-  "passing through": "прохожу"
+  "passing through": "прохожу",
+  "Would you mind": "вы не против",
+  "bus stop": "автобусная остановка"
  },
  "gloss": {
   "excuse": "вибачте (Excuse me = вибачте)",
@@ -40,7 +44,28 @@
   "lady": "жінка, пані",
   "thank": "дякую",
   "passing": "проходжу",
-  "through": "через (passing through = проходжу)"
+  "through": "через (passing through = проходжу)",
+  "ma’am": "пані (ввічливо до жінки)",
+  "help": "допомогти",
+  "cross": "перейти",
+  "the": "the — ця (вулиця тут)",
+  "street": "вулиця",
+  "yes": "так",
+  "would": "would you mind = ви не проти",
+  "mind": "бути проти (would you mind = ви не проти)",
+  "being": "бути (being in a video = зніматися у відео)",
+  "video": "відео",
+  "no": "ні",
+  "that’d": "that’d = that would: це було б",
+  "be": "бути",
+  "fine": "нормально, добре",
+  "do": "do — для запитання: Do you know …? = Ви знаєте …?",
+  "know": "знаєте",
+  "there’s": "there’s = there is: є",
+  "bus": "автобус",
+  "stop": "зупинка (bus stop = автобусна зупинка)",
+  "near": "біля (near here = поблизу)",
+  "here": "тут"
  },
  "glossRu": {
   "excuse": "извините (Excuse me = извините)",
@@ -70,7 +95,28 @@
   "lady": "женщина, дама",
   "thank": "спасибо",
   "passing": "прохожу",
-  "through": "через (passing through = прохожу)"
+  "through": "через (passing through = прохожу)",
+  "ma’am": "мэм (вежливо к женщине)",
+  "help": "помочь",
+  "cross": "перейти",
+  "the": "the — эта (улица здесь)",
+  "street": "улица",
+  "yes": "да",
+  "would": "would you mind = вы не против",
+  "mind": "быть против (would you mind = вы не против)",
+  "being": "быть (being in a video = сниматься в видео)",
+  "video": "видео",
+  "no": "нет",
+  "that’d": "that’d = that would: это было бы",
+  "be": "быть",
+  "fine": "нормально, хорошо",
+  "do": "do — для вопроса: Do you know …? = Вы знаете …?",
+  "know": "знаете",
+  "there’s": "there’s = there is: есть",
+  "bus": "автобус",
+  "stop": "остановка (bus stop = автобусная остановка)",
+  "near": "около (near here = поблизости)",
+  "here": "здесь"
  },
  "clips": [
   {
@@ -80,7 +126,8 @@
    "line": "Excuse me, sir. Can I ask you a question?",
    "note": "He tells a story: a man walks up to people on the street and starts with Excuse me, sir.",
    "noteUa": "Він розповідає історію: чоловік підходить до людей на вулиці й починає з «Excuse me, sir».",
-   "noteRu": "Он рассказывает историю: мужчина подходит к людям на улице и начинает с «Excuse me, sir»."
+   "noteRu": "Он рассказывает историю: мужчина подходит к людям на улице и начинает с «Excuse me, sir».",
+   "hidden": true
   },
   {
    "v": "4j7qNAkMqAI",
@@ -101,7 +148,8 @@
      287,
      "I’m following that lady."
     ]
-   ]
+   ],
+   "hidden": true
   },
   {
    "v": "eaDM9WgrqT0",
@@ -110,7 +158,47 @@
    "line": "Excuse me, excuse me, sir. Thank you, passing through.",
    "note": "Cabin crew training on a plane: she says Excuse me to get past a passenger.",
    "noteUa": "Навчання бортпровідників у літаку: вона каже «Excuse me», щоб пройти повз пасажира.",
-   "noteRu": "Обучение бортпроводников в самолёте: она говорит «Excuse me», чтобы пройти мимо пассажира."
+   "noteRu": "Обучение бортпроводников в самолёте: она говорит «Excuse me», чтобы пройти мимо пассажира.",
+   "hidden": true
+  },
+  {
+   "v": "22dquW4EYsQ",
+   "s": 1384.48,
+   "e": 1386.92,
+   "line": "Excuse me, ma’am, can I help you cross the street?",
+   "note": "He tells a story: he walks up to an old lady and starts with Excuse me, ma’am.",
+   "noteUa": "Він розповідає: підходить до бабусі й починає з «Excuse me, ma’am».",
+   "noteRu": "Он рассказывает: подходит к бабушке и начинает с «Excuse me, ma’am»."
+  },
+  {
+   "v": "7-BtOu0BDXc",
+   "s": 260.0,
+   "e": 262.4,
+   "line": "Excuse me, ma’am? Yes?",
+   "note": "On the street he stops a woman with Excuse me, ma’am. She answers: Yes?",
+   "noteUa": "На вулиці він зупиняє жінку: «Excuse me, ma’am». Вона: «Так?»",
+   "noteRu": "На улице он останавливает женщину: «Excuse me, ma’am». Она: «Да?»",
+   "around": [
+    [
+     262.4,
+     264.5,
+     "Would you mind being in a video?"
+    ],
+    [
+     264.5,
+     266,
+     "No, that’d be fine."
+    ]
+   ]
+  },
+  {
+   "v": "bEB8-SWMYhI",
+   "s": 503.5,
+   "e": 508.5,
+   "line": "Excuse me, do you know if there’s a bus stop near here?",
+   "note": "A woman is looking for a bus stop. She asks a man on the street.",
+   "noteUa": "Жінка шукає автобусну зупинку і питає чоловіка на вулиці.",
+   "noteRu": "Женщина ищет автобусную остановку и спрашивает мужчину на улице."
   }
  ]
 }
