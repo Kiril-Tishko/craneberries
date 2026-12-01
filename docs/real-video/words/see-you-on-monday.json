@@ -30,8 +30,8 @@
     "busy": "зайнята"
   },
   "clips": [
-    {"v":"epUkHrQie9o","s":9885.28,"e":9888.16,"line":"We’ll see you on Monday.","note":"The end of a Friday sports show. The host says thank you and goodbye until Monday.","noteUa":"Кінець п’ятничного спортивного шоу. Ведучий дякує глядачам і прощається до понеділка.","around":[[9882.0,9885.28,"We appreciate you."],[9888.16,9889.5,"Good work, AJ."]]},
-    {"v":"ZXAWpZbsol0","s":7299.16,"e":7300.16,"line":"See you on Monday.","note":"Friday, the end of the show. The host says goodbye: the next show is on Monday.","noteUa":"П’ятниця, кінець шоу. Ведучий прощається: наступне шоу в понеділок.","around":[[7300.16,7301.0,"Goodbye."]]},
-    {"v":"vwUCTIqsURo","s":708.0,"e":710.9,"line":"Well, I’m excited to see you on Monday.","note":"A talk show host talks to an actress. She will host a big show on Monday, and he is happy to see it.","noteUa":"Ведучий ток-шоу говорить з акторкою. У понеділок вона веде велике шоу, і він чекає цього.","around":[[705.0,706.5,"I don’t know. Somehow I think she’s"],[706.5,708.0,"super busy."]]}
+    {"v":"epUkHrQie9o","s":9885.28,"e":9888.16,"line":"We’ll see you on Monday.","note":"The end of a Friday sports show. The host says thank you and goodbye until Monday.","noteUa":"Кінець п’ятничного спортивного шоу. Ведучий дякує глядачам і прощається до понеділка.","around":[[9882,9885.28,"We appreciate you."],[9888.16,9889.5,"Good work, AJ."]],"hidden":true},
+    {"v":"ZXAWpZbsol0","s":7299.16,"e":7300.16,"line":"See you on Monday.","note":"Friday, the end of the show. The host says goodbye: the next show is on Monday.","noteUa":"П’ятниця, кінець шоу. Ведучий прощається: наступне шоу в понеділок.","around":[[7300.16,7301,"Goodbye."]]},
+    {"v":"vwUCTIqsURo","s":708,"e":710.9,"line":"Well, I’m excited to see you on Monday.","note":"A talk show host talks to an actress. She will host a big show on Monday, and he is happy to see it.","noteUa":"Ведучий ток-шоу говорить з акторкою. У понеділок вона веде велике шоу, і він чекає цього.","around":[[705,706.5,"I don’t know. Somehow I think she’s"],[706.5,708,"super busy."]]}
   ]
 }
