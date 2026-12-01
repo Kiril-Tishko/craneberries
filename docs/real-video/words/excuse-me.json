@@ -1,0 +1,116 @@
+{
+ "en": "Excuse me!",
+ "ua": "Вибачте! (щоб покликати)",
+ "ru": "Извините! (чтобы позвать)",
+ "pic": "🙋",
+ "hl": "excuse me",
+ "together": {
+  "Excuse me": "вибачте",
+  "passing through": "проходжу"
+ },
+ "togetherRu": {
+  "Excuse me": "извините",
+  "passing through": "прохожу"
+ },
+ "gloss": {
+  "excuse": "вибачте (Excuse me = вибачте)",
+  "me": "мене (Excuse me = вибачте)",
+  "sir": "пане (ввічливо до чоловіка)",
+  "can": "можна (Can I …? = Можна …?)",
+  "i": "я",
+  "ask": "запитати",
+  "you": "вас, ти",
+  "a": "a — одне (a question = одне запитання)",
+  "question": "запитання",
+  "what": "що",
+  "are": "are — з you: what are you doing = що ви робите",
+  "doing": "робите",
+  "if": "якщо",
+  "did": "зробили",
+  "that": "це",
+  "in": "в",
+  "real": "справжній (real life = реальне життя)",
+  "life": "життя",
+  "you’d": "you’d = you would: ви б",
+  "go": "потрапили (go to jail = сісти у в’язницю)",
+  "to": "до, в",
+  "jail": "в’язниця",
+  "i’m": "I’m = I am: я",
+  "following": "іду за",
+  "lady": "жінка, пані",
+  "thank": "дякую",
+  "passing": "проходжу",
+  "through": "через (passing through = проходжу)"
+ },
+ "glossRu": {
+  "excuse": "извините (Excuse me = извините)",
+  "me": "меня (Excuse me = извините)",
+  "sir": "сэр (вежливо к мужчине)",
+  "can": "можно (Can I …? = Можно …?)",
+  "i": "я",
+  "ask": "спросить",
+  "you": "вас, ты",
+  "a": "a — один (a question = один вопрос)",
+  "question": "вопрос",
+  "what": "что",
+  "are": "are — с you: what are you doing = что вы делаете",
+  "doing": "делаете",
+  "if": "если",
+  "did": "сделали",
+  "that": "это",
+  "in": "в",
+  "real": "настоящий (real life = реальная жизнь)",
+  "life": "жизнь",
+  "you’d": "you’d = you would: вы бы",
+  "go": "попали (go to jail = сесть в тюрьму)",
+  "to": "в",
+  "jail": "тюрьма",
+  "i’m": "I’m = I am: я",
+  "following": "иду за",
+  "lady": "женщина, дама",
+  "thank": "спасибо",
+  "passing": "прохожу",
+  "through": "через (passing through = прохожу)"
+ },
+ "clips": [
+  {
+   "v": "tSs-8gynZ0Y",
+   "s": 2537.68,
+   "e": 2540.5,
+   "line": "Excuse me, sir. Can I ask you a question?",
+   "note": "He tells a story: a man walks up to people on the street and starts with Excuse me, sir.",
+   "noteUa": "Він розповідає історію: чоловік підходить до людей на вулиці й починає з «Excuse me, sir».",
+   "noteRu": "Он рассказывает историю: мужчина подходит к людям на улице и начинает с «Excuse me, sir»."
+  },
+  {
+   "v": "4j7qNAkMqAI",
+   "s": 281,
+   "e": 283,
+   "line": "Excuse me, sir, what are you doing?",
+   "note": "A comedy sketch: someone stops a man on the street with Excuse me, sir.",
+   "noteUa": "Комедійна сценка: хтось зупиняє чоловіка на вулиці: «Excuse me, sir».",
+   "noteRu": "Комедийная сценка: кто-то останавливает мужчину на улице: «Excuse me, sir».",
+   "around": [
+    [
+     278,
+     281,
+     "If you did that in real life, you’d go to jail."
+    ],
+    [
+     283,
+     287,
+     "I’m following that lady."
+    ]
+   ]
+  },
+  {
+   "v": "eaDM9WgrqT0",
+   "s": 1385.49,
+   "e": 1389,
+   "line": "Excuse me, excuse me, sir. Thank you, passing through.",
+   "note": "Cabin crew training on a plane: she says Excuse me to get past a passenger.",
+   "noteUa": "Навчання бортпровідників у літаку: вона каже «Excuse me», щоб пройти повз пасажира.",
+   "noteRu": "Обучение бортпроводников в самолёте: она говорит «Excuse me», чтобы пройти мимо пассажира."
+  }
+ ]
+}
