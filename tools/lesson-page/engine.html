@@ -135,6 +135,8 @@ a.btn.main{color:#fff}
 .mail .mh{font-size:13px;font-weight:700;color:var(--muted);border-bottom:1px solid var(--line);padding-bottom:6px;margin-bottom:6px}
 .mail p{margin:0 0 clamp(2px,.6vh,6px);cursor:pointer}
 .mail .gap{height:clamp(4px,1vh,10px)}
+/* big: true on an email screen = a short reading text in larger letters (Dec 1, his wish) */
+.mail.bigtext{font-size:clamp(20px,3.6vh,30px);line-height:1.35;padding:14px 20px}
 .ans .sp,.after .sp,.inplace .sp{width:34px;height:34px;font-size:15px}
 .big.inplace{color:var(--accent)}
 @media (min-width:760px){.chat{display:grid;grid-template-columns:1fr 1fr;grid-auto-flow:column;grid-template-rows:repeat(7,auto);column-gap:18px;max-width:none}.bub{justify-self:start}.bub.me{justify-self:end}}
@@ -461,7 +463,7 @@ function view(s){
   }
   if (s.t === 'email') return `
     <div class="who">${s.icon != null ? s.icon : '✉️'} ${esc(s.label || 'The whole email')}</div>
-    <div class="mail">${s.subject ? `<div class="mh">Subject: ${esc(s.subject)}</div>` : ''}${s.lines.map((t) => t ? `<p${AUDIO[t] ? ` data-say="${esc(t)}"` : ''}>${esc(t)}</p>` : '<div class="gap"></div>').join('')}</div>
+    <div class="mail${s.big ? ' bigtext' : ''}">${s.subject ? `<div class="mh">Subject: ${esc(s.subject)}</div>` : ''}${s.lines.map((t) => t ? `<p${AUDIO[t] ? ` data-say="${esc(t)}"` : ''}>${esc(t)}</p>` : '<div class="gap"></div>').join('')}</div>
     <button class="btn playall" data-playall>🔊 Read it aloud</button>`;
   if (s.t === 'listen'){
     const id = s.yt || (typeof SONG !== 'undefined' ? SONG.id : '');
