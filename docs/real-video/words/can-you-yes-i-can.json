@@ -1,0 +1,139 @@
+{
+ "en": "Can you …? — Yes, I can.",
+ "ua": "Ти можеш …? — Так, можу.",
+ "ru": "Ты можешь …? — Да, могу.",
+ "pic": "👍",
+ "hl": "can you|yes,? I can|can't",
+ "gloss": {
+  "stevie": "Стіві (ім’я)",
+  "can": "можеш / можу (can = могти, вміти)",
+  "you": "ти, ви",
+  "come": "прийти, вийти",
+  "out": "назовні (come out = вийти)",
+  "here": "сюди, тут",
+  "why": "ну (тут не «чому»: так, для виразності)",
+  "yes": "так",
+  "i": "я",
+  "think": "думаю",
+  "gonna": "gonna = going to: збираюся",
+  "need": "потребувати, мені треба",
+  "some": "трохи, якась",
+  "help": "допомога",
+  "was": "був",
+  "only": "лише",
+  "10": "10",
+  "feet": "футів (фут ≈ 30 см)",
+  "away": "далеко (10 feet away = за 3 метри)",
+  "cook": "готувати (їжу)",
+  "chef": "шеф (кухар)",
+  "what": "що",
+  "anything": "що завгодно",
+  "okay": "гаразд",
+  "drive": "відвезти; водити машину",
+  "me": "мене",
+  "well": "ну",
+  "would": "would — «б»: I would think = я б подумав",
+  "certainly": "точно, звичайно",
+  "so": "так",
+  "tony": "Тоні (ім’я)",
+  "i’m": "I'm = I am: я",
+  "don’t": "не (I don't drive = я не воджу)",
+  "can’t": "не можу (can't = cannot)"
+ },
+ "glossRu": {
+  "stevie": "Стиви (имя)",
+  "can": "можешь / могу (can = мочь, уметь)",
+  "you": "ты, вы",
+  "come": "прийти, выйти",
+  "out": "наружу (come out = выйти)",
+  "here": "сюда, здесь",
+  "why": "ну (тут не «почему»: просто для выразительности)",
+  "yes": "да",
+  "i": "я",
+  "think": "думаю",
+  "gonna": "gonna = going to: собираюсь",
+  "need": "нуждаться, мне нужна",
+  "some": "немного, какая-то",
+  "help": "помощь",
+  "was": "был",
+  "only": "всего",
+  "10": "10",
+  "feet": "футов (фут ≈ 30 см)",
+  "away": "далеко (10 feet away = в 3 метрах)",
+  "cook": "готовить (еду)",
+  "chef": "шеф (повар)",
+  "what": "что",
+  "anything": "что угодно",
+  "okay": "ладно",
+  "drive": "отвезти; водить машину",
+  "me": "меня",
+  "well": "ну",
+  "would": "would — «бы»: I would think = я бы подумал",
+  "certainly": "конечно, точно",
+  "so": "так",
+  "tony": "Тони (имя)",
+  "i’m": "I'm = I am: я",
+  "don’t": "не (I don't drive = я не вожу)",
+  "can’t": "не могу (can't = cannot)"
+ },
+ "clips": [
+  {
+   "v": "eaVwkqlp8dY",
+   "s": 873,
+   "e": 877.5,
+   "line": "Stevie, can you come out here? Why, yes I can.",
+   "note": "The host needs help. He asks Stevie to come out. She says: Yes, I can.",
+   "noteUa": "Ведучому потрібна допомога. Він кличе Стіві: «Можеш вийти сюди?» Вона: «Так, можу».",
+   "noteRu": "Ведущему нужна помощь. Он зовёт Стиви: «Можешь выйти сюда?» Она: «Да, могу».",
+   "around": [
+    [
+     871,
+     873,
+     "I think I'm gonna need some help."
+    ],
+    [
+     878,
+     880,
+     "I was only 10 feet away."
+    ]
+   ]
+  },
+  {
+   "v": "ej5yux8FCCg",
+   "s": 727,
+   "e": 729,
+   "line": "Can you cook? Yes, chef.",
+   "note": "The chef asks a cook: Can you cook? On a kitchen they say Yes, chef instead of Yes, I can.",
+   "noteUa": "Шеф питає кухаря: «Ти вмієш готувати?» На кухні замість Yes, I can кажуть «Yes, chef».",
+   "noteRu": "Шеф спрашивает повара: «Ты умеешь готовить?» На кухне вместо Yes, I can говорят «Yes, chef».",
+   "around": [
+    [
+     729,
+     730,
+     "What can you cook?"
+    ],
+    [
+     730,
+     731,
+     "Anything, chef."
+    ]
+   ]
+  },
+  {
+   "v": "lJwAVQdl2Rs",
+   "s": 1418.34,
+   "e": 1421.5,
+   "line": "Okay, can you drive me? I don't drive. Well, I can't drive.",
+   "note": "Penny hurt her shoulder. She asks Sheldon to drive her. He doesn't drive, and she can't drive now.",
+   "noteUa": "Пенні пошкодила плече і просить Шелдона її відвезти. Він не водить, а вона зараз не може.",
+   "noteRu": "Пенни повредила плечо и просит Шелдона её отвезти. Он не водит, а она сейчас не может.",
+   "around": [
+    [
+     1416,
+     1418.34,
+     "I would certainly think so."
+    ]
+   ]
+  }
+ ]
+}
