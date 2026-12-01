@@ -1,4 +1,5 @@
 [
+  {"slug":"a-police-chase","en":"a police chase","ua":"поліцейська погоня","pic":"🚓","n":3},
   {"slug":"accept","en":"accept","ua":"приймати","pic":"✅","n":4},
   {"slug":"announce","en":"announce","ua":"оголошувати, оголосити","pic":"📢","n":3},
   {"slug":"as-far-as-i-know","en":"as far as I know","ua":"наскільки я знаю","pic":"💭","n":3},
@@ -89,6 +90,7 @@
   {"slug":"napkin","en":"napkin","ua":"серветка","pic":"🧻","n":3},
   {"slug":"not-yet","en":"Not yet.","ua":"Ще ні.","pic":"⏳","n":3},
   {"slug":"off-the-record","en":"off the record","ua":"між нами, неофіційно","pic":"🤫","n":1},
+  {"slug":"on-the-weekend","en":"on the weekend","ua":"на вихідних","pic":"🏖️","n":3},
   {"slug":"opportunity","en":"opportunity","ua":"можливість","pic":"🌟","n":5},
   {"slug":"out-of-stock","en":"out of stock","ua":"немає в наявності","pic":"📦","n":1},
   {"slug":"overrated","en":"overrated","ua":"переоцінений","pic":"📉","n":4},
@@ -98,6 +100,7 @@
   {"slug":"right-next-to","en":"right next to","ua":"прямо поруч із","pic":"📍","n":4},
   {"slug":"rip-off","en":"rip-off","ua":"грабіж, завищена ціна","pic":"💸","n":5},
   {"slug":"route","en":"route","ua":"маршрут","pic":"🗺️","n":1},
+  {"slug":"see-you-on-monday","en":"See you on Monday.","ua":"Побачимося в понеділок.","pic":"👋","n":3},
   {"slug":"shake-hands","en":"shake hands","ua":"потиснути руки","pic":"🤝","n":5},
   {"slug":"something-is-off","en":"Something is off.","ua":"Щось не так.","pic":"🤨","n":3},
   {"slug":"sooner-or-later","en":"sooner or later","ua":"рано чи пізно","pic":"⏳","n":3},
