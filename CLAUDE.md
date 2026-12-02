@@ -588,6 +588,10 @@ huggingface.co, about 15 min per hour of audio).
     situation the student has to interpret, plus the English sentence with a gap and first letters when the
     student's `brief` asks for it (`C(who, ua, 'My c______ takes an hour.', 'My [commute] takes an hour.')`).
     Don't ask a student to fix a form she doesn't know is wrong: give the `rule` screen first, then the drills.
+    Dec 2, his words: "don't leave an exercise or question with an unclear way to answer it, that confuses students":
+    a reaction drill ("You hear: I went to Lviv." → she asks) gets the Ukrainian of the question too («Як було?»), so
+    only one answer fits. Questions sound natural the way people really ask (Dec 2): How was …? first, then it / they
+    ("Was it expensive?", not "Were the tickets expensive?").
   - **No one-word hints** (a lone English word under the Ukrainian line confuses). For a longer sentence, show the
     Ukrainian line and the first English words with "…": `{t:'flip', from: ua, subj: 'Thanks! I like …',
     ans: 'Thanks! I like [yours too].', dots: false}`. `hear: 'Nice hat!'` on a flip adds a "You hear" bubble
