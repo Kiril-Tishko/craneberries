@@ -85,6 +85,98 @@ once("""  next.classList.toggle('go', !!(c.done || c.revealed));""", """  next.c
   next.classList.toggle('wait', held(c));""")
 once('.fxbox{display:flex;justify-content:center}', '.fxbox{display:flex;justify-content:center}\\n#next.wait{opacity:.3}')
 
+# Dec 2, his wish ("show me what she answers"; "add a bit of writing … so she can write right on there"): every answer of
+# hers (a tap, a typed word, a built sentence, a choice, her writing) goes to her account (the lesson's answers row, `a`)
+# and to his page live (live.js 'lesson-typed'); his page shows it on the card (wrong tries crossed out, then ✓), live and
+# later. pen_ = a "finish my sentence" box: the start is given, she types the rest; he sees it as she types and can
+# ✏️ Correct it (live.js gives every [data-typed] box that).
+once("""const FIELDS = ['done',""", """const FIELDS = ['txt', 'done',""")
+once("""  if (c.t === 'glass'){ c.done = false; c.level = 0; }""", """  if (c.t === 'glass'){ c.done = false; c.level = 0; }
+  if (c.t === 'pen'){ c.done = false; c.txt = ''; }""")
+once("""    case 'end':""", """    case 'pen': {
+      const k = AK(c), a = ansMem[k] || {}, rest = TEACHER ? (a.rest || '') : (c.txt || '');
+      return cue('write') + (c.v ? vis(c.v, 'small') : '') + (c.q ? '<div class="q sm">' + c.q + '</div>' : '') +
+        '<div class="penbox"><span class="penstart">' + c.start + '</span>' +
+        '<textarea class="pen" id="pen" data-typed="' + k + '" rows="2" maxlength="160" autocomplete="off" autocapitalize="off" spellcheck="false"' +
+        (TEACHER ? ' readonly placeholder="(she hasn’t written yet)"' : ' placeholder="…"') + '>' + esc(rest) + '</textarea></div>' +
+        (TEACHER ? '' : '<button class="dice did' + (c.done ? ' on' : '') + '" data-pendone>' + (c.done ? '⭐ Great!' : '✓ Done') + '</button>');
+    }
+    case 'end':""")
+once("""  card.innerHTML = body(c, pop);""", """  card.innerHTML = body(c, pop) + (TEACHER ? '<div class="herans" id="herans"></div>' : '');
+  drawHer();""")
+once("""    const k = +b.dataset.k;
+    if (k === c.a){""", """    const k = +b.dataset.k;
+    { const _a = ansMem[AK(c)] || {};
+      herAns(c, k === c.a ? {t: optText(c, k), r: optText(c, c.a), ok: !(_a.w || []).length} : {w: (_a.w || []).concat(optText(c, k)), r: optText(c, c.a), ok: false}); }
+    if (k === c.a){""")
+once("""  if (c.ans.includes(v)){ c.done = true; render(0, true); setDone(c); return; }""", """  { const _a = ansMem[AK(c)] || {}, _r = c.text.replace('_', c.ans[0]);
+    herAns(c, c.ans.includes(v) ? {t: c.text.replace('_', v), r: _r, ok: !(_a.w || []).length} : {w: (_a.w || []).concat(c.text.replace('_', v)), r: _r, ok: false}); }
+  if (c.ans.includes(v)){ c.done = true; render(0, true); setDone(c); return; }""")
+once("""    if (c.picked.length === c.words.length){""", """    if (c.picked.length === c.words.length){
+      { const _j = c.letters ? '' : ' ', _s = c.picked.map(x => c.words[x]).join(_j), _r = c.words.join(_j), _a = ansMem[AK(c)] || {};
+        herAns(c, _s === _r ? {t: _s, r: _r, ok: !(_a.w || []).length} : {w: (_a.w || []).concat(_s), r: _r, ok: false}); }""")
+once("""  if (chb && c.t === 'choose'){ c.pick = +chb.dataset.ch; c.done = true; render(0, true); return; }""",
+     """  if (chb && c.t === 'choose'){ c.pick = +chb.dataset.ch; c.done = true; herAns(c, {t: c.opts[c.pick][1], ok: true, choice: 1}); render(0, true); return; }
+  if (t.closest('[data-pendone]') && c.t === 'pen'){
+    if ((c.txt || '').trim().length < 2){ const pe = document.getElementById('pen'); if (pe){ pe.classList.remove('shake'); void pe.offsetWidth; pe.classList.add('shake'); pe.focus(); } return; }
+    c.done = true; render(0, true); setDone(c); return;
+  }""")
+once("""const GATE = ['quiz',""", """var ansMem = {};
+const AK = c => { for (const id of ORDER){ const k = DECKS[id].indexOf(c); if (k >= 0) return id + '-' + k; } return ''; };
+const plain = s => String(s == null ? '' : s).replace(/<[^>]+>/g, '');
+const optText = (c, k) => { const o = c.opts[k]; return typeof o === 'string' ? plain(o) : Array.isArray(o) ? o[1] : o && o.emo ? o.emo : 'picture ' + (k + 1); };
+let ansT = 0;
+function herAns(c, ch){
+  if (TEACHER) return;
+  const k = AK(c); if (!k) return;
+  const r = ansMem[k] = Object.assign(ansMem[k] || {q: plain(c.q || c.text || c.start || TAB[cur].label)}, ch, {at: Date.now()});
+  try { document.dispatchEvent(new CustomEvent('lesson-typed', {detail: {k, e: r}})); } catch (e) {}
+  clearTimeout(ansT);
+  ansT = setTimeout(() => { if (window.LessonStore && !window.LessonStore.readOnly) window.LessonStore.set({a: ansMem, at: Date.now()}).catch(() => {}); }, 600);
+}
+function drawHer(){
+  const el = document.getElementById('herans'); if (!el) return;
+  const c = DECKS[cur][pos[cur]], a = ansMem[AK(c)];
+  if (c.t === 'pen'){ const pe = document.getElementById('pen'); if (pe && a && pe.value !== (a.rest || '')) pe.value = a.rest || ''; }
+  if (!a || c.t === 'pen'){ el.innerHTML = ''; el.classList.remove('on'); return; }
+  el.classList.add('on');
+  el.innerHTML = '<span>👧</span>' + (a.w || []).map(x => '<s>' + esc(x) + '</s>').join('') + (a.t ? '<b>' + (a.choice ? '👉 ' : '✓ ') + esc(a.t) + '</b>' : '');
+}
+(window.Lesson = window.Lesson || {}).typed = (k, e) => { if (k && e) { ansMem[k] = e; drawHer(); } };
+try {
+  if (window.LessonStore) window.LessonStore.get().then(d => {
+    const a = (d && d.data && d.data().a) || {};
+    for (const [k, v] of Object.entries(a)) if (TEACHER || !ansMem[k]) ansMem[k] = v;
+    drawHer();
+  }).catch(() => {});
+} catch (e) {}
+// his page also reads her answers again every 15 s (a live word can be lost while a page reconnects)
+setInterval(() => { if (!TEACHER || document.visibilityState !== 'visible' || !window.LessonStore) return;
+  window.LessonStore.get().then(d => { const a = (d && d.data && d.data().a) || {}; Object.assign(ansMem, a); drawHer(); }).catch(() => {}); }, 15000);
+card.addEventListener('input', e => {
+  if (e.target.id !== 'pen' || TEACHER) return;
+  const c = DECKS[cur][pos[cur]]; if (c.t !== 'pen') return;
+  c.txt = e.target.value; save();
+  const rest = c.txt.trim();
+  herAns(c, {rest: c.txt, t: rest ? c.start + ' ' + rest : '', ok: true, pen: 1});
+});
+const GATE = ['quiz',""")
+once("""const GATE = ['quiz', 'listen', 'type', 'build', 'choose',""", """const GATE = ['pen', 'quiz', 'listen', 'type', 'build', 'choose',""")
+once("""  if (t.closest('.dice')){
+    c.items.forEach(k => {""", """  if (t.closest('.dice') && c.items && !t.closest('[data-pendone]')){
+    c.items.forEach(k => {""")
+once('.fxbox{display:flex;justify-content:center}', """.fxbox{display:flex;justify-content:center}
+#card{position:relative}
+.herans{position:absolute;left:10px;right:10px;bottom:8px;display:none;flex-wrap:wrap;gap:4px 10px;align-items:center;justify-content:center;
+  font:700 clamp(13px,2.2vh,17px)/1.25 system-ui,sans-serif;background:rgba(255,255,255,.92);color:#1f2937;border:2px dashed #94a3b8;border-radius:12px;padding:4px 10px;pointer-events:none;z-index:3}
+.herans.on{display:flex}
+.herans s{color:#b42318;text-decoration-thickness:2px}
+.herans b{color:#067647}
+.penbox{display:flex;flex-direction:column;align-items:stretch;gap:6px;width:min(100%,520px)}
+.penstart{font-weight:800;font-size:clamp(22px,4.4vh,36px);text-align:left}
+textarea.pen{font:700 clamp(22px,4.2vh,34px)/1.25 var(--display, system-ui);color:var(--ink);background:var(--paper, #fff);border:3px dashed var(--muted);border-radius:14px;padding:8px 12px;resize:none;width:100%;box-sizing:border-box}
+textarea.pen:focus{outline:none;border-color:var(--blue);border-style:solid}""")
+
 a = s.index('const TABS = ['); b = s.index('if (!SOUND) Object.keys(DECKS)')
 s = s[:a] + (work / 'decks.js').read_text() + '\n' + s[b:]
 a = s.index('const AUDIO = {'); b = s.index('\n};', a) + 3

@@ -27,3 +27,6 @@ happens: `{t:'choose', q, opts:[[emoji, choice, picture, [lines]]]}`), letter ti
 words (colors above all), and every question must make sense.
 Nov 30, his rule: Next waits for the right answer (quizzes, typing, building, choices, Done); his own browser
 (lessons-teacher) is never held back, and his 📡 Lead still moves her. check.js answers each card to get through.
+Dec 2, his wish ("show me what she answers"; "add a bit of writing"): every answer of hers goes to her account and live to his
+page, shown at the bottom of the card (wrong tries crossed out, then ✓); `pen_(v, q, start)` = a "finish my sentence" box
+(the start is given, she types the rest; he sees it as she types and can ✏️ Correct it). Needs the student site's live.js.
