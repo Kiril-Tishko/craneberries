@@ -533,6 +533,10 @@ huggingface.co, about 15 min per hour of audio).
     structure (`{t:'notice', text: true, title, lines}`: 👀 Show; Dec 1, his wish: "get rid of all the speaker buttons, you don't have to narrate it", so give notice screens `quiet: true`: no 🔊 per line, no Read it aloud) → one simple `rule` screen →
     drills (recall, then flips) → **Your turn** (`{t:'write', ua, prompts:[…]}`: she writes 1–2 of her own; he sees them in
     the boxes).
+  - **No "Which one fits?" grammar quizzes** (Dec 2, his words: "don't show these kind of exercises. They don't
+    really make sense", on "I'm not sure about the weather. … it rains" with If / When to tap): no screens where the
+    student picks a form or a word between two options (if / when, get / will get, in / on); drill the structure with
+    recall and flips instead. (Kids' picture quizzes are a different thing and stay.)
   - Keep each drill set short (about 4 items). A rule he asks for gets one `rule` screen
     (`{t:'rule', label, rows[[icon, head, ukrainian note, "example · example"]]}`) in Ukrainian, then quick practice.
     Say it directly (✅ where it goes, ❌ where it doesn't); don't build up from theory.
