@@ -589,7 +589,7 @@ function view(s){
     ${s.title ? `<div class="big" style="font-size:clamp(20px,3.4vh,28px)">${esc(s.title)}</div>` : ''}
     <ul class="ntc${s.text ? ' txt' : ''}">${lines}</ul>
     ${notes.length ? `<div class="nexp">${notes.map((m) => `<div><b>${esc(m[1])}</b> = ${esc(m[2])}</div>`).join('')}</div>` : ''}
-    <div class="row">${s.text && !s.quiet ? '<button class="btn" data-playall>🔊 Read it aloud</button>' : ''}<button class="btn main" data-show="mark">${esc(s.button || '👀 Show')}</button></div>`;
+    <div class="row">${s.text && !s.quiet ? '<button class="btn" data-playall>🔊 Read it aloud</button>' : ''}${s.lines.some((l) => /\{[^|}]+\|/.test(l)) ? `<button class="btn main" data-show="mark">${esc(s.button || '👀 Show')}</button>` : ''}</div>`;
   }
   if (s.t === 'write') return `
     <div class="who">✍️ ${esc(s.label || 'Your turn')}</div>
