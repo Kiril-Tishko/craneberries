@@ -233,8 +233,9 @@ sub set_caps {
 
 # The ♥ Liked list (marks of kind keep, and super: those first), newest first: each with its line, the lines around and its ready
 # clip entry (with his own times where he moved them).
+sub kept_marks { sql("SELECT m.lid, m.last, ifnull(m.query,''), m.at, m.kind, s.lid IS NOT NULL FROM marks m LEFT JOIN seen s ON s.lid = m.lid WHERE m.kind IN ('keep','super') ORDER BY m.kind='super' DESC, m.at DESC;") }
 sub kept {
-  my @m = sql("SELECT m.lid, m.last, ifnull(m.query,''), m.at, m.kind, s.lid IS NOT NULL FROM marks m LEFT JOIN seen s ON s.lid = m.lid WHERE m.kind IN ('keep','super') ORDER BY m.kind='super' DESC, m.at DESC;");
+  my @m = kept_marks();
   my @v = clip_views(map { [$_->[0], $_->[1]] } @m);
   my @out;
   for my $n (0 .. $#m) {
@@ -350,10 +351,15 @@ JS
     return reply($c, 200, 'text/javascript; charset=utf-8', $js);
   }
   return reply($c, 200, 'application/json; charset=utf-8', '[]') if $p eq '/words/index.json';
+  # The whole ♥ Liked list, in its order (liked-<anything>: the page changes it when the list changes). Its clips once
+  # went in the address like search results, and only the first 100 got in: with 339 liked, every clip in the list
+  # played the first one (Dec 3).
+  return json($c, {en => 'liked', ua => '', pic => '', clips => [map { player_clip($_) } grep { defined } clip_views(map { [$_->[0], $_->[1]] } kept_marks())]})
+    if $p =~ m{^/words/liked(?:-[a-z0-9]+)?\.json$};
   # c-<line>-<last line>… (one clip, or several: the results in a row), then -q-<the searched words>
   if ($p =~ m{^/words/c-((?:\d+-\d+)(?:-c-\d+-\d+)*)((?:-q-[a-z0-9-]+)?)\.json$}) {
     my @pairs = map { [split /-/] } split /-c-/, $1;
-    return json($c, clip_word([@pairs[0 .. min($#pairs, 99)]], $2));
+    return json($c, clip_word([@pairs[0 .. min($#pairs, 1999)]], $2));
   }
   reply($c, 404, 'text/plain', 'not found');
 }

@@ -424,8 +424,15 @@ const P = {list: null, slug: null, i: -1};
 function wordsOf(q) {
   return (q || '').split(/\s*\|\s*|\s*~\d*\s*/).map(a => (a.toLowerCase().normalize('NFD').replace(/\p{Mn}/gu, '').match(/[a-z0-9]+/g) || []).join('-')).filter(Boolean);
 }
+// The Liked list is one word on the server (liked-<a short sum of the list>, new whenever the list changes); search
+// results go in the address, clip by clip.
 function slugOf(list) {
-  const alts = list === 'liked' ? [] : wordsOf((current && current.query) || $('#q').value);
+  if (list === 'liked') {
+    let h = 2166136261;
+    for (const ch of picks.map(r => `${r.lid}-${r.last}${r.super ? 's' : ''}`).join(',')) h = Math.imul(h ^ ch.charCodeAt(0), 16777619) >>> 0;
+    return `liked-${picks.length}x${h.toString(36)}`;
+  }
+  const alts = wordsOf((current && current.query) || $('#q').value);
   return rowsOf(list).map(r => `c-${r.lid}-${r.last}`).join('-') + (alts.length ? '-q-' + alts.join('-qq-') : '');
 }
 function playerApp() { try { return $('#player').contentWindow.CI_App || null; } catch (e) { return null; } }
@@ -436,7 +443,8 @@ function play(list, i, at, ready) {
   remember(list, rows[i]);
   const start = () => {
     const A = playerApp();
-    if (!A || !A.word || A.word.clips.length !== rows.length) return false;
+    // The player must hold this very list (the same clips in the same order), or it would play another clip.
+    if (!A || !A.word || A.word.clips.length !== rows.length || A.word.clips[i].lid !== rows[i].lid) return false;
     A.onClip = () => { showTimes(); if (tab === 'caps') showCaps(); };
     A.clipN = i;
     if (ready) A.showClip(false);

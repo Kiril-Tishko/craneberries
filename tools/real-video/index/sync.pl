@@ -69,7 +69,8 @@ sub ensure_clone {
 }
 # The small clone can break when the PC goes off while git writes a file (Nov 23: a branch file full of zeros, and
 # every fetch failed for a day). It is only a copy (his picks live in the index and online), so it is made again.
-my $BROKEN = qr/reference broken|cannot lock ref|bad object|corrupt|not a git repository|unable to read|invalid (?:object|sha1|reference)|bad signature|index file/i;
+# Nov 29: a power cut left .git/shallow full of zeros ("bad shallow line"), and nothing synced for four days.
+my $BROKEN = qr/reference broken|cannot lock ref|bad object|corrupt|not a git repository|unable to read|invalid (?:object|sha1|reference)|bad signature|index file|bad shallow|bad config|packfile|loose object|unknown index entry/i;
 sub fetch_branch {
   my ($rc, $o) = git('fetch', '--depth', '1', 'origin', $BRANCH);
   if ($rc && $o =~ $BROKEN) {
