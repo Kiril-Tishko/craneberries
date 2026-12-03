@@ -114,9 +114,13 @@ sub stop_asked { -e "$DIR/stop" }
 sub nap {
   my $secs = shift;
   my $end = time + $secs;
-  while (time < $end) {
+  while (1) {
     exit_if_stopped();
-    sleep(min(30, $end - time));
+    # The time left is read once: read again for sleep(), it could be just below zero by then, and a negative sleep
+    # killed the collector (8 times, Nov 21 to Dec 1).
+    my $left = $end - time;
+    last if $left <= 0;
+    sleep(min(30, $left));
   }
 }
 sub exit_if_stopped { if (stop_asked()) { logl('stopped (--stop)'); state_set(pid => undef, running => 0); exit 0 } }
@@ -745,9 +749,11 @@ sub round {
   my $row = sub { my %v; @v{qw(k id channel tries lines views)} = @{$_[0]}; \%v };
   # Longest videos first (of each channel's most-viewed): one caption request gives up to 3 hours of speech.
   # "first" channels (a show a student loves, songs): 12 of their videos at a time, before anything else, the
-  # channels taking turns (a long show doesn't keep the songs waiting).
+  # channels taking turns (a long show doesn't keep the songs waiting): the ones that waited longest go first. With
+  # 45 of them and only the longest 12 videos taken, the vlogs won every round, and on Dec 3 the rock bands and the
+  # kids' channels (short videos) still had none after five days.
   my $in = join ',', map { sql_quote($_) } grep { $known->{$_} } keys %first;
-  my @batch = $in ? map { $row->($_) } sql("SELECT k, id, channel, tries, ifnull(lines,0), views FROM (SELECT *, row_number() OVER (PARTITION BY channel ORDER BY dur IS NOT NULL, dur DESC, views DESC, k) r FROM videos WHERE status='todo' AND channel IN ($in)) ORDER BY r, dur IS NOT NULL, dur DESC LIMIT 12;") : ();
+  my @batch = $in ? map { $row->($_) } sql("SELECT q.k, q.id, q.channel, q.tries, ifnull(q.lines,0), q.views FROM (SELECT *, row_number() OVER (PARTITION BY channel ORDER BY dur IS NOT NULL, dur DESC, views DESC, k) r FROM videos WHERE status='todo' AND channel IN ($in)) q LEFT JOIN (SELECT channel, max(fetched_at) last FROM videos WHERE channel IN ($in) AND fetched_at IS NOT NULL GROUP BY channel) f ON f.channel = q.channel ORDER BY q.r, ifnull(f.last, 0), q.dur IS NOT NULL, q.dur DESC LIMIT 12;") : ();
   # The other channels take turns, a video each a round, changed by how useful each has been to him (his likes,
   # channel_scores in CaptionIndex.pm; his wish, Nov 29): a channel liked well above the average gets two a round,
   # one liked well below it (and watched enough to tell) one every third round.

@@ -68,6 +68,9 @@ unless (good($tmp)) {
   unlink $tmp; exit 1;
 }
 unlink $name; move($tmp, $name) or die "can't rename $tmp: $!\n";
+# His changes in plain text (site.pl writes every like, super like, hide, time and caption edit to changes.jsonl;
+# Dec 3, his words: "I need to know for a fact they are saved"): copied too.
+copy("$DIR/changes.jsonl", "$OUT/changes.jsonl") if -s "$DIR/changes.jsonl";
 my @all = copies();
 unlink @all[$KEEP .. $#all] if @all > $KEEP;
 say_log(sprintf "copied the index (%d MB, %d s) to %s; %d kept", (-s $name) / 1e6, time - $t, $name =~ s{.*/}{}r, min_n(scalar @all, $KEEP));

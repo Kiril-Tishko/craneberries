@@ -323,6 +323,14 @@ huggingface.co, about 15 min per hour of audio).
     didn't = did not = didnt (I'm, can't, gonna…), and up to 2 words between two words that carry meaning ("shake his
     hand"; never next to I, am, to, the…); only forms that really occur in the index. Order: ★ / ♥ first as always,
     then the phrase as typed, then with words between, then other forms. Off = exact, as before.
+    **🔢 Numbers** (Dec 3, his wish: "a search for people talking numbers … when teaching numbers"): a list by the
+    search box, or typed: `#numbers` (all, ~8 s), `#prices` `#age` `#time` `#years` `#big` `#count` `#phone` (1-4 s);
+    `%NUMTALK` in search.pl = phrases that come with a number, and a line counts only with a number said near the
+    phrase (a digit or a number word); the numbers are marked yellow too.
+    **Saved ✓** (Dec 3, his words: "I need to know for a fact they are saved"): every ♥, ★, 🙈 and new start / end
+    waits in a list in his browser (`ci-outbox`) until site.pl answers that the index has it (written, then read back);
+    under the video "✓ Saved: … · time", or in red how many are not saved yet (tried every 5 s, and after a reload).
+    site.pl also writes every change to `changes.jsonl` in the data folder (a second copy; backup.pl copies it).
     **His phone** on the home Wi-Fi opens it too: `http://<PC's address>:8770` and a PIN (both shown on the page),
     then a 30-day cookie; only the home network's addresses, 5 wrong PINs = 15 minutes' wait. With **Tailscale** (free,
     on his PC and phone) the same page opens from anywhere at the PC's Tailscale address (100.x.y.z or its .ts.net

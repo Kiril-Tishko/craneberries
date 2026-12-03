@@ -231,7 +231,15 @@ sub load_profiles {
   my $f = data_dir() . '/profiles.json';
   return () unless -e $f;
   my $d = eval { JSON::PP->new->decode(slurp($f)) } or return ();
-  grep { ref $_ eq 'HASH' && length($_->{name} // '') } @{$d->{profiles} || []};
+  # A file written by hand may be shaped a bit wrong ("channels": "friends", or the list alone): taken as meant, so a
+  # slip there never stops the page or a search.
+  my $list = ref $d eq 'ARRAY' ? $d : ref $d eq 'HASH' && ref $d->{profiles} eq 'ARRAY' ? $d->{profiles} : [];
+  my @p = grep { ref $_ eq 'HASH' && !ref $_->{name} && length($_->{name} // '') } @$list;
+  for my $p (@p) {
+    for my $k (qw(channels genre)) { $p->{$k} = ref $p->{$k} eq 'ARRAY' ? [grep { defined && !ref } @{$p->{$k}}] : defined $p->{$k} && !ref $p->{$k} ? [$p->{$k}] : [] }
+    $p->{$_} = undef for grep { ref $p->{$_} } qw(level about songs);
+  }
+  @p;
 }
 
 # How useful each channel has been to him (his wish, Nov 29: "analyze my likes and figure out which channels are

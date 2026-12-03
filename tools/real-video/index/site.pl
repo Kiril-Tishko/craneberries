@@ -115,9 +115,16 @@ sub handle {
     sql(sprintf "INSERT OR REPLACE INTO seen(lid, at) VALUES(%d, %d);", $q{lid}, time);
     return json($c, {ok => JSON::PP::true});
   }
-  return json($c, mark(\%q)) if $path eq '/api/mark';
-  return json($c, set_times(\%q)) if $path eq '/api/times';
-  return json($c, set_caps(\%q)) if $path eq '/api/caps';
+  # His changes (Dec 3, his words: "I need to know for a fact they are saved"): written to changes.jsonl first, then to
+  # the index and read back from it; the page says "Saved ✓" only on {ok}, and keeps trying on {retry} (a failed write
+  # used to close the connection with no answer).
+  if ($path =~ m{^/api/(mark|times|caps)$}) {
+    my $what = $1;
+    journal($what, \%q);
+    my $r = eval { $what eq 'mark' ? mark(\%q) : $what eq 'times' ? set_times(\%q) : set_caps(\%q) };
+    $r = {error => 'not saved: ' . ($@ =~ s/\s+\z//r), retry => JSON::PP::true} unless $r;
+    return json($c, $r);
+  }
   return script($c) if $path eq '/caps.js';
   return json($c, kept()) if $path eq '/api/kept';
   if ($path eq '/') {
@@ -194,7 +201,19 @@ sub mark {
   elsif ($kind eq 'keep' || $kind eq 'super') { sql(sprintf "INSERT OR REPLACE INTO marks(lid, last, kind, query, at) VALUES(%d, %d, '%s', %s, %d);", $lid, $last, $kind, $query, time) }
   elsif ($kind eq 'hide') { sql(join "\n", 'BEGIN;', (map { sprintf "INSERT OR REPLACE INTO marks(lid, last, kind, query, at) VALUES(%d, %d, 'hide', %s, %d);", $_, $_ == $lid ? $last : $_, $query, time } @lids), 'COMMIT;') }
   else { return {error => 'keep, super, hide or none'} }
+  # Read back: "saved" only when the index really has it.
+  my ($got) = sql(sprintf "SELECT kind FROM marks WHERE lid=%d;", $lid);
+  return {error => 'not saved (the index did not keep it)', retry => JSON::PP::true} unless $got && $got->[0] eq $kind;
   {ok => JSON::PP::true, kind => $kind};
+}
+# Every change as one line of changes.jsonl in the data folder (a second copy in plain text; backup.pl copies it too).
+sub journal {
+  my ($what, $q) = @_;
+  my %e = (at => time, what => $what);
+  for my $k (keys %$q) { my $v = $q->{$k}; utf8::decode($v); $e{$k} = $v }
+  open my $h, '>>:raw', "$DIR/changes.jsonl" or return;
+  print $h JSON::PP->new->utf8->canonical->encode(\%e), "\n";
+  close $h;
 }
 
 # A clip's start and end, moved on the page (s, e in seconds), or back to the captions' own (reset=1).
@@ -207,6 +226,8 @@ sub set_times {
   my ($s, $e) = map { ($q->{$_} // '') =~ /^\d+(?:\.\d+)?$/ ? $q->{$_} : undef } qw(s e);
   return {error => 'start and end in seconds'} unless defined $s && defined $e && $e > $s;
   sql(sprintf "INSERT OR REPLACE INTO times(lid, s, e, at, last) VALUES(%d, %.2f, %.2f, %d, %d);", $lid, $s, $e, time, $last);
+  my ($got) = sql(sprintf "SELECT s, e FROM times WHERE lid=%d;", $lid);
+  return {error => 'not saved (the index did not keep it)', retry => JSON::PP::true} unless $got && abs($got->[0] - $s) < 0.01 && abs($got->[1] - $e) < 0.01;
   {ok => JSON::PP::true};
 }
 
@@ -351,10 +372,11 @@ JS
     return reply($c, 200, 'text/javascript; charset=utf-8', $js);
   }
   return reply($c, 200, 'application/json; charset=utf-8', '[]') if $p eq '/words/index.json';
+  return reply($c, 200, 'application/json; charset=utf-8', '{}') if $p eq '/words/tags.json';   # no slang dots here (was a 404)
   # The whole ♥ Liked list, in its order (liked-<anything>: the page changes it when the list changes). Its clips once
   # went in the address like search results, and only the first 100 got in: with 339 liked, every clip in the list
   # played the first one (Dec 3).
-  return json($c, {en => 'liked', ua => '', pic => '', clips => [map { player_clip($_) } grep { defined } clip_views(map { [$_->[0], $_->[1]] } kept_marks())]})
+  return json($c, {en => 'liked', ua => '', pic => '', hl => '(?!)', clips => [map { player_clip($_) } grep { defined } clip_views(map { [$_->[0], $_->[1]] } kept_marks())]})
     if $p =~ m{^/words/liked(?:-[a-z0-9]+)?\.json$};
   # c-<line>-<last line>… (one clip, or several: the results in a row), then -q-<the searched words>
   if ($p =~ m{^/words/c-((?:\d+-\d+)(?:-c-\d+-\d+)*)((?:-q-[a-z0-9-]+)?)\.json$}) {

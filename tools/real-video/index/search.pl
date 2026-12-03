@@ -59,6 +59,48 @@ my ($query, $limit) = @args;
 die "usage: perl tools/real-video/index/search.pl \"phrase\" [how many] [--page N] [--human] [--channel x,y] [--not x] [--all] [--no-check]\n"
   unless defined $query && $query =~ /\S/;
 $limit = 10 unless defined $limit && $limit =~ /^\d+$/ && $limit > 0;
+
+# Number talk (his wish, Dec 3: "a search for people talking numbers, so I can find it when teaching numbers and
+# number talk"): #numbers finds all of it, #prices #age #time #years #big #count #phone one kind (the page's 🔢 list).
+# Each kind is phrases that come with a number; a line counts only when a number is said near the phrase (a digit,
+# or a number word: "twenty bucks", "I'm 30 years old", "at 7:30", "back in 1998", "3 million").
+our %NUMTALK = (
+  prices => 'dollar* | bucks | cents | how much is | how much was | how much does | how much did | how much are | how much do | it costs | it cost | costs | the price | paid | pay you | a grand',
+  age    => 'years old | year old | how old | turned | turning | turn | my birthday | age of | at age',
+  time   => 'o clock | what time | half past | quarter past | quarter to | a m | p m | minutes | hours | at night | in the morning | tonight at',
+  years  => 'in 19* | in 20* | since 19* | since 20* | born in | years ago | year ago | class of | the year | january | february | april | june | july | august | september | october | november | december',
+  big    => 'hundred* | thousand* | million* | billion* | percent | per cent | dozen*',
+  count  => 'how many | times a day | times a week | times a month | times a year | number one | number two | count to | out of 10 | out of ten | on a scale',
+  phone  => 'phone number | my number | your number | his number | her number | call me at | area code | zip code | room number | flight number | extension | address is',
+);
+our $NUM;
+# On the page the numbers themselves are marked too (digits: $20, 7:30, 1990s, 5th; number words).
+our @NUM_HL = ('\$?\d(?:[\d,.:]*\d)?(?:st|nd|rd|th|s)?%?',
+  '(?:twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)(?:[- ](?:one|two|three|four|five|six|seven|eight|nine))?',
+  '(?:two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|hundreds?|thousands?|millions?|billions?|dozens?)');
+if ($query =~ /^\s*#\s*([a-z]+)\s*$/i) {
+  $NUM = lc $1;
+  $NUM = 'numbers' if $NUM eq 'number';
+  die "Number talk: #numbers, or one kind: " . join(' ', map { "#$_" } sort keys %NUMTALK) . "\n" unless $NUM eq 'numbers' || $NUMTALK{$NUM};
+  # All of them at once: each kind's clearest phrases (the very common ones, minutes, paid, turned, stay in their own
+  # kind: with them it took 34 s and still missed the newest videos).
+  $query = $NUM eq 'numbers' ? 'dollar* | bucks | cents | how much is | how much was | how much does | how much did | years old | year old | how old | o clock | what time | half past | quarter past | quarter to | a m | p m | in 19* | since 19* | born in | years ago | hundred* | thousand* | million* | billion* | percent | how many | times a week | times a day | number one | number two | phone number | area code' : $NUMTALK{$NUM};
+  delete $opt{forms};   # the kinds already list the forms they need
+}
+my %NUMWORD = map { $_ => 1 } qw(two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen
+  sixteen seventeen eighteen nineteen twenty thirty forty fifty sixty seventy eighty ninety hundred hundreds thousand
+  thousands million millions billion billions trillion dozen dozens);
+my %NUMUNIT = map { $_ => 1 } qw(dollar dollars buck cent year years hundred thousand million billion o percent minute
+  minutes hour hours day days week weeks month months time times more);
+# A number said within a few words of the match (tokens as line_tokens gives them: [token, …]).
+sub near_number {
+  my ($T, $from, $to) = @_;
+  for my $i (max(0, $from - 6) .. min($#$T, $to + 6)) {
+    my $t = $T->[$i][0];
+    return 1 if $t =~ /^\d/ || $NUMWORD{$t} || ($t eq 'one' && $i < $#$T && $NUMUNIT{$T->[$i + 1][0]});
+  }
+  0;
+}
 my $page = ($opt{page} && $opt{page}[-1] =~ /^\d+$/) ? max(1, $opt{page}[-1]) : 1;
 
 # ---- the query ------------------------------------------------------------------------------------------------
@@ -164,6 +206,7 @@ my $fts = join ' OR ', map {
   }
 } @alts;
 my $shown = join ' | ', map { my $q = $_; join($q->{near} ? " ~$q->{near} " : ' ', map { join ' ', map { $_->[0] . ($_->[1] ? '*' : '') } @$_ } @{$q->{phrases}}) } @alts;
+$shown = "#$NUM" if $NUM;   # what he searched (it goes with a like, and in picks.json)
 
 # ---- candidates -----------------------------------------------------------------------------------------------
 
@@ -235,7 +278,11 @@ sub occurrences {
 sub matches {
   my ($T, $n0) = @_;
   my @m;
+  # A phrase can only be there if its first word is (many "a | b | …" phrases, as in number talk: most are skipped).
+  my %has; $has{$_->[0]} = 1 for @$T;
   for my $alt (@alts) {
+    my $w0 = $alt->{phrases}[0][0];
+    next unless $w0->[1] || ($w0->[3] ? grep { $has{$_} } keys %{$w0->[3]} : $has{$w0->[0]});
     my @occ = map { [occurrences($T, $_, $alt->{near} ? 0 : $GAP)] } @{$alt->{phrases}};
     if (!$alt->{near}) { push @m, map { [$_->[0], $_->[1], ($alt->{changed} || $_->[3] ? 2 : 0) + ($_->[2] ? 1 : 0)] } @{$occ[0]}; next }
     next if grep { !@$_ } @occ;
@@ -317,6 +364,7 @@ for my $r (@rows) {
   my @t2 = map { [$_->[0], $_->[1], 1] } line_tokens($ntext, $lid + 1);
   my @T = ((map { [@$_, 0] } @t1), @t2);
   for my $m (matches(\@T, scalar @t1)) {
+    next if $NUM && !near_number(\@T, $m->[0], $m->[1]);
     my $spans = $T[$m->[1]][2];
     my $words = scalar(() = $text =~ /\S+/g);
     # Short lines first; short scene clips before long compilations (they repeat the same scenes and are harder to
@@ -375,9 +423,9 @@ for my $v (sort { mark_rank($a->{best}{lid}) <=> mark_rank($b->{best}{lid}) || $
 # Channels in turn (the one with the best line first), each channel's videos best line first.
 my %by;
 push @{$by{$_->{ckey}}}, $_ for @videos;
-for (values %by) { @$_ = sort { $a->{best}{tier} <=> $b->{best}{tier} || $a->{best}{score} <=> $b->{best}{score} || $b->{views} <=> $a->{views} } @$_ }
+for (values %by) { @$_ = sort { $a->{best}{tier} <=> $b->{best}{tier} || $a->{best}{score} <=> $b->{best}{score} || $b->{views} <=> $a->{views} || $a->{id} cmp $b->{id} } @$_ }
 my %exp = map { $_ => expect($by{$_}[0]) } keys %by;
-my @order = sort { crank($a) <=> crank($b) || $by{$a}[0]{best}{tier} <=> $by{$b}[0]{best}{tier} || $exp{$b} <=> $exp{$a} || $by{$a}[0]{best}{score} <=> $by{$b}[0]{best}{score} || @{$by{$b}} <=> @{$by{$a}} } keys %by;
+my @order = sort { crank($a) <=> crank($b) || $by{$a}[0]{best}{tier} <=> $by{$b}[0]{best}{tier} || $exp{$b} <=> $exp{$a} || $by{$a}[0]{best}{score} <=> $by{$b}[0]{best}{score} || @{$by{$b}} <=> @{$by{$a}} || $a cmp $b } keys %by;
 my @list;
 while (grep { @{$by{$_}} } @order) { for (@order) { push @list, shift @{$by{$_}} if @{$by{$_}} } }
 # Clips he super-liked (★ on the page) come first, then the ones he liked (♥), then the rest; within each, the phrase
@@ -490,7 +538,7 @@ sub json_out {
   }
   my $st = read_state();
   print JSON::PP->new->canonical->encode({indexed => 0 + $indexed, query => $shown, total => $total,
-    ($opt{forms} ? (forms => JSON::PP::true, hl => [highlights()]) : ()),
+    ($opt{forms} ? (forms => JSON::PP::true) : ()), (($opt{forms} || $NUM) ? (hl => [highlights(), ($NUM ? @NUM_HL : ())]) : ()),
     videos => $nvideos, scenes => scalar @videos, channels => scalar keys %by, from => $from, page => $page,
     limit => $limit, count => scalar @list, more => (@list > $from + @pagev ? JSON::PP::true : JSON::PP::false),
     paused_until => ($st->{paused_until} // 0) > time ? $st->{paused_until} : undef,

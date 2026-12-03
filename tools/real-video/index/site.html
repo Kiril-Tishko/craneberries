@@ -70,6 +70,9 @@ button.go { padding: 8px 15px; border-radius: 9px; border: 0; background: var(--
 .timing b { font-variant-numeric: tabular-nums; min-width: 56px; text-align: center; color: var(--ink); font-weight: 600; }
 .small { font-size: 12.5px; padding: 4px 8px; border-radius: 7px; border: 1px solid var(--line); background: var(--card); cursor: pointer; line-height: 1.2; }
 .timing .saved { color: var(--ok); width: 54px; display: inline-block; }
+.savestate { flex: 1 0 100%; min-height: 18px; font-size: 12.5px; text-align: right; color: var(--soft); }
+.savestate.ok { color: var(--ok); } .savestate.fail, .savestate.bad { color: var(--bad); font-weight: 600; }
+.savestate .small { margin-left: 6px; }
 
 .side { min-height: 0; overflow-y: auto; border-left: 1px solid var(--line); background: var(--card); overscroll-behavior: contain; }
 .tabs { position: sticky; top: 0; z-index: 1; display: flex; gap: 4px; padding: 8px 10px; background: var(--card); border-bottom: 1px solid var(--line); }
@@ -128,6 +131,7 @@ button.more { display: block; margin: 6px auto 16px; padding: 8px 16px; border-r
   .under { padding-top: 4px; min-height: 0; gap: 4px; }
   .under .what { display: none; }
   .under .timing { width: 100%; justify-content: center; gap: 4px 8px; }
+  .savestate { text-align: center; min-height: 16px; }
   .timing b { min-width: 48px; font-size: 13px; }
   .small { padding: 3px 7px; }
   .side { border-left: 0; border-top: 1px solid var(--line); }
@@ -146,12 +150,17 @@ button.more { display: block; margin: 6px auto 16px; padding: 8px 16px; border-r
     <input type="search" id="q" name="q" placeholder="Search a phrase, e.g. it depends" aria-label="Phrase to find">
     <select id="for" aria-label="Who the clips are for" title="Who you are looking for clips for: their shows, songs or level come first"><option value="">For anyone</option></select>
     <select id="show" aria-label="Show"><option value="">All shows and channels</option></select>
+    <select id="nums" aria-label="Number talk" title="People saying numbers: prices, ages, times, years… (or type #numbers)">
+      <option value="">🔢 Numbers…</option><option value="numbers">🔢 All number talk</option><option value="prices">💲 Prices, money</option>
+      <option value="age">🎂 Ages</option><option value="time">🕒 Time, how long</option><option value="years">📅 Years, dates</option>
+      <option value="big">📈 Big numbers, %</option><option value="count">❓ How many, how often</option><option value="phone">📞 Phone numbers</option>
+    </select>
     <label class="check" title="shake also finds shakes, shook, shaken, shaking, shake his hand; didn’t = did not"><input type="checkbox" id="forms"> Any forms</label>
     <label class="check"><input type="checkbox" id="human"> Exact captions only</label>
     <button class="go" type="submit">Search</button>
     <button type="button" id="gear" aria-label="Show, exact captions, how far it has got" title="More">⚙</button>
   </form>
-  <div class="help"><code>a | b</code> either one · <code>call ~3 back</code> words near each other · <code>tire*</code> word start (tired, tiring)</div>
+  <div class="help"><code>a | b</code> either one · <code>call ~3 back</code> words near each other · <code>tire*</code> word start (tired, tiring) · <code>#numbers</code> number talk</div>
 </header>
 <div class="app">
   <section class="stage" aria-label="Video">
@@ -166,6 +175,7 @@ button.more { display: block; margin: 6px auto 16px; padding: 8px 16px; border-r
         <button type="button" class="small" data-c="copy" title="Copy this clip's entry for the clip library">⧉ Copy entry</button>
         <span class="saved" id="tsaved"></span>
       </span>
+      <span class="savestate" id="savestate" aria-live="polite"></span>
     </div>
   </section>
   <aside class="side" id="side" aria-label="Clips">
@@ -200,6 +210,48 @@ async function api(path) {
   return r.json();
 }
 let page = 1, current = null, items = [], picks = [], tab = 'results';
+
+// ---- saving (Dec 3, his words: "I need to know for a fact they are saved") ----
+// Every ♥, ★, 🙈 and new start / end waits in a list kept in this browser until the index answers that it has it
+// (site.pl writes it, reads it back, and also keeps it in changes.jsonl). Under the video: "✓ Saved" with what it
+// was, or in red how many are not saved yet; those are tried again every 5 s, and after a reload or a closed tab.
+const OUTBOX = 'ci-outbox';
+let outbox = (() => { try { const o = JSON.parse(localStorage.getItem(OUTBOX) || '[]'); return Array.isArray(o) ? o : []; } catch (e) { return []; } })();
+const keepOutbox = () => { try { localStorage.setItem(OUTBOX, JSON.stringify(outbox)); } catch (e) {} };
+let flushing = null, retryT = 0;
+function save(path, label) {
+  outbox.push({path, label, t: Date.now()}); keepOutbox();
+  showSave('wait');
+  return flush();
+}
+function flush() {
+  if (!flushing) flushing = (async () => {
+    clearTimeout(retryT);
+    while (outbox.length) {
+      const job = outbox[0];
+      let d;
+      try { d = await api(job.path); } catch (e) { d = {error: 'can’t reach the index', retry: true}; }
+      if (d && d.ok) { outbox.shift(); keepOutbox(); showSave('ok', job.label); continue; }
+      if (d && d.retry) { showSave('fail', d.error); retryT = setTimeout(flush, 5000); return false; }
+      outbox.shift(); keepOutbox(); showSave('bad', (job.label || 'Change') + ': ' + ((d && d.error) || '?'));   // the index refused it: no use trying again
+    }
+    return true;
+  })().finally(() => { flushing = null; });
+  return flushing;
+}
+function showSave(state, what) {
+  const el = $('#savestate'); if (!el) return;
+  const t = new Date().toLocaleTimeString([], {hour: '2-digit', minute: '2-digit', second: '2-digit'});
+  el.className = 'savestate ' + state;
+  if (state === 'idle') el.textContent = '✓ Everything saved';
+  else if (state === 'ok' && !outbox.length) el.textContent = `✓ Saved: ${what || 'change'} · ${t}`;
+  else if (state === 'ok' || state === 'wait') el.textContent = `Saving… (${outbox.length})`;
+  else if (state === 'fail') el.innerHTML = `⚠ ${outbox.length} not saved yet: trying again <button type="button" class="small" id="savenow">Try now</button>`;
+  else el.textContent = `⚠ Not saved: ${what}`;
+}
+document.addEventListener('click', e => { if (e.target.closest('#savenow')) flush(); });
+addEventListener('online', () => { if (outbox.length) flush(); });
+addEventListener('beforeunload', e => { if (outbox.length) { e.preventDefault(); e.returnValue = ''; } });
 
 // ---- the top line: how far the collector has got; shows, channels and the phone address under "Shows…" ----
 async function loadStatus() {
@@ -349,6 +401,10 @@ async function addToPlayer(rows) {
 }
 $('#more').addEventListener('click', () => loadMore());
 $('#f').addEventListener('submit', e => { e.preventDefault(); go(); });
+// 🔢 Number talk (his wish, Dec 3): the list fills the search box with #numbers, #prices … (search.pl knows them).
+const numsOf = () => { const m = $('#q').value.trim().match(/^#\s*([a-z]+)$/i); const v = m ? m[1].toLowerCase() : ''; return [...$('#nums').options].some(o => o.value === v) ? v : ''; };
+$('#nums').addEventListener('change', () => { if (!$('#nums').value) return; $('#q').value = '#' + $('#nums').value; go(); });
+$('#q').addEventListener('input', () => { $('#nums').value = numsOf(); });
 $('#show').addEventListener('change', () => { loadStatus(); if ($('#q').value.trim()) go(); });
 $('#human').addEventListener('change', () => { if ($('#q').value.trim()) go(); });
 $('#forms').addEventListener('change', () => { rememberForms(); if ($('#q').value.trim()) go(); });
@@ -436,12 +492,15 @@ function slugOf(list) {
   return rowsOf(list).map(r => `c-${r.lid}-${r.last}`).join('-') + (alts.length ? '-q-' + alts.join('-qq-') : '');
 }
 function playerApp() { try { return $('#player').contentWindow.CI_App || null; } catch (e) { return null; } }
-function play(list, i, at, ready) {
+let playGen = 0;
+function play(list, i, at, ready, refreshed) {
   const rows = rowsOf(list); if (!rows[i]) return;
   $('#empty').hidden = true; $('#player').hidden = false; $('#under').hidden = false;
   P.i = i;
   remember(list, rows[i]);
+  const gen = ++playGen;   // a newer tap wins: an older one still waiting for the player gives up
   const start = () => {
+    if (gen !== playGen) return true;
     const A = playerApp();
     // The player must hold this very list (the same clips in the same order), or it would play another clip.
     if (!A || !A.word || A.word.clips.length !== rows.length || A.word.clips[i].lid !== rows[i].lid) return false;
@@ -459,7 +518,21 @@ function play(list, i, at, ready) {
   if (same && start()) return;
   P.slug = slug;
   const f = $('#player'); let tries = 0;
-  const wait = () => { if (!start() && ++tries < 100) setTimeout(wait, 100); };
+  const wait = async () => {
+    if (start()) return;
+    // The Liked list changed elsewhere (his phone, the picks page online, a 🙈): the player has the index's list and
+    // this page an older one. Take the new list and play the same clip in it.
+    const A = playerApp();
+    if (list === 'liked' && !refreshed && A && A.word && tries >= 10) {
+      const lid = rows[i].lid;
+      await loadPicked();
+      if (gen !== playGen) return;
+      const n = picks.findIndex(x => x.lid === lid);
+      P.slug = null;
+      return play('liked', n >= 0 ? n : Math.min(i, picks.length - 1), at, ready, true);
+    }
+    if (++tries < 100) setTimeout(wait, 100);
+  };
   f.onload = wait;
   f.src = '/player/?words=' + encodeURIComponent(slug) + '&embed';
 }
@@ -506,10 +579,11 @@ window.CI = {
   },
 };
 async function setMark(r, kind) {
-  await mark(r, kind);
   const kept = kind !== 'none', sup = kind === 'super';
   for (const x of [...items, ...picks]) if (x.lid === r.lid) { x.kept = kept; x.super = sup; }
   r.kept = kept; r.super = sup;
+  drawNow();   // the heart changes at once; "✓ Saved" under the video once the index has it
+  await mark(r, kind);
 }
 async function afterMark(r) {
     const on = r.kept;
@@ -524,16 +598,19 @@ async function afterMark(r) {
 }
 // 🙈 Hide (or Undo): this line and the same scene in the other videos; the row turns thin in place, nothing moves.
 async function hide(r, li, on) {
-  await api('/api/mark?' + new URLSearchParams({lid: r.lid, last: r.last, kind: on ? 'hide' : 'none',
-    q: (current && current.query) || '', scene: (r.scene || []).join(',')}).toString());
   r.hidden = on;
   const res = current ? searchRes() : [];
   li.outerHTML = item(r, Number(li.dataset.i), res);
   markNow(false);
+  await save('/api/mark?' + new URLSearchParams({lid: r.lid, last: r.last, kind: on ? 'hide' : 'none',
+    q: (current && current.query) || '', scene: (r.scene || []).join(',')}).toString(), on ? '🙈 hidden' : 'shown again');
+  // A hidden clip is no longer liked (the index keeps one mark a clip): the Liked list as it is now.
+  if (r.kept || r.super) { if (on) for (const x of [...items, ...picks]) if (x.lid === r.lid) { x.kept = false; x.super = false; } await loadPicked(); }
 }
+const MARKED = {keep: '♥ liked', super: '★ super liked', none: 'like taken away'};
 function mark(r, kind) {
   const p = new URLSearchParams({lid: r.lid, last: r.last, kind, q: (current && current.query) || r.query || ''});
-  return api('/api/mark?' + p.toString());
+  return save('/api/mark?' + p.toString(), MARKED[kind] || kind);
 }
 
 // ---- the clip's start and end ----
@@ -556,9 +633,10 @@ let saveT = 0;
 function saveTimes(c, reset) {
   clearTimeout(saveT); $('#tsaved').textContent = '…';
   saveT = setTimeout(async () => {
-    await api(`/api/times?lid=${c.lid}&last=${c.last || c.lid}` + (reset ? '&reset=1' : `&s=${c.s}&e=${c.e}`));
     for (const r of [...items, ...picks]) if (r.lid === c.lid) { r.clip.s = c.s; r.clip.e = c.e; r.timed = !reset; }
-    $('#tsaved').textContent = 'Saved ✓'; setTimeout(() => $('#tsaved').textContent = '', 1500);
+    const ok = await save(`/api/times?lid=${c.lid}&last=${c.last || c.lid}` + (reset ? '&reset=1' : `&s=${c.s}&e=${c.e}`), reset ? 'original times' : 'start / end');
+    $('#tsaved').textContent = ok ? 'Saved ✓' : '';
+    if (ok) setTimeout(() => $('#tsaved').textContent = '', 1500);
   }, reset ? 0 : 700);
 }
 $('#under').addEventListener('click', e => {
@@ -631,10 +709,17 @@ async function sendCaps(job) {
 
 // ---- ♥ Liked ----
 async function loadPicked() {
-  try { picks = (await api('/api/kept')).kept || []; } catch (e) { return; }
+  const cur = P.list === 'liked' && picks[P.i] ? picks[P.i].lid : 0;
+  let d;
+  try { d = (await api('/api/kept')).kept; } catch (e) { return; }
+  if (!Array.isArray(d)) return;
+  picks = d;
+  if (cur) { const n = picks.findIndex(x => x.lid === cur); if (n >= 0) P.i = n; }   // the same clip stays marked
   $('#nlik').textContent = picks.length ? `(${picks.length})` : '';
   if (tab === 'liked') drawList();
 }
+// Back on this page (after his phone or the picks page online): the Liked list as the index has it now.
+document.addEventListener('visibilitychange', () => { if (!document.hidden && !outbox.length) loadPicked(); });
 
 // ---- watched clips: once the video has really played a second of a clip (most of a shorter one), it counts as watched (kept on the PC,
 // so his phone sees it too) and turns a little gray in the lists ----
@@ -658,8 +743,10 @@ setInterval(() => {
 (async () => {
   const u = new URLSearchParams(location.search);
   $('#q').value = u.get('q') || ''; $('#human').checked = u.get('human') === '1';
+  $('#nums').value = numsOf();
   $('#forms').checked = u.has('forms') ? u.get('forms') === '1' : savedForms();
   $('#examples').innerHTML = ['what do you mean', 'it depends', 'are you kidding me', 'I’m tired', 'can I call you back'].map(x => `<button type="button" class="chip">${esc(x)}</button>`).join('');
+  if (outbox.length) flush(); else showSave('idle');   // not saved last time (a closed tab, the PC off): sent now
   await loadStatus();
   const liked = loadPicked();
   if (u.get('show')) { $('#show').value = u.get('show'); }

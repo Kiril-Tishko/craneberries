@@ -18,7 +18,7 @@ use strict; use warnings; use utf8;
 # This script's folder, also when started as C:\...\sync.pl (FindBin gets that wrong in Git Bash's Perl).
 our $BIN; BEGIN { ($BIN = __FILE__) =~ tr{\\}{/}; $BIN =~ s{/[^/]*$}{} or $BIN = '.'; unshift @INC, $BIN }
 use CaptionIndex;
-use JSON::PP; use Fcntl qw(:flock); use POSIX qw(strftime); use List::Util qw(max first); use File::Path qw(remove_tree);
+use JSON::PP; use Fcntl qw(:flock); use POSIX qw(strftime); use List::Util qw(min max first); use File::Path qw(remove_tree);
 binmode STDOUT, ':encoding(UTF-8)'; binmode STDERR, ':encoding(UTF-8)';
 $| = 1;
 
@@ -40,10 +40,18 @@ if (!flock($lock, $ONCE ? LOCK_EX : LOCK_EX | LOCK_NB)) { print "The sync is alr
 page_tables();
 
 sub logl {
+  our $LAST_FAIL = '';
   my $m = strftime('%m-%d %H:%M:%S', localtime) . "  @_\n";
   print $m;
-  open my $h, '>>:encoding(UTF-8)', "$DIR/sync.log" or return; print $h $m;
+  my $log = "$DIR/sync.log";
+  if ((-s $log // 0) > 1_000_000) {   # keep the log small: its last 300 KB
+    if (open my $r, '<:raw', $log) { seek $r, -300_000, 2; local $/; my $t = <$r>; close $r; $t =~ s/^[^\n]*\n//;
+      if (open my $w, '>:raw', $log) { print $w $t; close $w } }
+  }
+  open my $h, '>>:encoding(UTF-8)', $log or return; print $h $m;
 }
+# The same failure again (no internet: every try, Nov 29 to Dec 3 some 8,000 lines) is written once.
+sub log_fail { my $m = shift; our $LAST_FAIL; return if ($LAST_FAIL // '') eq $m; logl($m); $LAST_FAIL = $m }
 sub git {   # runs git in the clone; returns (exit code, output)
   my @a = @_;
   my $out = "$DIR/tmp/git.out";
@@ -158,7 +166,7 @@ sub sync_once {
   return 0 unless ensure_clone();
   for my $try (1 .. 3) {
     my ($rc, $o) = fetch_branch();
-    if ($rc) { logl("fetch failed: $o"); return 0 }
+    if ($rc) { log_fail("fetch failed: $o"); return 0 }
     git('reset', '--hard', 'FETCH_HEAD');
     my $file = "$CLONE/$PATH";
     my $old = -e $file ? slurp($file) : '';
@@ -211,6 +219,7 @@ if ($ONCE) { exit(sync_once() ? 0 : 1) }
 logl('started');
 my ($seen, $since, $last_remote) = (fingerprint(), 0, 0);
 my $done = state_get()->{done_fp} // '';
+my ($fails, $retry_at) = (0, 0);   # after a failed sync it waits longer each time (20 s, 40 s … 5 min), not 10 s
 while (1) {
   # This program changed (collect.pl --install): stop; the task starts the new one.
   my $me = (stat __FILE__)[9] // 0;
@@ -224,7 +233,13 @@ while (1) {
     my $b = ensure_clone() ? remote_blob() : undef;
     $want = defined $b && $b ne (state_get()->{merged} // '');
   }
-  if ($want && eval { sync_once() }) { $done = fingerprint(); $seen = $done; state_set_sync(done_fp => $done) }
-  elsif ($@) { logl("error: $@") }
+  if ($want && time >= $retry_at) {
+    if (eval { sync_once() }) { $done = fingerprint(); $seen = $done; state_set_sync(done_fp => $done); ($fails, $retry_at) = (0, 0) }
+    else {
+      log_fail("error: $@") if $@;
+      $fails++;
+      $retry_at = time + min(300, 10 * 2 ** min($fails, 5));
+    }
+  }
   sleep 10;
 }
