@@ -1,53 +1,182 @@
 {
-  "en": "Let me know.",
-  "ua": "Дай знати.",
-  "pic": "💬",
-  "hl": "let me know",
-  "together": {"here we go":"ну, починаємо","keep me in the know":"тримай мене в курсі"},
-  "gloss": {
-    "let": "дай (let me know = дай знати)",
-    "me": "мені",
-    "know": "знати",
-    "if": "якщо",
-    "you": "ти, ви",
-    "need": "треба, потрібно",
-    "anything": "щось, будь-що",
-    "just": "просто",
-    "how": "як",
-    "you’re": "you’re = you are: ти",
-    "feeling": "почуваєшся",
-    "what": "що",
-    "think": "думаєте",
-    "keep": "тримай",
-    "there’s": "there’s = there is: є",
-    "i": "я",
-    "can": "можу",
-    "do": {"*":"зробити","you do":"(you do = ти знаєш; підсилює)"},
-    "for": "для",
-    "amy": "Емі (ім’я)",
-    "am": "am — дієслово be: I am sorry = мені шкода",
-    "so": "дуже",
-    "sorry": "шкода (I am sorry = мені шкода)",
-    "about": "через, щодо",
-    "this": "це",
-    "thanks": "дякую",
-    "have": "маєш (have any questions = маєш питання)",
-    "any": "якісь (any questions = якісь питання)",
-    "questions": "питання",
-    "please": "будь ласка",
-    "i’m": "I’m = I am: я",
-    "missy": "Міссі (ім’я)",
-    "don’t": "don’t = do not: не",
-    "more": "більше",
-    "than": "ніж",
-    "comic": "(comic books = комікси)",
-    "books": "книжки (comic books = комікси)"
+ "en": "Let me know.",
+ "ua": "Дай знати.",
+ "pic": "💬",
+ "hl": "let me know",
+ "together": {
+  "here we go": "ну, починаємо",
+  "keep me in the know": "тримай мене в курсі"
+ },
+ "gloss": {
+  "let": "дай (let me know = дай знати)",
+  "me": "мені",
+  "know": "знати",
+  "if": "якщо",
+  "you": "ти, ви",
+  "need": "треба, потрібно",
+  "anything": "щось, будь-що",
+  "just": "просто",
+  "how": "як",
+  "you’re": "you’re = you are: ти",
+  "feeling": "почуваєшся",
+  "what": "що",
+  "think": "думаєте",
+  "keep": "тримай",
+  "there’s": "there’s = there is: є",
+  "i": "я",
+  "can": "можу",
+  "do": {
+   "*": "зробити",
+   "you do": "(you do = ти знаєш; підсилює)"
   },
-  "clips": [
-    {"v":"6gj7rc9Vda8","s":1452.52,"e":1454,"line":"Let me know if you need anything.","note":"She wants to help him: Let me know if you need anything.","noteUa":"Вона хоче йому допомогти: «Дай знати, якщо щось буде потрібно»."},
-    {"v":"uLAkcZ9Glq8","s":106.88,"e":108.5,"line":"Just let me know how you’re feeling.","note":"A tattoo artist starts work: Just let me know how you're feeling (if it hurts).","noteUa":"Тату-майстер починає роботу: «Просто дай знати, як ти почуваєшся» (якщо буде боляче).","around":[[105,106.8,"Here we go."],[108.5,111,"Anything, you just keep me in the know."]]},
-    {"v":"_oRgdlJUD18","s":753.24,"e":754.6,"line":"Let me know what you think.","note":"At the end of his video about a new phone, he asks the viewers: Let me know what you think.","noteUa":"Наприкінці відео про новий телефон він просить глядачів: «Напишіть, що ви думаєте»."},
-    {"v":"E40jsNOxj_w","s":459.2,"e":461.12,"line":"If you have any questions, please let me know.","note":"Missy starts work in a comic book shop. She says to a customer: If you have any questions, please let me know.","noteUa":"Міссі починає працювати в магазині коміксів. Вона каже покупцю: «Якщо будуть питання, дайте мені знати».","around":[[458.24,459.2,"I’m Missy."],[461.12,462.16,"I don’t have any questions."]]},
-    {"v":"pDunfNO0dyk","s":2181.2,"e":2183.52,"line":"Let me know if there’s anything I can do for you.","note":"Something went wrong for Amy. Someone says sorry and offers help: Let me know if there’s anything I can do for you.","noteUa":"В Емі щось пішло не так. Хтось вибачається і пропонує допомогу: «Дай знати, якщо я можу щось для тебе зробити».","around":[[2179.84,2181.2,"Amy, I am so sorry about this."],[2183.52,2184.32,"Thanks."]]}
-  ]
+  "for": "для",
+  "amy": "Емі (ім’я)",
+  "am": "am — дієслово be: I am sorry = мені шкода",
+  "so": "дуже",
+  "sorry": "шкода (I am sorry = мені шкода)",
+  "about": "через, щодо",
+  "this": "це",
+  "thanks": "дякую",
+  "have": "маєш (have any questions = маєш питання)",
+  "any": "якісь (any questions = якісь питання)",
+  "questions": "питання",
+  "please": "будь ласка",
+  "i’m": "I’m = I am: я",
+  "missy": "Міссі (ім’я)",
+  "don’t": "don’t = do not: не",
+  "more": "більше",
+  "than": "ніж",
+  "comic": "(comic books = комікси)",
+  "books": "книжки (comic books = комікси)"
+ },
+ "clips": [
+  {
+   "v": "6gj7rc9Vda8",
+   "s": 1452.52,
+   "e": 1454,
+   "line": "Let me know if you need anything.",
+   "note": "She wants to help him: Let me know if you need anything.",
+   "noteUa": "Вона хоче йому допомогти: «Дай знати, якщо щось буде потрібно».",
+   "noteRu": "Она хочет ему помочь: «Дай знать, если что-нибудь понадобится»."
+  },
+  {
+   "v": "uLAkcZ9Glq8",
+   "s": 106.88,
+   "e": 108.5,
+   "line": "Just let me know how you’re feeling.",
+   "note": "A tattoo artist starts work: Just let me know how you're feeling (if it hurts).",
+   "noteUa": "Тату-майстер починає роботу: «Просто дай знати, як ти почуваєшся» (якщо буде боляче).",
+   "around": [
+    [
+     105,
+     106.8,
+     "Here we go."
+    ],
+    [
+     108.5,
+     111,
+     "Anything, you just keep me in the know."
+    ]
+   ],
+   "noteRu": "Тату-мастер начинает работу: «Просто дай знать, как ты себя чувствуешь» (если будет больно)."
+  },
+  {
+   "v": "_oRgdlJUD18",
+   "s": 753.24,
+   "e": 754.6,
+   "line": "Let me know what you think.",
+   "note": "At the end of his video about a new phone, he asks the viewers: Let me know what you think.",
+   "noteUa": "Наприкінці відео про новий телефон він просить глядачів: «Напишіть, що ви думаєте».",
+   "noteRu": "В конце видео о новом телефоне он просит зрителей: «Напишите, что вы думаете»."
+  },
+  {
+   "v": "E40jsNOxj_w",
+   "s": 459.2,
+   "e": 461.12,
+   "line": "If you have any questions, please let me know.",
+   "note": "Missy starts work in a comic book shop. She says to a customer: If you have any questions, please let me know.",
+   "noteUa": "Міссі починає працювати в магазині коміксів. Вона каже покупцю: «Якщо будуть питання, дайте мені знати».",
+   "around": [
+    [
+     458.24,
+     459.2,
+     "I’m Missy."
+    ],
+    [
+     461.12,
+     462.16,
+     "I don’t have any questions."
+    ]
+   ],
+   "noteRu": "Мисси начинает работать в магазине комиксов. Она говорит покупателю: «Если будут вопросы, дайте мне знать»."
+  },
+  {
+   "v": "pDunfNO0dyk",
+   "s": 2181.2,
+   "e": 2183.52,
+   "line": "Let me know if there’s anything I can do for you.",
+   "note": "Something went wrong for Amy. Someone says sorry and offers help: Let me know if there’s anything I can do for you.",
+   "noteUa": "В Емі щось пішло не так. Хтось вибачається і пропонує допомогу: «Дай знати, якщо я можу щось для тебе зробити».",
+   "around": [
+    [
+     2179.84,
+     2181.2,
+     "Amy, I am so sorry about this."
+    ],
+    [
+     2183.52,
+     2184.32,
+     "Thanks."
+    ]
+   ],
+   "noteRu": "У Эми что-то пошло не так. Кто-то извиняется и предлагает помощь: «Дай знать, если я могу что-то для тебя сделать»."
+  }
+ ],
+ "ru": "Дай знать. / Дайте знать.",
+ "togetherRu": {
+  "here we go": "ну, начинаем",
+  "keep me in the know": "держи меня в курсе"
+ },
+ "glossRu": {
+  "let": "дай (let me know = дай знать)",
+  "me": "мне",
+  "know": "знать",
+  "if": "если",
+  "you": "ты, вы",
+  "need": "нужно",
+  "anything": "что-нибудь, что угодно",
+  "just": "просто",
+  "how": "как",
+  "you’re": "you’re = you are: ты",
+  "feeling": "чувствуешь себя",
+  "what": "что",
+  "think": "думаете",
+  "keep": "держи",
+  "there’s": "there’s = there is: есть",
+  "i": "я",
+  "can": "могу",
+  "do": {
+   "*": "сделать",
+   "you do": "(you do = ты знаешь; усиливает)"
+  },
+  "for": "для",
+  "amy": "Эми (имя)",
+  "am": "am — глагол be: I am sorry = мне жаль",
+  "so": "очень",
+  "sorry": "жаль (I am sorry = мне жаль)",
+  "about": "из-за, насчёт",
+  "this": "это",
+  "thanks": "спасибо",
+  "have": "есть (have any questions = есть вопросы)",
+  "any": "какие-нибудь (any questions = какие-нибудь вопросы)",
+  "questions": "вопросы",
+  "please": "пожалуйста",
+  "i’m": "I’m = I am: я",
+  "missy": "Мисси (имя)",
+  "don’t": "don’t = do not: не",
+  "more": "больше",
+  "than": "чем",
+  "comic": "(comic books = комиксы)",
+  "books": "книги (comic books = комиксы)"
+ }
 }
