@@ -543,6 +543,8 @@ huggingface.co, about 15 min per hour of audio).
   - Recall (repeating words): short, easy sentences with the key word in brackets, `R('Це обов’язково?', 'Is it [mandatory]?')`.
     The screen shows only the Ukrainian; one button gives three steps: 💡 Hint (the sentence with a blank, "Is it ____?"),
     💡 First letter ("Is it m________?"), Answer. Natural, everyday Ukrainian prompts (no odd words like «здирство»).
+    A Ukrainian word that takes translating skill rather than English (задоволені → happy) gets a small gray hint in
+    brackets after the prompt: `R('Вони були задоволені? (щасливі)', '[Were they] happy?')` shows «(щасливі)» under the line (Dec 3).
     **The sentence never moves between the steps** (Nov 24, his wish): it is one line, the same size from the blanks to
     the answer; the hidden words are their own letters in clear ink, each over a short line, so the first letters and
     then the words appear right where their blanks were (`.gapline` in engine.html, `data-step` 1 → 3).
