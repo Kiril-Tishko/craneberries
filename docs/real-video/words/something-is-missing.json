@@ -1,126 +1,45 @@
 {
- "en": "Something is missing.",
- "ua": "Чогось бракує.",
- "pic": "🧩",
- "hl": "(something|it)(’s|'s| is) missing",
- "together": {
-  "kind of": "трохи, ніби так",
-  "thank you": "дякую"
- },
- "gloss": {
-  "something": "щось",
-  "is": {
-   "*": "є (is missing = бракує, немає)",
-   "that is": "є: that is delicious = це смачно",
-   "where is": "Where is …? = Де …?"
+  "en": "Something is missing.",
+  "ua": "Чогось бракує.",
+  "pic": "🧩",
+  "hl": "(something|it)(’s|'s| is) missing",
+  "together": {"kind of":"трохи, ніби так","thank you":"дякую"},
+  "gloss": {
+    "something": "щось",
+    "is": {"*":"є (is missing = бракує, немає)","that is":"є: that is delicious = це смачно","where is":"Where is …? = Де …?"},
+    "missing": "бракує, немає (його нема на місці)",
+    "it’s": {"*":"it’s = it is: це","it’s missing":"it’s = it is: його (олівця) немає"},
+    "i": "я",
+    "think": "думаю",
+    "but": "але",
+    "do": "Do you …? = питання (чи)",
+    "you": "ви, ти",
+    "see": "бачите",
+    "the": {"*":"the: той самий, про який говоримо","the issue":"the: ця (проблема)","the pencil":"the: той самий олівець (його олівець)"},
+    "issue": "проблема",
+    "kind": "kind of = трохи, ніби так",
+    "of": "kind of = трохи, ніби так",
+    "yeah": "так, ага",
+    "very": "дуже",
+    "important": "важливе",
+    "ladies": "пані (до жінок)",
+    "that": "це",
+    "delicious": "дуже смачно",
+    "thank": "thank you = дякую",
+    "chef": "шеф (кухар)",
+    "fantastic": "чудово",
+    "matty": "Метті (ім’я)",
+    "p": "П. (перша літера прізвища)",
+    "before": "перш ніж",
+    "we": "ми",
+    "proceed": "продовжимо",
+    "though": "однак",
+    "where": "де",
+    "pencil": "олівець"
   },
-  "missing": "бракує, немає (його нема на місці)",
-  "it’s": {
-   "*": "it’s = it is: це",
-   "it’s missing": "it’s = it is: його (олівця) немає"
-  },
-  "i": "я",
-  "think": "думаю",
-  "but": "але",
-  "do": "Do you …? = питання (чи)",
-  "you": "ви, ти",
-  "see": "бачите",
-  "the": {
-   "*": "the: той самий, про який говоримо",
-   "the issue": "the: ця (проблема)",
-   "the pencil": "the: той самий олівець (його олівець)"
-  },
-  "issue": "проблема",
-  "kind": "kind of = трохи, ніби так",
-  "of": "kind of = трохи, ніби так",
-  "yeah": "так, ага",
-  "very": "дуже",
-  "important": "важливе",
-  "ladies": "пані (до жінок)",
-  "that": "це",
-  "delicious": "дуже смачно",
-  "thank": "thank you = дякую",
-  "chef": "шеф (кухар)",
-  "fantastic": "чудово",
-  "matty": "Метті (ім’я)",
-  "p": "П. (перша літера прізвища)",
-  "before": "перш ніж",
-  "we": "ми",
-  "proceed": "продовжимо",
-  "though": "однак",
-  "where": "де",
-  "pencil": "олівець"
- },
- "clips": [
-  {
-   "v": "LLo2yzoxaf4",
-   "s": 168.4,
-   "e": 169.84,
-   "line": "I think something is missing.",
-   "note": "At a keyboard factory, they look at a part. Something important is not there.",
-   "noteUa": "На фабриці клавіатур дивляться на деталь: чогось важливого немає.",
-   "around": [
-    [
-     164.239,
-     167.92,
-     "But do you see the issue?"
-    ],
-    [
-     168.04,
-     168.4,
-     "Kind of."
-    ],
-    [
-     170,
-     170.8,
-     "Something is missing."
-    ],
-    [
-     170.8,
-     172.56,
-     "Yeah, something very important."
-    ]
-   ]
-  },
-  {
-   "v": "ej5yux8FCCg",
-   "s": 198,
-   "e": 199,
-   "line": "But something is missing.",
-   "note": "The food is delicious, but something is not on the plate.",
-   "noteUa": "Страва смачна, але на тарілці чогось бракує.",
-   "around": [
-    [
-     195,
-     197,
-     "Ladies, that is delicious."
-    ],
-    [
-     197,
-     198,
-     "Thank you, Chef."
-    ]
-   ]
-  },
-  {
-   "v": "_Q_fAnskl9M",
-   "s": 31.856,
-   "e": 32.485,
-   "line": "It’s missing.",
-   "note": "A TV joke: this coach always has a pencil behind his ear. Today it isn't there.",
-   "noteUa": "Жарт на ТБ: у тренера завжди олівець за вухом, а сьогодні його немає.",
-   "around": [
-    [
-     28.08,
-     28.709,
-     "It’s fantastic."
-    ],
-    [
-     28.709,
-     31.856,
-     "Matty P., before we proceed though, where is the pencil?"
-    ]
-   ]
-  }
- ]
+  "clips": [
+    {"v":"LLo2yzoxaf4","s":168.4,"e":169.84,"line":"I think something is missing.","note":"At a keyboard factory, they look at a part. Something important is not there.","noteUa":"На фабриці клавіатур дивляться на деталь: чогось важливого немає.","around":[[164.239,167.92,"But do you see the issue?"],[168.04,168.4,"Kind of."],[170,170.8,"Something is missing."],[170.8,172.56,"Yeah, something very important."]]},
+    {"v":"ej5yux8FCCg","s":198,"e":199,"line":"But something is missing.","note":"The food is delicious, but something is not on the plate.","noteUa":"Страва смачна, але на тарілці чогось бракує.","around":[[195,197,"Ladies, that is delicious."],[197,198,"Thank you, Chef."]]},
+    {"v":"_Q_fAnskl9M","s":31.856,"e":32.485,"line":"It’s missing.","note":"A TV joke: this coach always has a pencil behind his ear. Today it isn't there.","noteUa":"Жарт на ТБ: у тренера завжди олівець за вухом, а сьогодні його немає.","around":[[28.08,28.709,"It’s fantastic."],[28.709,31.856,"Matty P., before we proceed though, where is the pencil?"]],"hidden":true}
+  ]
 }
