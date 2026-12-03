@@ -24,7 +24,8 @@ const esc = (s = '') => String(s)
   .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 // [text] in a string marks a highlighted span.
 // A highlight inside a word (Do[es], know[s], [DE]sert) has no side padding, so the word doesn't split.
-const mark = (s = '') => esc(s).replace(/\[([^\]]+)\]/g, (m, x, i, all) => `<span class="hl${
+// {{@}} = a symbol shown big and red in its own column (an email's @ . -; Dec 3, his wish); {{!LL}} = same column, plain.
+const mark = (s = '') => esc(s).replace(/\{\{(!?)([^}]+)\}\}/g, (m, plain, x) => `<span class="sym${plain ? ' plain' : ''}">${x}</span>`).replace(/\[([^\]]+)\]/g, (m, x, i, all) => `<span class="hl${
   /\p{L}/u.test(all[i - 1] || '') || /\p{L}/u.test(all[i + m.length] || '') ? ' in' : ''}">${x}</span>`);
 // A word card's `en` may hold "\n": the rest starts on a new line ("It takes me …\nIt took me …").
 const brk = (s = '') => esc(s).replace(/\n/g, '<br>');
@@ -179,6 +180,8 @@ const html = `<!doctype html>
   .phrases{margin-top:16px;border-top:1.5px solid var(--line)}
   .phrases li{padding:12px 0;border-bottom:1.5px solid var(--line);display:flex;flex-direction:column;gap:3px}
   .ph{font-size:19.5px;font-weight:650;line-height:1.3}
+  .sym{display:inline-block;width:46px;text-align:center;color:#d93025;font-size:1.7em;font-weight:800;line-height:1;vertical-align:-.12em;margin-right:8px}
+  .sym.plain{color:inherit;font-size:1em;vertical-align:0}
   .phrases li.pe{flex-direction:row;align-items:center;gap:14px}
   .pemo2{font-size:36px;line-height:1;font-family:"Noto Color Emoji",sans-serif;flex:none;width:44px;text-align:center}
   .pet{display:flex;flex-direction:column;gap:3px;min-width:0}

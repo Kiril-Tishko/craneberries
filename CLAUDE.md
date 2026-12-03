@@ -707,6 +707,8 @@ studentCards[] one of:
                     student's letters, small under the word ("We'll see." · `say: "«уил си»"`), never IPA
   {type: "phrases", kicker, title, sub, items[{en, note, emoji?}]}   emoji shows in front of each phrase
                     `{break: true}` between items leaves a gap: unlabeled groups (weekly review sheet)
+                    `{{@}}` in `en` = a symbol big and red in its own column, `{{!LL}}` the same column plain; one per line
+                    with "\n" (an email: "{{@}} [at]\n{{.}} [dot]\n{{-}} [dash]", Dec 3, his wish)
                     (with `kid`: colored bubbles, big emoji)
   {type: "qa",      kicker, title, q, pics[{emoji, en}], answers[{emoji, text, tone: yes|no}]}
                     children's cheat sheet: a question bubble with pictures, then big answer tiles
