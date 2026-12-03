@@ -1,0 +1,34 @@
+{
+  "en": "I’ll take this one.",
+  "ua": "Я візьму цей.",
+  "pic": "👉",
+  "hl": "i’?ll take this one",
+  "together": {"i’ll take this one":""},
+  "gloss": {
+    "i’ll": "я (I will) — візьму",
+    "take": "візьму (куплю)",
+    "this": "цей",
+    "one": {"*":"one — замість слова, щоб не повторювати","we only need one":"один (одна штука)"},
+    "please": "будь ласка",
+    "i": "я",
+    "use": "користуюся",
+    "it": "цим",
+    "at": "at home — вдома",
+    "home": "вдома",
+    "great": "чудово",
+    "have": "маю",
+    "everything": "все",
+    "now": "тепер",
+    "you": "ти",
+    "want": "хочеш",
+    "that": "той",
+    "we": "нам",
+    "only": "лише",
+    "need": "потрібен",
+    "right": "так же"
+  },
+  "clips": [
+    {"v":"DircOd6mFS4","s":231.84,"e":235.24,"line":"I’ll take this one.","note":"A woman is shopping for dinner. She chooses one thing on the shelf: I’ll take this one.","noteUa":"Жінка купує продукти на вечерю. Вона вибирає одну річ на полиці: я візьму цю.","around":[[229.0,231.0,"I use it at home."],[231.0,231.84,"Great."],[235.24,237.0,"I have everything now."]]},
+    {"v":"8oXejdGY5k8","s":5615.24,"e":5616.8,"line":"I’ll take this one, please.","note":"Friends are buying something on a trip. The seller asks: you want that one? He says: I’ll take this one, please.","noteUa":"Друзі щось купують у подорожі. Продавець питає: хочете той? Він каже: я візьму цей, будь ласка.","around":[[5614.0,5615.24,"You want that one?"],[5616.8,5618.0,"We only need one, right?"]]}
+  ]
+}
