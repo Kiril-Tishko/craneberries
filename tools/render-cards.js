@@ -158,6 +158,9 @@ const html = `<!doctype html>
   body{background:var(--paper);font-family:var(--sans);color:var(--ink);-webkit-font-smoothing:antialiased}
   .card{width:420px;background:var(--paper);padding:26px 24px 30px;margin:0 auto 20px}
   .top{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+  /* A card with only the date on top (Dec 3, his wish): a shorter top and a slightly shorter bottom */
+  .card.lean{padding-top:12px;padding-bottom:22px}
+  .card.lean .top + *{margin-top:8px}
   .date{font-size:12.5px;color:var(--muted);opacity:.8;white-space:nowrap}
   .kicker{font-size:13px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--blue)}
   h1{font-size:31px;line-height:1.1;font-weight:800;letter-spacing:-.02em;margin-top:6px;text-wrap:balance}
@@ -305,7 +308,7 @@ const html = `<!doctype html>
   .atile.no{background:#FFE1EA;transform:rotate(1.6deg)}
   .atext{font-size:27px;font-weight:800;line-height:1.1}
 </style></head><body${kid ? ' class="kid"' : ''}>
-${cards.map((c, i) => `<section class="card" id="card-${i + 1}">${header(c)}${body[c.type](c)}</section>`).join('\n')}
+${cards.map((c, i) => `<section class="card${!c.kicker && !c.title && !c.sub ? ' lean' : ''}" id="card-${i + 1}">${header(c)}${body[c.type](c)}</section>`).join('\n')}
 </body></html>`;
 
 const htmlPath = path.resolve(outDir, 'cards.html');

@@ -108,7 +108,7 @@ huggingface.co, about 15 min per hour of audio).
   (only a small, quiet date beside the kicker), no homework or mini-task. No big title that only repeats the kicker
   ("Don't forget" twice): leave `title` empty (he crossed it out, Nov 17). No kicker that only repeats the card's own
   headings ("gotta · gonna" over the gotta and gonna boxes): leave `kicker` empty (Nov 27). Nov 29 he crossed out "Say it like
-  this" too: student cards have no kicker, only the date (cards for him keep theirs).
+  this" too: student cards have no kicker, only the date (cards for him keep theirs). Such a card (no kicker, title or sub) gets a short top and a slightly shorter bottom (Dec 3, his wish; `.card.lean` in render-cards.js).
 - **Which cards** (a general guide, not a hard rule): after he chooses (step 2), make a "Don't forget" words card,
   "Say it like this", 3 pronunciation cards (he sends one) and anything else the lesson calls for (e.g. a picture
   cheat sheet for the main topic). He decides what to send; often just one card. Keep subtitles short or leave
