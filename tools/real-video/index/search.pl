@@ -81,10 +81,11 @@ our @NUM_HL = ('\$?\d(?:[\d,.:]*\d)?(?:st|nd|rd|th|s)?%?',
 if ($query =~ /^\s*#\s*([a-z]+)\s*$/i) {
   $NUM = lc $1;
   $NUM = 'numbers' if $NUM eq 'number';
-  die "Number talk: #numbers, or one kind: " . join(' ', map { "#$_" } sort keys %NUMTALK) . "\n" unless $NUM eq 'numbers' || $NUMTALK{$NUM};
+  die "Number talk: #numbers, #many (lots of numbers), #long (long numbers), or one kind: " . join(' ', map { "#$_" } sort keys %NUMTALK) . "\n"
+    unless $NUM eq 'numbers' || $NUM eq 'many' || $NUM eq 'long' || $NUMTALK{$NUM};
   # All of them at once: each kind's clearest phrases (the very common ones, minutes, paid, turned, stay in their own
   # kind: with them it took 34 s and still missed the newest videos).
-  $query = $NUM eq 'numbers' ? 'dollar* | bucks | cents | how much is | how much was | how much does | how much did | years old | year old | how old | o clock | what time | half past | quarter past | quarter to | a m | p m | in 19* | since 19* | born in | years ago | hundred* | thousand* | million* | billion* | percent | how many | times a week | times a day | number one | number two | phone number | area code' : $NUMTALK{$NUM};
+  $query = $NUM =~ /^(many|long)$/ ? q(hundred*) : $NUM eq q(numbers) ? 'dollar* | bucks | cents | how much is | how much was | how much does | how much did | years old | year old | how old | o clock | what time | half past | quarter past | quarter to | a m | p m | in 19* | since 19* | born in | years ago | hundred* | thousand* | million* | billion* | percent | how many | times a week | times a day | number one | number two | phone number | area code' : $NUMTALK{$NUM};
   delete $opt{forms};   # the kinds already list the forms they need
 }
 my %NUMWORD = map { $_ => 1 } qw(two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen
@@ -100,6 +101,104 @@ sub near_number {
     return 1 if $t =~ /^\d/ || $NUMWORD{$t} || ($t eq 'one' && $i < $#$T && $NUMUNIT{$T->[$i + 1][0]});
   }
   0;
+}
+
+# #many and #long (his wish, Dec 4, for a student: "a number talk, like dropping a bunch of numbers here and there and
+# long numbers not just big … and long long ones too"): no phrases, every line with a number is a candidate. Each
+# number gets a length = the pieces it takes to say it (its nonzero digits: 3 = 1, 25 = 2, 1,250 = 3, 1998 = 4,
+# $12.99 = 4, 555-1234 = 7, 3,456,789 = 7; 100, 3 million, 1,000,000 = 1: big but not long; number words the same:
+# "one thousand two hundred fifty" = 3). #many = clips where numbers keep coming (the line's numbers, and half of
+# the lines' around it): most first; #long = the longest single number first.
+our $DENSE = ($NUM // q()) =~ /^(?:many|long)$/ ? 1 : 0;   # (no phrases: the FTS query below is every number)
+my %NVAL = map { $_ => 1 } qw(one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen
+  sixteen seventeen eighteen nineteen twenty thirty forty fifty sixty seventy eighty ninety);
+my %NGROUP = map { $_ => 1 } qw(hundred hundreds thousand thousands million millions billion billions trillion
+  trillions dozen dozens grand k);
+my %UNIT = map { $_ => 1 } qw(one two three four five six seven eight nine);
+my %TEEN = map { $_ => 1 } qw(ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen);
+my %TENS = map { $_ => 1 } qw(twenty thirty forty fifty sixty seventy eighty ninety);
+# The tokens of a line with where each one is in it (the same tokens as tokens() gives), to see what is between them.
+sub tok_pos {
+  my $t = lc(shift // '');
+  my $re = qr/[a-z0-9]+/;
+  if ($t =~ /[^\x00-\x7f]/) { $t = Unicode::Normalize::NFD($t); $t =~ s/\p{Mn}+//g; $re = qr/[\p{L}\p{N}\p{Co}]+/ }
+  my @p; push @p, [$&, $-[0], $+[0]] while $t =~ /$re/g;
+  ($t, \@p);
+}
+# The numbers said in a line: [first token, last token, length, digits].
+sub numbers_in {
+  my ($t, $P) = tok_pos(shift);
+  my (@n, $cur);
+  my $close = sub { if ($cur) { $cur->[2] = max(1, $cur->[2]); $cur->[5] = join(q( ), map { $P->[$_][0] } $cur->[0] .. $cur->[1]); push @n, $cur if $cur->[4]; $cur = undef } };
+  for my $i (0 .. $#$P) {
+    my ($w, $s) = @{$P->[$i]};
+    my $sep = $i ? substr($t, $P->[$i - 1][2], $s - $P->[$i - 1][2]) : ' ';
+    my $prev = $i ? $P->[$i - 1][0] : '';
+    my $pp = $i > 1 ? $P->[$i - 2][0] : '';
+    my $next = $i < $#$P ? $P->[$i + 1][0] : '';
+    my $words = $cur && $sep =~ /^[\s-]+$/;
+    if ($w =~ /^(\d+)[a-z]*$/) {
+      my $d = $1;
+      my $nz = () = $d =~ /[1-9]/g;
+      # one number goes on: 1,250 · 12.99 · 7:30 · 555-1234 (a phone number); else a new one
+      my $on = $cur && $prev =~ /^\d+$/ && ($sep eq ',' && length $d == 3 || $sep eq '.' || $sep eq ':'
+        || $sep eq '-' && length($prev) == 3 && length($d) >= 3);
+      $close->() unless $on;
+      $cur //= [$i, $i, 0, 0, 0];
+      $cur->[1] = $i; $cur->[2] += $nz; $cur->[3] += length $d; $cur->[4] = 1;
+    } elsif ($NVAL{$w}) {
+      # number words go on: twenty-five, two hundred (and) fifty, two point five, nineteen ninety-eight, twenty twenty
+      my $on = $words && ($TENS{$prev} && $UNIT{$w} || $NGROUP{$prev} || $TEEN{$prev} && $TENS{$w} || $TENS{$prev} && $TENS{$w}
+        || ($prev eq 'and' || $prev eq 'point') && ($NGROUP{$pp} || $NVAL{$pp} || $pp =~ /^\d/));
+      $close->() unless $on;
+      $cur //= [$i, $i, 0, 0, 0];
+      $cur->[1] = $i; $cur->[2]++; $cur->[3]++;
+      # "one" alone ("one of them") is no number; "one hundred", "twenty-one" are
+      $cur->[4] = 1 if $w ne 'one' || $on || $NGROUP{$next} || ($NVAL{$next} && $next ne 'one');
+    } elsif ($NGROUP{$w}) {
+      # hundred, thousand, million… only after a number (3 million, two hundred, a thousand)
+      if ($words && ($NVAL{$prev} || $prev =~ /^\d/ || $NGROUP{$prev} || $prev eq 'a') && ($w ne 'k' || $prev =~ /^\d/)) { $cur->[1] = $i; $cur->[4] = 1 }
+      else { $close->() }
+    } elsif ($cur && ($w eq 'and' || $w eq 'point') && ($NVAL{$next} || $next =~ /^\d/)) {
+      next;   # two hundred and fifty, two point five
+    } elsif ($w eq 'a' && $NGROUP{$next} && $next ne 'k') {
+      $close->(); $cur = [$i, $i, 0, 0, 0];   # a hundred, a million
+    } else { $close->() }
+  }
+  $close->();
+  @n;
+}
+my %NUMLINE;   # each line's numbers, once
+my %WORDVAL; @WORDVAL{qw(one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen
+  seventeen eighteen nineteen twenty)} = 1 .. 20;
+@WORDVAL{qw(thirty forty fifty sixty seventy eighty ninety)} = map { $_ * 10 } 3 .. 9;
+sub line_numbers {
+  my ($id, $text, $ms) = @_;
+  $NUMLINE{$id} //= do {
+    # Counting (1 2 3 4 5, three, four) and a number said again count once: they aren't number talk.
+    my (%said, $pv, @n);
+    for my $x (numbers_in($text)) {
+      (my $d = $x->[5]) =~ s/ //g;   # (17,771 = 17771)
+      my $v = $d =~ /^\d+$/ ? $d : $WORDVAL{$x->[5]};
+      my $dull = $said{$x->[5]}++ || (defined $v && defined $pv && abs($v - $pv) == 1);
+      $pv = $v;
+      push @n, $x unless $dull;
+    }
+    {n => \@n, count => scalar @n, total => (List::Util::sum(map { $_->[2] } @n) // 0), max => (max(map { $_->[2] } @n) // 0),
+      ms => $ms || 0, junk => ($text // '') =~ /\d:\d\d[.,]\d\d\d/ ? 1 : 0};   # (a subtitle file's timings in a song's lyrics: 0:02:54.446)
+  };
+}
+# #long: a number of 3+ pieces (1,250 · 1998 · $33.17 · 555-1234), the longest first; #many: numbers keep coming
+# (this line's pieces 2+, with half of the lines' before and after 5+), the most first; a line over 12 s counts for
+# less (a 26 s jumble of numbers in a game was first). [value, how rich (1-3)] or ().
+sub dense_value {
+  my $lid = shift;
+  my $L = $NUMLINE{$lid};
+  return () unless $L && $L->{count} && !$L->{junk};
+  return $L->{max} >= 3 ? ($L->{max} * 10 + $L->{total}, min(3, $L->{max} / 3)) : () if $NUM eq 'long';
+  my $around = ($lid % 100000 && $NUMLINE{$lid - 1} ? $NUMLINE{$lid - 1}{total} : 0) + ($NUMLINE{$lid + 1} ? $NUMLINE{$lid + 1}{total} : 0);
+  my $value = ($L->{total} + 0.5 * $around) * min(1, 12000 / max($L->{ms}, 1));
+  $L->{total} >= 2 && $value >= 5 ? ($value, min(3, $value / 5)) : ();
 }
 my $page = ($opt{page} && $opt{page}[-1] =~ /^\d+$/) ? max(1, $opt{page}[-1]) : 1;
 
@@ -207,6 +306,10 @@ my $fts = join ' OR ', map {
 } @alts;
 my $shown = join ' | ', map { my $q = $_; join($q->{near} ? " ~$q->{near} " : ' ', map { join ' ', map { $_->[0] . ($_->[1] ? '*' : '') } @$_ } @{$q->{phrases}}) } @alts;
 $shown = "#$NUM" if $NUM;   # what he searched (it goes with a like, and in picks.json)
+# #many / #long: every line with a number in it or the next line (digits, and number words that can't be anything else)
+$fts = join ' OR ', (map { qq("$_"*) } 1 .. 9), (map { qq("$_"*) } qw(twenty thirty forty fifty sixty seventy eighty
+  ninety hundred thousand million billion)), map { qq("$_") } qw(eleven twelve thirteen fourteen fifteen sixteen
+  seventeen eighteen nineteen) if $DENSE;
 
 # ---- candidates -----------------------------------------------------------------------------------------------
 
@@ -224,15 +327,26 @@ if ($opt{show}) {
   push @where, '(' . join(' OR ', map { "lower(ifnull(c.show,'')) LIKE '%$_%'" } @s) . ')' if @s;
 }
 (my $ftsq = $fts) =~ s/'/''/g;
-my @rows = sql(<<"SQL");
+my $COLS = <<"SQL";
 SELECT l.id, l.s, l.e, l.text, ifnull(l.w,''), ifnull(n.text,''), ifnull(n.e,''), ifnull(n.w,''), ifnull(n.s,''),
   v.k, v.id, ifnull(v.title,''), ifnull(v.views,0), ifnull(v.kind,''), ifnull(v.alive,''), ifnull(v.checked_at,0),
   v.channel, ifnull(c.name, v.channel), ifnull(v.dur, 0)
-FROM win JOIN lines l ON l.id = win.rowid JOIN videos v ON v.k = l.id / 100000
-LEFT JOIN channels c ON c.key = v.channel LEFT JOIN lines n ON n.id = l.id + 1
-WHERE win MATCH '$ftsq' AND @{[join ' AND ', @where]}
-LIMIT 50000;
 SQL
+my $JOINS = "JOIN videos v ON v.k = l.id / 100000 LEFT JOIN channels c ON c.key = v.channel LEFT JOIN lines n ON n.id = l.id + 1";
+my @rows;
+if ($DENSE) {
+  # #many / #long: first only the text of the lines with a number in them (moving all 100,000 whole rows took 7 s),
+  # then the whole rows of the ones that are number talk.
+  my $own = join ' OR ', "l.text GLOB '*[0-9]*'", map { "l.text LIKE '%$_%'" } qw(twenty thirty forty fifty sixty
+    seventy eighty ninety hundred thousand million billion teen eleven twelve);
+  line_numbers(@$_) for sql("SELECT l.id, l.text, l.e - l.s FROM win JOIN lines l ON l.id = win.rowid JOIN videos v ON v.k = l.id / 100000
+    LEFT JOIN channels c ON c.key = v.channel WHERE win MATCH '$ftsq' AND @{[join ' AND ', @where]} AND ($own);");
+  my @ids = sort { $a <=> $b } grep { dense_value($_) } keys %NUMLINE;
+  while (my @part = splice @ids, 0, 5000) { push @rows, sql("$COLS FROM lines l $JOINS WHERE l.id IN (" . join(',', @part) . ");") }
+} else {
+  @rows = sql("$COLS FROM win JOIN lines l ON l.id = win.rowid $JOINS
+WHERE win MATCH '$ftsq' AND @{[join ' AND ', @where]}\nLIMIT 50000;");
+}
 my ($indexed) = map { $_->[0] } sql("SELECT count(*) FROM videos WHERE status='done';");
 
 # ---- exact matches --------------------------------------------------------------------------------------------
@@ -355,7 +469,8 @@ sub easy_words {
   }
   map { $_ => 1 } split ' ', slurp($f);
 }
-sub expect { my $v = shift; ($cscore->{$v->{ckey}} ? $cscore->{$v->{ckey}}{rate} : 0.2) * line_factor($v->{best}{words}) * ($boost{$v->{ckey}} // 1) * ($v->{best}{ease} // 1) }
+# (#many / #long: a channel's turn goes by how much number talk its best clip has, not by short lines)
+sub expect { my $v = shift; ($cscore->{$v->{ckey}} ? $cscore->{$v->{ckey}}{rate} : 0.2) * ($DENSE ? $v->{best}{rich} : line_factor($v->{best}{words})) * ($boost{$v->{ckey}} // 1) * ($v->{best}{ease} // 1) }
 my %video;
 for my $r (@rows) {
   my ($lid, $s, $e, $text, $w, $ntext, $ne, $nw, $ns, $k, $vid, $title, $views, $kind, $alive, $checked, $ckey, $cname, $dur) = @$r;
@@ -363,13 +478,19 @@ for my $r (@rows) {
   my @t1 = line_tokens($text, $lid);
   my @t2 = map { [$_->[0], $_->[1], 1] } line_tokens($ntext, $lid + 1);
   my @T = ((map { [@$_, 0] } @t1), @t2);
-  for my $m (matches(\@T, scalar @t1)) {
-    next if $NUM && !near_number(\@T, $m->[0], $m->[1]);
+  my @found;
+  if ($DENSE) {
+    my ($value, $rich) = dense_value($lid) or next;
+    my $L = $NUMLINE{$lid};
+    @found = ([$L->{n}[0][0], $L->{n}[-1][1], 0, $value, $rich]);
+  } else { @found = matches(\@T, scalar @t1) }
+  for my $m (@found) {
+    next if $NUM && !$DENSE && !near_number(\@T, $m->[0], $m->[1]);
     my $spans = $T[$m->[1]][2];
     my $words = scalar(() = $text =~ /\S+/g);
     # Short lines first; short scene clips before long compilations (they repeat the same scenes and are harder to
-    # watch): up to 10 minutes +0, up to 30 minutes +3, longer +6.
-    my $score = $words + ($spans ? 4 : 0) + ($kind eq 'auto' ? 1 : 0) + ($dur > 1800 ? 6 : $dur > 600 ? 3 : 0);
+    # watch): up to 10 minutes +0, up to 30 minutes +3, longer +6. (#many / #long: the most number talk first.)
+    my $score = ($DENSE ? -10 * $m->[3] : $words + ($spans ? 4 : 0)) + ($kind eq 'auto' ? 1 : 0) + ($dur > 1800 ? 6 : $dur > 600 ? 3 : 0);
     # For a beginner: a line with words outside the easy ones (the searched words don't count), long or fast, later.
     my $ease;
     if ($A1) {
@@ -396,7 +517,7 @@ for my $r (@rows) {
     push @keys, 'b ' . $tok->(max(0, $m->[0] - 4) .. $m->[0] - 1) . " | $mt" if $m->[0] >= 3;
     push @keys, "a $mt | " . $tok->($m->[1] + 1 .. min($#T, $m->[1] + 4)) if $#T - $m->[1] >= 3;
     my $x = {lid => $lid, s => $s, e => ($spans && $ne ne '' ? $ne : $e), ws => $ws, we => $we, spans => $spans,
-      score => $score, words => $words, ease => $ease, tier => $m->[2] // 0, keys => \@keys};
+      score => $score, words => $words, ease => $ease, tier => $m->[2] // 0, keys => \@keys, rich => $m->[4]};
     my $v = $video{$vid} //= {id => $vid, k => $k, title => $title, views => $views, kind => $kind, alive => $alive,
       checked => $checked, ckey => $ckey, cname => $cname, m => []};
     push @{$v->{m}}, $x;
@@ -538,7 +659,7 @@ sub json_out {
   }
   my $st = read_state();
   print JSON::PP->new->canonical->encode({indexed => 0 + $indexed, query => $shown, total => $total,
-    ($opt{forms} ? (forms => JSON::PP::true) : ()), (($opt{forms} || $NUM) ? (hl => [highlights(), ($NUM ? @NUM_HL : ())]) : ()),
+    ($opt{forms} ? (forms => JSON::PP::true) : ()), (($opt{forms} || $NUM) ? (hl => [($DENSE ? () : highlights()), ($NUM ? @NUM_HL : ())]) : ()),
     videos => $nvideos, scenes => scalar @videos, channels => scalar keys %by, from => $from, page => $page,
     limit => $limit, count => scalar @list, more => (@list > $from + @pagev ? JSON::PP::true : JSON::PP::false),
     paused_until => ($st->{paused_until} // 0) > time ? $st->{paused_until} : undef,

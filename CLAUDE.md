@@ -327,6 +327,12 @@ huggingface.co, about 15 min per hour of audio).
     search box, or typed: `#numbers` (all, ~8 s), `#prices` `#age` `#time` `#years` `#big` `#count` `#phone` (1-4 s);
     `%NUMTALK` in search.pl = phrases that come with a number, and a line counts only with a number said near the
     phrase (a digit or a number word); the numbers are marked yellow too.
+    Dec 4, his words, for a student: "a number talk, like dropping a bunch of numbers here and there and long numbers
+    not just big … and long long ones too": **#many** (🔢 Lots of numbers: clips where numbers keep coming, the line's
+    and half of the lines' around it) and **#long** (🔢 Long numbers, the longest first), ~5 s. A number's length = the
+    pieces it takes to say it (1,250 = 3, 1998 = 4, $12.99 = 4, 555-1234 = 7; 100 or 3 million = 1: big, not long);
+    counting (1 2 3 4) and a number said again count once; a line over 12 s counts for less (`numbers_in`,
+    `dense_value` in search.pl).
     **Saved ✓** (Dec 3, his words: "I need to know for a fact they are saved"): every ♥, ★, 🙈 and new start / end
     waits in a list in his browser (`ci-outbox`) until site.pl answers that the index has it (written, then read back);
     under the video "✓ Saved: … · time", or in red how many are not saved yet (tried every 5 s, and after a reload).
