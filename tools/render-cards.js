@@ -60,8 +60,8 @@ const body = {
   // Items with an emoji get big picture rows (for children): emoji, the English word, the Ukrainian below.
   // kid, or grid: true → picture tiles (big emoji, the word, Ukrainian only if given); cols: 3 → three smaller tiles a row (for 6+ items)
   words: (c) => (kid || c.grid) ? `<div class="kgrid${kid ? '' : ' flat'}${c.cols === 3 ? ' c3' : ''}">${c.items.map((w, i) => `
-    <div class="ktile t${i % 6}">${w.svg ? `<span class="kemo ksvg">${w.svg}</span>` : `<span class="kemo">${esc(w.emoji || '')}</span>`}
-      <span class="kword"${tileFit(w.en.replace(/[\[\]]/g, ''), c.cols === 3)}>${hlw(w.en)}</span>${sayl(w)}${w.ua ? `<span class="ua">${esc(w.ua)}</span>` : ''}</div>`).join('')}</div>`
+    <div class="ktile t${i % 6}${w.wide ? ' wide' : ''}">${w.svg ? `<span class="kemo ksvg">${w.svg}</span>` : `<span class="kemo">${esc(w.emoji || '')}</span>`}
+      ${w.wide ? '<span class="kwt">' : ''}<span class="kword"${w.wide ? '' : tileFit(w.en.replace(/[\[\]]/g, ''), c.cols === 3)}>${hlw(w.en)}</span>${sayl(w)}${w.ua ? `<span class="ua">${esc(w.ua)}</span>` : ''}${w.wide ? '</span>' : ''}</div>`).join('')}</div>`
     : c.items.some((w) => w.emoji || w.svg) ? `<div class="prows">${c.items.map((w) => `
     <div class="prow">${w.svg ? `<span class="pemo psvg">${w.svg}</span>` : `<span class="pemo">${esc(w.emoji || '')}</span>`}
       <div class="wk"><span class="en big">${hlw(w.en)}</span>${sayl(w)}<span class="ua">${esc(w.ua)}</span>
@@ -292,6 +292,12 @@ const html = `<!doctype html>
   .c3 .kemo,.flat.c3 .kemo{font-size:56px}
   .c3 .kword,.flat.c3 .kword{font-size:20px}
   .c3 .ua{font-size:13px}
+  /* wide: true on a grid item = a tile across both columns, picture left, text right (a long sentence, Dec 4) */
+  .kgrid .ktile.wide{grid-column:1 / -1;flex-direction:row;align-items:center;text-align:left;gap:18px;padding:18px 22px}
+  .kgrid .ktile.wide .kemo{font-size:72px;flex:none}
+  .kgrid .ktile.wide .ksvg,.kgrid .ktile.wide .ksvg svg{height:92px}
+  .kwt{display:flex;flex-direction:column;gap:4px;min-width:0}
+  .flat .ktile.wide .kword{font-size:27px;margin-top:0}
   .ksvg{display:block;height:104px;line-height:0}
   .ksvg svg{height:104px;width:auto}
   .kph{margin-top:18px;display:grid;gap:12px}

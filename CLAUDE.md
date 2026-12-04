@@ -714,7 +714,7 @@ teacher        {note, english[{t, said, better, why}], habits[], strengths[], im
 studentCards[] one of:
   {type: "words",   kicker, title, sub, items[{ua, en, ex, emoji?}]}
                     items with `emoji` render as big picture rows; with `kid`, as a grid of colored picture tiles;
-                    `grid: true` gives the tile grid in the adult look (no reading needed; `cols: 3` for 6+ items keeps it phone-sized); an item's `svg` replaces
+                    `grid: true` gives the tile grid in the adult look (no reading needed; `cols: 3` for 6+ items keeps it phone-sized); an item's `wide: true` = a tile across both columns, picture left, text right (a long sentence; Dec 4); an item's `svg` replaces
                     the emoji when no emoji fits (🍴 shows a fork AND a knife, 🍽️ a plate with cutlery);
                     "\n" in `en` starts a new line ("It takes me …\nIt took me …": each form on its own line);
                     `[brackets]` in `en` highlight only that part ("[I want to] relax."); `say` = how it sounds in the
