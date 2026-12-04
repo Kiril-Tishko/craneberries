@@ -243,13 +243,15 @@ s.no{text-decoration:line-through;text-decoration-thickness:2px;text-decoration-
 .gcol .ge{min-width:1.9em;text-align:center;white-space:nowrap}
 .recall-ua .sit,.when .sit{display:block}
 .vlist{list-style:none;margin:0;padding:0;display:grid;gap:6px;width:100%;max-width:460px;text-align:left}
-.vlist li{display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:14px;font-size:clamp(19px,2.9vh,25px)}
+.vlist li{display:flex;align-items:center;gap:12px;padding:8px 14px;border-radius:14px;font-size:clamp(18px,2.8vh,24px)}
+.vw{display:flex;flex-direction:column;min-width:0}
+.vf{white-space:nowrap}
 .vlist li:nth-child(odd){background:var(--hear-bg)}
 .vn{color:var(--muted);font-size:.68em;font-weight:700;min-width:.9em}
 .ve{font-size:1.1em;line-height:1}
 .vg{color:var(--muted)}
 .vf b{color:var(--hear);font-weight:800}
-.vu{margin-left:auto;color:var(--muted);font-size:.66em}
+.vu{color:var(--muted);font-size:.62em;line-height:1.2}
 .word.shake{animation:shake .4s}
 @keyframes shake{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
 @media (prefers-reduced-motion: reduce){*{animation:none!important}}
@@ -566,7 +568,7 @@ function view(s){
   if (s.t === 'verbs') return `
     <div class="who">${esc(s.label || '📌 Verbs')}</div>
     <ol class="vlist">${s.rows.map(([e, v1, v2, v3, ua], i) => `<li><span class="vn">${i + 1}</span><span class="ve">${e}</span>
-      <span class="vf"><span class="vg">${esc(v1)} – ${esc(v2)} –</span> <b>${esc(v3)}</b></span>${ua ? `<span class="vu">${esc(ua)}</span>` : ''}</li>`).join('')}</ol>`;
+      <span class="vw"><span class="vf"><span class="vg">${esc(v1)} – ${esc(v2)} –</span> <b>${esc(v3)}</b></span>${ua ? `<span class="vu">${esc(ua)}</span>` : ''}</span></li>`).join('')}</ol>`;
   if (s.t === 'rule') return `
     <div class="who">${esc(s.label || '📌 How it works')}</div>
     <div class="rules">${s.rows.map(([icon, head, text, ex]) => `<div class="rulebox"><div class="rh">${icon} ${xs(head)}</div>
