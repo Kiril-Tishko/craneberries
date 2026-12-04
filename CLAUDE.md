@@ -554,6 +554,9 @@ huggingface.co, about 15 min per hour of audio).
   - **A new structure is taught in statements only** (Dec 4, his words: "the passive question is absolutely your fault"): when a
     page introduces a structure (the passive), no question forms of it anywhere on the page, ➕ reserves and 🏠 homework
     included ("Are cards accepted here?" confused her). Read every screen of the finished page for this before publishing.
+    **Translations must not blur the tense** (Dec 4, his words: "why'd you translate is made as was made in ukr here? it supports
+    the confusion"): a present passive gets present-sounding Ukrainian (It's made in China = «Це виробляють у Китаї», It's closed
+    = «зачинений»), never a «зроблено / оплачено» form that reads as the past; on pages, cards and in drills.
   - Keep each drill set short (about 4 items). A rule he asks for gets one `rule` screen
     (`{t:'rule', label, rows[[icon, head, ukrainian note, "example · example"]]}`) in Ukrainian, then quick practice.
     Say it directly (✅ where it goes, ❌ where it doesn't); don't build up from theory.
