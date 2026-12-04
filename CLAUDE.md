@@ -551,6 +551,9 @@ huggingface.co, about 15 min per hour of audio).
     really make sense", on "I'm not sure about the weather. … it rains" with If / When to tap): no screens where the
     student picks a form or a word between two options (if / when, get / will get, in / on); drill the structure with
     recall and flips instead. (Kids' picture quizzes are a different thing and stay.)
+  - **A new structure is taught in statements only** (Dec 4, his words: "the passive question is absolutely your fault"): when a
+    page introduces a structure (the passive), no question forms of it anywhere on the page, ➕ reserves and 🏠 homework
+    included ("Are cards accepted here?" confused her). Read every screen of the finished page for this before publishing.
   - Keep each drill set short (about 4 items). A rule he asks for gets one `rule` screen
     (`{t:'rule', label, rows[[icon, head, ukrainian note, "example · example"]]}`) in Ukrainian, then quick practice.
     Say it directly (✅ where it goes, ❌ where it doesn't); don't build up from theory.
