@@ -554,6 +554,8 @@ huggingface.co, about 15 min per hour of audio).
   - Keep each drill set short (about 4 items). A rule he asks for gets one `rule` screen
     (`{t:'rule', label, rows[[icon, head, ukrainian note, "example · example"]]}`) in Ukrainian, then quick practice.
     Say it directly (✅ where it goes, ❌ where it doesn't); don't build up from theory.
+    Irregular verbs on a page (Dec 4, his wish): `{t:'verbs', label, rows:[[emoji, base, past, third, ua]]}`, a numbered list, every
+    other row tinted, the first two forms gray and the third in color, the meaning small under it; one verb per line on a phone.
   - Recall (repeating words): short, easy sentences with the key word in brackets, `R('Це обов’язково?', 'Is it [mandatory]?')`.
     The screen shows only the Ukrainian; one button gives three steps: 💡 Hint (the sentence with a blank, "Is it ____?"),
     💡 First letter ("Is it m________?"), Answer. Natural, everyday Ukrainian prompts (no odd words like «здирство»).
