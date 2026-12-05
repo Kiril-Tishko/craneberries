@@ -156,6 +156,7 @@ input.typed.ok{border:2px solid #1E8E4E;background:#EEF8F1;color:#0F5A30}
    words; a tap (or the mouse) on a marked word says what it is. */
 .ntc{list-style:none;margin:0;padding:0;display:grid;gap:clamp(6px,1.5vh,14px);width:100%;max-width:680px;text-align:left}
 .ntc li{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:clamp(18px,3vh,26px);font-weight:700;line-height:1.35}
+.ntc .nua{display:block;font-weight:500;font-size:.72em;color:var(--muted);line-height:1.3}
 .ntc.txt{gap:clamp(4px,1vh,8px)}
 .ntc.txt li{font-weight:500;font-size:clamp(17px,2.7vh,23px)}
 .nz{position:relative;border-radius:6px;transition:background .25s,color .25s}
@@ -323,7 +324,8 @@ const T_ = (uk, ru) => RU ? ru : uk;
    his bar) and the wrong ones can open her next lesson (lessons repo: tools/missed-answers.py). */
 const ANS_T = {recall: 1, flip: 1, turn: 1};
 // {words|note} in a notice line: the words are marked on 👀 Show, the note shows on a tap or under the mouse.
-const noticePlain = (l) => String(l).replace(/\{([^|}]+)\|[^}]*\}/g, '$1');
+// a notice line may start with its Ukrainian and a \n: the Ukrainian shows small above, the English (with marks) under it (Dec 5)
+const noticePlain = (l) => String(l).split('\n').pop().replace(/\{([^|}]+)\|[^}]*\}/g, '$1');
 const noticeMarks = (l) => String(l).split(/(\{[^|}]+\|[^}]*\})/).map((x) => {
   const m = x.match(/^\{([^|}]+)\|([^}]*)\}$/);
   return m ? `<span class="nz" tabindex="0" data-note="${esc(m[2])}">${esc(m[1])}</span>` : esc(x);
@@ -596,7 +598,8 @@ function view(s){
     <div class="row"><button class="btn" data-show="ans">Answer</button></div>`}`;
   }
   if (s.t === 'notice'){
-    const lines = s.lines.map((l) => `<li><span class="nl">${noticeMarks(l)}</span>${s.quiet ? '' : spk(noticePlain(l))}</li>`).join('');
+    const lines = s.lines.map((l) => { const p = String(l).split('\n'); const en = p.pop();
+      return `<li><span class="nl">${p.length ? `<span class="nua">${xs(p.join(' '))}</span>` : ''}${noticeMarks(en)}</span>${s.quiet ? '' : spk(noticePlain(l))}</li>`; }).join('');
     // explain: true = 👀 Show also writes each marked part's note under the lines ("had to be = мусив"), its room kept
     const notes = s.explain ? [...s.lines.join(' ').matchAll(/\{([^|}]+)\|([^}]*)\}/g)] : [];
     return `
