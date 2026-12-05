@@ -557,6 +557,8 @@ huggingface.co, about 15 min per hour of audio).
     **Translations must not blur the tense** (Dec 4, his words: "why'd you translate is made as was made in ukr here? it supports
     the confusion"): a present passive gets present-sounding Ukrainian (It's made in China = «Це виробляють у Китаї», It's closed
     = «зачинений»), never a «зроблено / оплачено» form that reads as the past; on pages, cards and in drills.
+    A Ukrainian ↔ English pair on a notice screen: write the line as `'Магазин зачинений.\nThe store {is closed|…}.'`: the
+    Ukrainian shows small above, the English under it, so neither wraps (Dec 5, his wish; no "→" on one line).
   - Keep each drill set short (about 4 items). A rule he asks for gets one `rule` screen
     (`{t:'rule', label, rows[[icon, head, ukrainian note, "example · example"]]}`) in Ukrainian, then quick practice.
     Say it directly (✅ where it goes, ❌ where it doesn't); don't build up from theory.
