@@ -177,6 +177,18 @@ once('.fxbox{display:flex;justify-content:center}', """.fxbox{display:flex;justi
 textarea.pen{font:700 clamp(22px,4.2vh,34px)/1.25 var(--display, system-ui);color:var(--ink);background:var(--paper, #fff);border:3px dashed var(--muted);border-radius:14px;padding:8px 12px;resize:none;width:100%;box-sizing:border-box}
 textarea.pen:focus{outline:none;border-color:var(--blue);border-style:solid}""")
 
+# Dec 7, his wish ("give a hint, like the first letter"): a type card with `first` ("s _ _") gets a 💡 Hint button that
+# shows the first letter and the blanks in its place; a wrong try shows it too.
+once("""'<button class="dice" data-check>✓ Check</button>' + (c.tries && c.hint ?""",
+     """'<button class="dice" data-check>✓ Check</button>' + (c.first ? ((c.showH || c.tries) ? '<div class="hint first">' + c.first + '</div>' : '<button class="dice hb" data-hintb>💡 Hint</button>') : '') + (c.tries && c.hint ?""")
+once("""  if (t.closest('[data-check]')){ checkTyped(); return; }""",
+     """  if (t.closest('[data-hintb]')){ const iv = (document.getElementById('blank') || {}).value || ''; c.showH = true; save(); render(0); const bl = document.getElementById('blank'); if (bl){ bl.value = iv; bl.focus(); } return; }
+  if (t.closest('[data-check]')){ checkTyped(); return; }""")
+once("""const FIELDS = ['txt', 'done',""", """const FIELDS = ['showH', 'txt', 'done',""")
+once('.fxbox{display:flex;justify-content:center}', """.fxbox{display:flex;justify-content:center}
+.hint.first{font-size:1.7em;letter-spacing:.12em;font-weight:800;color:#b45309;margin-top:.35em;min-height:1.6em}
+.dice.hb{margin-top:.35em}""")
+
 a = s.index('const TABS = ['); b = s.index('if (!SOUND) Object.keys(DECKS)')
 s = s[:a] + (work / 'decks.js').read_text() + '\n' + s[b:]
 a = s.index('const AUDIO = {'); b = s.index('\n};', a) + 3
