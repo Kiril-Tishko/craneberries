@@ -26,7 +26,7 @@
   {"slug":"did-you-hear","en":"Did you hear?","ua":"Ти чула? / Ви чули?","pic":"👂","n":0},
   {"slug":"does-that-make-sense","en":"Does that make sense?","ua":"Це зрозуміло? / Логічно?","pic":"🤔","n":0},
   {"slug":"dont-interrupt-me","en":"Don’t interrupt me.","ua":"Не перебивай мене.","pic":"🤫","n":4},
-  {"slug":"double-check","en":"double-check","ua":"перевірити ще раз","pic":"🔍","n":2},
+  {"slug":"double-check","en":"double-check","ua":"перевірити ще раз","pic":"🔍","n":1},
   {"slug":"excuse","en":"excuse","ua":"відмовка, виправдання","pic":"🙈","n":5},
   {"slug":"excuse-me","en":"Excuse me!","ua":"Вибачте! (щоб покликати)","pic":"🙋","n":2},
   {"slug":"fail","en":"fail","ua":"провалитися, не вдатися","pic":"❌","n":3},
