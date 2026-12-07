@@ -529,7 +529,9 @@ function view(s){
     // 1) the sentence with a blank, 2) the blank with its first letter, 3) the answer.
     const plain = s.en.replace(/[\[\]]/g, '');
     const hinted = /\[/.test(s.en);
-    const h0 = hinted && s.hint ? 1 : 0;   // hint: 1 = the sentence with its gap shows from the start (older words)
+    // hint: 1 = the sentence with its gap shows from the start (older words); hint: 2 = with its first letters too
+    // (Dec 7: «Це абсурд!» → "That's r_________!", so it can't be read as "absurd").
+    const h0 = hinted && s.hint ? Math.min(Number(s.hint) || 1, 2) : 0;
     // The sentence is one line from the first step to the answer, so nothing on it moves (his wish, Nov 24): the
     // hidden words are their own letters in clear ink, each over a short line (one line per letter, so a one-letter
     // word gets one), the first step shows the lines, the second each word's first letter, the third the words.
@@ -543,7 +545,7 @@ function view(s){
     ${hinted ? `<div class="ans big2 gapline" data-step="${h0}"><span class="row" style="align-items:center"><span>${sentence}</span> ${spk(plain)}</span></div>`
       : `<div class="ans big2" data-part="ans" hidden><span class="row" style="align-items:center"><span>${esc(s.en)}</span> ${spk(plain)}</span></div>`}
     ${typedBox(s)}
-    <div class="row">${hinted ? `<button class="btn" data-hint="${h0}">${h0 ? '💡 First letter' : '💡 Hint'}</button>` : '<button class="btn" data-show="ans">Answer</button>'}</div>`;
+    <div class="row">${hinted ? `<button class="btn" data-hint="${h0}">${h0 === 2 ? 'Answer' : h0 ? '💡 First letter' : '💡 Hint'}</button>` : '<button class="btn" data-show="ans">Answer</button>'}</div>`;
   }
   if (s.t === 'sound') return `
     <div class="who swapw">🔊 The sound</div>

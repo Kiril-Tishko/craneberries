@@ -573,7 +573,8 @@ huggingface.co, about 15 min per hour of audio).
     the answer; the hidden words are their own letters in clear ink, each over a short line, so the first letters and
     then the words appear right where their blanks were (`.gapline` in engine.html, `data-step` 1 → 3).
     `hint: 1` on a recall shows the gap line from the start, as if Hint were already pressed (the button then gives the
-    first letter). Only when he asks: on Nov 21 he wanted the older words' gap lines hidden again until Hint.
+    first letter); `hint: 2` shows the first letters too (the button is then Answer): Dec 7, «Це абсурд!» → "That's
+    r_________!", so the answer can't be "absurd". Only when he asks: on Nov 21 he wanted the older words' gap lines hidden again until Hint.
     The blanks have one place per letter: "a" or "I" gets one blank, never two (Nov 23).
     **Give `hint: 1` to every recall whose Ukrainian has more than one fair English translation** (Nov 23, his rule):
     «Я чекаю на дзвінок» could be "I'm waiting for a call", so the gap line shows from the start ("I'm ________ a call.").
