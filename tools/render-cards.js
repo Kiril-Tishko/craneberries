@@ -329,7 +329,8 @@ fs.writeFileSync(htmlPath, html);
   await page.goto('file://' + htmlPath, { waitUntil: 'networkidle' });
   await page.evaluate(() => document.fonts.ready);
   const font = kid ? 'Baloo 2' : 'Golos Text';
-  const ok = await page.evaluate((f) => document.fonts.check(`700 20px "${f}"`), font);
+  // Any loaded face of the family counts: a card that uses only 800 never loads the 700 face (Dec 7: a false warning).
+  const ok = await page.evaluate((f) => [...document.fonts].some((x) => x.family.replace(/"/g, '') === f && x.status === 'loaded'), font);
   if (!ok) console.warn(`warning: ${font} did not load; cards use the fallback font`);
   for (let i = 1; i <= total; i++) {
     const el = await page.$(`#card-${i}`);
