@@ -45,6 +45,7 @@
   {"slug":"good-night","en":"Good night!","ua":"Добраніч!","pic":"🛌","n":3},
   {"slug":"good-to-see-you-again","en":"Good to see you again.","ua":"Приємно знову тебе бачити.","pic":"🤗","n":3},
   {"slug":"have-a-fight","en":"have a fight","ua":"посваритися","pic":"😤","n":2},
+  {"slug":"im-almost-there","en":"I'm almost there.","ua":"Я майже на місці.","pic":"🏃","n":1},
   {"slug":"is-my-prescription-ready","en":"Is my prescription ready?","ua":"Мої ліки за рецептом уже готові?","pic":"💊","n":1},
   {"slug":"watches","en":"he watches","ua":"він дивиться","pic":"📺","n":3},
   {"slug":"headquarters","en":"headquarters","ua":"головний офіс, штаб-квартира","pic":"🏢","n":10},

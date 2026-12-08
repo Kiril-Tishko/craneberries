@@ -1,0 +1,42 @@
+{
+  "en": "I'm almost there.",
+  "ua": "Я майже на місці.",
+  "pic": "🏃",
+  "hl": "i[’']m almost there",
+  "together": {"the whole time":"весь час","start off the night":"почати вечір"},
+  "gloss": {
+    "i’d": "я б (I would: I'd be calling = я б дзвонила)",
+    "be": "(I'd be calling = я б дзвонила)",
+    "calling": "дзвонила б",
+    "you": {"*": "тобі", "so you": "ти"},
+    "and": "і",
+    "saying": "казала б",
+    "i’m": "я (I am: I'm almost there = я майже на місці)",
+    "almost": "майже",
+    "there": "там, на місці",
+    "just": "просто",
+    "give": "дай (give me a minute = дай мені хвилинку)",
+    "me": "мені",
+    "literally": "буквально",
+    "a": "a — артикль (одна): a minute = одну хвилинку",
+    "minute": "хвилинку",
+    "arriving": "приїхавши",
+    "two": "дві",
+    "hours": "години",
+    "late": "пізніше (two hours late = на дві години пізніше)",
+    "great": "чудово",
+    "so": "тож, отже",
+    "i": "я",
+    "wouldn’t": "б не (would not: wouldn't go anywhere = нікуди б не пішов)",
+    "go": "піти",
+    "anywhere": "нікуди (wouldn't go anywhere = нікуди б не пішов)",
+    "terrific": "чудово (з іронією)",
+    "then": "потім",
+    "every": "кожні",
+    "five": "п’ять",
+    "minutes": "хвилин"
+  },
+  "clips": [
+    {"v":"MJlVAIKb6o8","s":133.78,"e":138.35,"line":"The whole time I'd be calling you and saying, “I'm almost there, just give me literally a minute.”","note":"A comedy newsroom game. She jokes about being a terrible date: she'd be two hours late and keep calling: I'm almost there, just give me a minute.","noteUa":"Комедійна гра в «новини». Вона жартує, що з нею жахливе побачення: запізниться на дві години й весь час дзвонитиме: «Я майже на місці, дай мені буквально хвилинку».","around":[[128.59,132.89,"I'd start off the night arriving two hours late."],[139.19,140.02,"Great. So I wouldn't go anywhere."],[140.02,141.08,"So you wouldn't go anywhere. Terrific."],[141.08,144.57,"And then every five minutes: “I'm almost there. Just give me a minute.”"]]}
+  ]
+}
