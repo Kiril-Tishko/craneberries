@@ -25,6 +25,8 @@
 #   --for NAME      who the clips are for (the page's "For:"): that student's channels, songs or shows first, and
 #                   for a beginner (level a1) very simple lines first; profiles.json in the data folder (his PC only)
 #   --channels      the channels in the index and how many of their videos are searchable
+#   --calls         only phone calls (the page's 📞 switch): the phrase where someone is on the phone; "#calls" alone =
+#                   every phone call, the most phone-like first
 #   --clip          under each result, its clip entry for docs/real-video/words/<word>.json (v, s, e, line, an empty
 #                   note, around = one line before and after), ready to paste once the clip is watched
 # One result per video (the best line; "+2 more" says how many others it has), channels taken in turn, short lines
@@ -47,7 +49,7 @@ while (@ARGV) {
   my $arg = shift @ARGV;
   if ($arg =~ /^--(page|channel|not|show|for)$/) { push @{$opt{$1}}, shift @ARGV }
   elsif ($arg =~ /^--(page|channel|not|show|for)=(.*)$/) { push @{$opt{$1}}, $2 }
-  elsif ($arg =~ /^--(human|all|no-check|channels|shows|clip|json|forms|help)$/) { $opt{$1} = 1 }
+  elsif ($arg =~ /^--(human|all|no-check|channels|shows|clip|json|forms|calls|help)$/) { $opt{$1} = 1 }
   elsif ($arg =~ /^--/) { die "unknown option $arg (see the top of $0)\n" }
   else { push @args, $arg }
 }
@@ -59,6 +61,80 @@ my ($query, $limit) = @args;
 die "usage: perl tools/real-video/index/search.pl \"phrase\" [how many] [--page N] [--human] [--channel x,y] [--not x] [--all] [--no-check]\n"
   unless defined $query && $query =~ /\S/;
 $limit = 10 unless defined $limit && $limit =~ /^\d+$/ && $limit > 0;
+
+# 📞 Phone calls (his wish, Dec 8: "another thing I want to get is phone calls"): "#calls" = clips where someone is
+# on the phone, the most phone-like first (the more signs of a call in the line and the 4 lines on each side, the
+# higher); --calls (the page's 📞 switch) keeps any search, number talk too, to lines in a phone call (a strong sign
+# within 6 lines, or two weaker ones within 3). Strong signs are said on the phone; weaker ones help (they are said
+# in shops and offices too, or about a call).
+our @CALL_STRONG = ("thanks for calling", "thank you for calling", "thanks for holding", "thank you for holding",
+  "thanks for taking my call", "thank you for taking my call", "can I speak to", "may I speak to", "could I speak to",
+  "can I speak with", "may I speak with", "could I speak with", "I'd like to speak to", "I'd like to speak with",
+  "who's calling", "who is calling", "who am I speaking", "speaking how can I help", "speaking how may I help",
+  "direct your call", "please hold", "hold please", "you on hold", "you've reached", "you have reached",
+  "leave a message", "leave me a message", "after the beep", "after the tone", "voicemail", "voice mail",
+  "call you back", "call me back", "calling you back", "calling me back", "returning your call", "return my call",
+  "missed your call", "I'm calling about", "I'm calling to", "I'm calling because", "I'm calling from",
+  "I'm calling for", "I'm calling on behalf", "I am calling", "I was calling", "I was just calling", "just calling to",
+  "you're breaking up", "are you still there", "wrong number", "transfer you", "put you through to",
+  "what's your emergency", "your call is important", "call may be recorded", "press one", "press 1", "press two",
+  "press 2");
+our @CALL_MORE = ("on the phone", "hang up", "hung up", "pick up the phone", "answer the phone", "answer your phone",
+  "other line", "on the line", "give me a call", "give you a call", "I'll call you", "talk to you later",
+  "how can I help you", "how may I help you", "I'd like to make", "I'd like to book", "I'd like to order",
+  "I'd like to cancel", "I'd like to schedule", "I'd like to reserve", "an appointment", "reservation",
+  "pickup or delivery", "pick up or delivery", "for the order", "your last name", "spell that", "spell your",
+  "phone number", "account number", "date of birth", "last four", "confirmation number", "billing address",
+  "it's me", "can you hear me", "connect you", "speakerphone", "on speaker", "hello hello", "one moment please");
+# Not a call: "Can I speak to you for a second?" is said face to face.
+our $CALL_NOT = qr/(?:can|could|may) i (?:speak|talk) (?:to|with) you\b|i[’']?d like to speak (?:to|with) you\b/i;
+our $CALL = $opt{calls} ? 1 : 0;
+if ($query =~ /^\s*#\s*(?:calls?|phone ?calls?)\s*$/i) { $CALL = 2; $query = join ' | ', @CALL_STRONG; delete $opt{forms} }
+our (%CALL_S, %CALL_M);   # line id => how many strong / weaker signs of a call it has
+# Videos that are phone calls all through: a channels.json entry with "calls": true (real calls to businesses), or a
+# title that says so ("Michael's Best Phone Calls", "English Phone Conversation", "Cold Calling Leads Live").
+our %CALL_V;
+our $CALL_TITLE = qr/\b(?:phone calls?|on the phone|voicemails?|answering machine|telephone (?:conversation|calls?|english|expressions?)|phone (?:conversations?|english|phrases|etiquette)|cold call(?:s|ing)?|prank call(?:s|ing)?|answer(?:ing)? (?:the|his|her|your) phone|customer (?:service|support) (?:phone )?calls?|call customer support)\b/i;
+sub call_sets {
+  my $where = join ' AND ', @_;
+  my @ce = grep { $_->{calls} } eval { load_channels("$BIN/channels.json") };
+  my %cid = map { $_ => 1 } map { @{$_->{videos} || []} } @ce;
+  my %ckey = map { $_->{key} => 1 } @ce;
+  my $or = join ' OR ', (map { "lower(v.title) LIKE '%$_%'" } 'phone', 'voicemail', 'answering machine', 'cold call', 'prank call'),
+    (%cid ? 'v.id IN (' . join(',', map { sql_quote($_) } sort keys %cid) . ')' : ()), (%ckey ? 'v.channel IN (' . join(',', map { sql_quote($_) } sort keys %ckey) . ')' : ());
+  for (sql("SELECT v.k, v.id, v.channel, ifnull(v.title,'') FROM videos v LEFT JOIN channels c ON c.key = v.channel WHERE $where AND ($or);")) {
+    my ($k, $id, $ch, $t) = @$_;
+    $CALL_V{$k} = 1 if $cid{$id} || $ckey{$ch} || $t =~ $CALL_TITLE;
+  }
+  for ([\%CALL_S, \@CALL_STRONG], [\%CALL_M, \@CALL_MORE]) {
+    my ($h, $list) = @$_;
+    my @re = map { my $w = join '[^\p{L}\p{N}’\']+', map { s/'/[’']/gr } split ' ', lc; qr/(?<![\p{L}\p{N}])$w(?![\p{L}\p{N}])/i } @$list;
+    my $fts = join ' OR ', map { my $f = lc; $f =~ s/[^a-z0-9]+/ /g; $f =~ s/^ +| +$//g; qq("$f") } @$list;
+    for (sql("SELECT l.id, l.text FROM win JOIN lines l ON l.id = win.rowid JOIN videos v ON v.k = l.id / 100000
+        LEFT JOIN channels c ON c.key = v.channel WHERE win MATCH '$fts' AND $where;")) {
+      my ($id, $t) = @$_;
+      $t =~ s/$CALL_NOT//g if $h == \%CALL_S;
+      my $n = grep { $t =~ $_ } @re;   # (the match may be in the next line: that line has its own row)
+      $h->{$id} = $n if $n;
+    }
+  }
+}
+# How phone-like a line is: 2 for each strong sign and 1 for each weaker one in it and the 4 lines on each side
+# (2 more in a video that is calls all through).
+sub call_value {
+  my $lid = shift; my $k = int($lid / 100000); my $v = $CALL_V{$k} ? 2 : 0;
+  for my $i ($lid - 4 .. $lid + 4) { $v += 2 * ($CALL_S{$i} // 0) + ($CALL_M{$i} // 0) if int($i / 100000) == $k }
+  $v;
+}
+sub on_call {
+  my $lid = shift; my $k = int($lid / 100000); my ($s, $m) = (0, 0);
+  return 1 if $CALL_V{$k};
+  for my $i ($lid - 6 .. $lid + 6) {
+    next unless int($i / 100000) == $k;
+    $s += $CALL_S{$i} // 0; $m += $CALL_M{$i} // 0 if abs($i - $lid) <= 3;
+  }
+  $s || $m >= 2;
+}
 
 # Number talk (his wish, Dec 3: "a search for people talking numbers, so I can find it when teaching numbers and
 # number talk"): #numbers finds all of it, #prices #age #time #years #big #count #phone one kind (the page's 🔢 list).
@@ -306,6 +382,7 @@ my $fts = join ' OR ', map {
 } @alts;
 my $shown = join ' | ', map { my $q = $_; join($q->{near} ? " ~$q->{near} " : ' ', map { join ' ', map { $_->[0] . ($_->[1] ? '*' : '') } @$_ } @{$q->{phrases}}) } @alts;
 $shown = "#$NUM" if $NUM;   # what he searched (it goes with a like, and in picks.json)
+$shown = q(#calls) if $CALL == 2;
 # #many / #long: every line with a number in it or the next line (digits, and number words that can't be anything else)
 $fts = join ' OR ', (map { qq("$_"*) } 1 .. 9), (map { qq("$_"*) } qw(twenty thirty forty fifty sixty seventy eighty
   ninety hundred thousand million billion)), map { qq("$_") } qw(eleven twelve thirteen fourteen fifteen sixteen
@@ -334,6 +411,7 @@ SELECT l.id, l.s, l.e, l.text, ifnull(l.w,''), ifnull(n.text,''), ifnull(n.e,'')
 SQL
 my $JOINS = "JOIN videos v ON v.k = l.id / 100000 LEFT JOIN channels c ON c.key = v.channel LEFT JOIN lines n ON n.id = l.id + 1";
 my @rows;
+call_sets(@where) if $CALL;
 if ($DENSE) {
   # #many / #long: first only the text of the lines with a number in them (moving all 100,000 whole rows took 7 s),
   # then the whole rows of the ones that are number talk.
@@ -342,6 +420,10 @@ if ($DENSE) {
   line_numbers(@$_) for sql("SELECT l.id, l.text, l.e - l.s FROM win JOIN lines l ON l.id = win.rowid JOIN videos v ON v.k = l.id / 100000
     LEFT JOIN channels c ON c.key = v.channel WHERE win MATCH '$ftsq' AND @{[join ' AND ', @where]} AND ($own);");
   my @ids = sort { $a <=> $b } grep { dense_value($_) } keys %NUMLINE;
+  while (my @part = splice @ids, 0, 5000) { push @rows, sql("$COLS FROM lines l $JOINS WHERE l.id IN (" . join(',', @part) . ");") }
+} elsif ($CALL == 2) {
+  # #calls: the lines with a strong sign of a call (call_sets found them, and left out "Can I speak to you?")
+  my @ids = sort { $a <=> $b } keys %CALL_S;
   while (my @part = splice @ids, 0, 5000) { push @rows, sql("$COLS FROM lines l $JOINS WHERE l.id IN (" . join(',', @part) . ");") }
 } else {
   @rows = sql("$COLS FROM win JOIN lines l ON l.id = win.rowid $JOINS
@@ -470,11 +552,12 @@ sub easy_words {
   map { $_ => 1 } split ' ', slurp($f);
 }
 # (#many / #long: a channel's turn goes by how much number talk its best clip has, not by short lines)
-sub expect { my $v = shift; ($cscore->{$v->{ckey}} ? $cscore->{$v->{ckey}}{rate} : 0.2) * ($DENSE ? $v->{best}{rich} : line_factor($v->{best}{words})) * ($boost{$v->{ckey}} // 1) * ($v->{best}{ease} // 1) }
+sub expect { my $v = shift; ($cscore->{$v->{ckey}} ? $cscore->{$v->{ckey}}{rate} : 0.2) * (($DENSE || $CALL == 2) ? $v->{best}{rich} : line_factor($v->{best}{words})) * ($boost{$v->{ckey}} // 1) * ($v->{best}{ease} // 1) }
 my %video;
 for my $r (@rows) {
   my ($lid, $s, $e, $text, $w, $ntext, $ne, $nw, $ns, $k, $vid, $title, $views, $kind, $alive, $checked, $ckey, $cname, $dur) = @$r;
   next if $hide{$lid};
+  next if $CALL && !on_call($lid);   # 📞 only lines in a phone call
   my @t1 = line_tokens($text, $lid);
   my @t2 = map { [$_->[0], $_->[1], 1] } line_tokens($ntext, $lid + 1);
   my @T = ((map { [@$_, 0] } @t1), @t2);
@@ -490,7 +573,8 @@ for my $r (@rows) {
     my $words = scalar(() = $text =~ /\S+/g);
     # Short lines first; short scene clips before long compilations (they repeat the same scenes and are harder to
     # watch): up to 10 minutes +0, up to 30 minutes +3, longer +6. (#many / #long: the most number talk first.)
-    my $score = ($DENSE ? -10 * $m->[3] : $words + ($spans ? 4 : 0)) + ($kind eq 'auto' ? 1 : 0) + ($dur > 1800 ? 6 : $dur > 600 ? 3 : 0);
+    my $score = ($DENSE ? -10 * $m->[3] : $words + ($spans ? 4 : 0)) + ($kind eq 'auto' ? 1 : 0) + ($dur > 1800 ? 6 : $dur > 600 ? 3 : 0)
+      - ($CALL == 2 ? 10 * call_value($lid) : $CALL ? call_value($lid) : 0);   # 📞 the most phone-like first
     # For a beginner: a line with words outside the easy ones (the searched words don't count), long or fast, later.
     my $ease;
     if ($A1) {
@@ -517,7 +601,7 @@ for my $r (@rows) {
     push @keys, 'b ' . $tok->(max(0, $m->[0] - 4) .. $m->[0] - 1) . " | $mt" if $m->[0] >= 3;
     push @keys, "a $mt | " . $tok->($m->[1] + 1 .. min($#T, $m->[1] + 4)) if $#T - $m->[1] >= 3;
     my $x = {lid => $lid, s => $s, e => ($spans && $ne ne '' ? $ne : $e), ws => $ws, we => $we, spans => $spans,
-      score => $score, words => $words, ease => $ease, tier => $m->[2] // 0, keys => \@keys, rich => $m->[4]};
+      score => $score, words => $words, ease => $ease, tier => $m->[2] // 0, keys => \@keys, rich => ($CALL == 2 ? max(0.2, min(3, call_value($lid) / 5)) : $m->[4])};
     my $v = $video{$vid} //= {id => $vid, k => $k, title => $title, views => $views, kind => $kind, alive => $alive,
       checked => $checked, ckey => $ckey, cname => $cname, m => []};
     push @{$v->{m}}, $x;
@@ -659,7 +743,7 @@ sub json_out {
   }
   my $st = read_state();
   print JSON::PP->new->canonical->encode({indexed => 0 + $indexed, query => $shown, total => $total,
-    ($opt{forms} ? (forms => JSON::PP::true) : ()), (($opt{forms} || $NUM) ? (hl => [($DENSE ? () : highlights()), ($NUM ? @NUM_HL : ())]) : ()),
+    ($opt{forms} ? (forms => JSON::PP::true) : ()), (($opt{forms} || $NUM || $CALL == 2) ? (hl => [($DENSE ? () : highlights()), ($NUM ? @NUM_HL : ())]) : ()),
     videos => $nvideos, scenes => scalar @videos, channels => scalar keys %by, from => $from, page => $page,
     limit => $limit, count => scalar @list, more => (@list > $from + @pagev ? JSON::PP::true : JSON::PP::false),
     paused_until => ($st->{paused_until} // 0) > time ? $st->{paused_until} : undef,

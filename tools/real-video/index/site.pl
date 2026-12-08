@@ -426,6 +426,7 @@ sub search {
   push @args, '--channel', $q->{channel} if length($q->{channel} // '');
   push @args, '--human' if $q->{human};
   push @args, '--forms' if $q->{forms};   # "Any forms": shake = shook, shaking…; didn't = did not
+  push @args, '--calls' if $q->{calls};   # 📞 Phone calls: only where someone is on the phone
   push @args, '--for', $q->{for} if length($q->{for} // '');   # "For:" a student (profiles.json, his PC only)
   my $err = gensym;
   my $pid = open3(my $in, my $out, $err, $^X, "$BIN/search.pl", @args);

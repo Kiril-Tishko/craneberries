@@ -156,12 +156,13 @@ button.more { display: block; margin: 6px auto 16px; padding: 8px 16px; border-r
       <option value="age">🎂 Ages</option><option value="time">🕒 Time, how long</option><option value="years">📅 Years, dates</option>
       <option value="big">📈 Big numbers, %</option><option value="count">❓ How many, how often</option><option value="phone">📞 Phone numbers</option>
     </select>
+    <label class="check" title="Only clips where someone is on the phone; with the search box empty, every phone call (#calls)"><input type="checkbox" id="calls"> 📞 Phone calls</label>
     <label class="check" title="shake also finds shakes, shook, shaken, shaking, shake his hand; didn’t = did not"><input type="checkbox" id="forms"> Any forms</label>
     <label class="check"><input type="checkbox" id="human"> Exact captions only</label>
     <button class="go" type="submit">Search</button>
     <button type="button" id="gear" aria-label="Show, exact captions, how far it has got" title="More">⚙</button>
   </form>
-  <div class="help"><code>a | b</code> either one · <code>call ~3 back</code> words near each other · <code>tire*</code> word start (tired, tiring) · <code>#numbers</code> number talk</div>
+  <div class="help"><code>a | b</code> either one · <code>call ~3 back</code> words near each other · <code>tire*</code> word start (tired, tiring) · <code>#numbers</code> number talk · <code>#calls</code> phone calls</div>
 </header>
 <div class="app">
   <section class="stage" aria-label="Video">
@@ -333,8 +334,12 @@ function params() {
   if ($('#show').value) p.set('show', $('#show').value);
   if ($('#forms').checked) p.set('forms', '1');
   if ($('#human').checked) p.set('human', '1');
+  if ($('#calls').checked && !isCalls(p.get('q'))) p.set('calls', '1');
   return p;
 }
+// 📞 Phone calls (his wish, Dec 8): on with a phrase = that phrase only where someone is on the phone; on with the box
+// empty = #calls, every phone call, the most phone-like first.
+const isCalls = q => /^#\s*(?:calls?|phone ?calls?)\s*$/i.test(q || '');
 // "Any forms" stays as he left it (in this browser), also for searches opened from a link without it.
 const formsKey = 'ci-forms';
 function rememberForms() { try { localStorage.setItem(formsKey, $('#forms').checked ? '1' : '0'); } catch (e) {} }
@@ -408,6 +413,13 @@ $('#nums').addEventListener('change', () => { if (!$('#nums').value) return; $('
 $('#q').addEventListener('input', () => { $('#nums').value = numsOf(); });
 $('#show').addEventListener('change', () => { loadStatus(); if ($('#q').value.trim()) go(); });
 $('#human').addEventListener('change', () => { if ($('#q').value.trim()) go(); });
+$('#calls').addEventListener('change', () => {
+  const q = $('#q').value.trim();
+  if ($('#calls').checked && !q) $('#q').value = '#calls';
+  else if (!$('#calls').checked && isCalls(q)) { $('#q').value = ''; return; }
+  if ($('#q').value.trim()) go();
+});
+$('#q').addEventListener('input', () => { if (isCalls($('#q').value.trim())) $('#calls').checked = true; });
 $('#forms').addEventListener('change', () => { rememberForms(); if ($('#q').value.trim()) go(); });
 $('#for').addEventListener('change', () => { wantFor = $('#for').value; rememberFor(); if ($('#q').value.trim()) go(); });
 // The next results load by themselves when the end of the list comes into view (his wish, Nov 24: less paging);
@@ -745,6 +757,7 @@ setInterval(() => {
   const u = new URLSearchParams(location.search);
   $('#q').value = u.get('q') || ''; $('#human').checked = u.get('human') === '1';
   $('#nums').value = numsOf();
+  $('#calls').checked = u.get('calls') === '1' || isCalls($('#q').value);
   $('#forms').checked = u.has('forms') ? u.get('forms') === '1' : savedForms();
   $('#examples').innerHTML = ['what do you mean', 'it depends', 'are you kidding me', 'I’m tired', 'can I call you back'].map(x => `<button type="button" class="chip">${esc(x)}</button>`).join('');
   if (outbox.length) flush(); else showSave('idle');   // not saved last time (a closed tab, the PC off): sent now

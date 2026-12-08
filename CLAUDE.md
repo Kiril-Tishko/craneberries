@@ -333,6 +333,17 @@ huggingface.co, about 15 min per hour of audio).
     pieces it takes to say it (1,250 = 3, 1998 = 4, $12.99 = 4, 555-1234 = 7; 100 or 3 million = 1: big, not long);
     counting (1 2 3 4) and a number said again count once; a line over 12 s counts for less (`numbers_in`,
     `dense_value` in search.pl).
+    **📞 Phone calls** (Dec 8, his words: "another thing I want to get is phone calls"): a "📞 Phone calls" switch by
+    the 🔢 list. With the box empty it searches `#calls`: every phone call, the most phone-like first (strong signs said
+    on the phone: thanks for calling, can I speak to, who's calling, please hold, leave a message, call you back, I'm
+    calling about…; weaker ones near them count too). With a phrase it keeps that phrase to phone calls (`search.pl
+    --calls`; it also works with number talk): a strong sign within 6 lines, or a video that is calls all through (its
+    title says phone call / on the phone / voicemail / cold calling…, or a `"calls": true` entry). His picks (Dec 8):
+    three "first" entries in channels.json, show "Phone calls": real calls to businesses (Comcast, Verizon, restaurant
+    reservations, live cold calls; `calls: true`), TV phone scenes and American teachers' phone role-plays. A chosen
+    video already listed under its show (The Office, Friends) stays under it: collect.pl fetches the "first" entries'
+    chosen videos first, wherever they are listed. Dec 8 he also had Corporate Finance Institute taken out (its live
+    classes are Indian; he wants none of that).
     **Saved ✓** (Dec 3, his words: "I need to know for a fact they are saved"): every ♥, ★, 🙈 and new start / end
     waits in a list in his browser (`ci-outbox`) until site.pl answers that the index has it (written, then read back);
     under the video "✓ Saved: … · time", or in red how many are not saved yet (tried every 5 s, and after a reload).

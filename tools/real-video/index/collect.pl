@@ -262,6 +262,10 @@ sub list_channel {
     push @s, sprintf("INSERT INTO videos(id, channel, title, dur, views, status) VALUES(%s, %s, %s, %s, %d, %s) ON CONFLICT(id) DO UPDATE SET views=max(excluded.views, ifnull(videos.views, 0)), title=ifnull(excluded.title, videos.title) WHERE videos.channel=excluded.channel;",
       sql_quote($x->{id}), sql_quote($c->{key}), sql_quote($x->{title}), defined $d ? int $d : 'NULL', int($x->{view_count} // 0), sql_quote($ok ? 'later' : 'skip'));
   }
+  # A chosen video that is already listed under its own channel (The Office's phone scenes, Dec 8) stays there,
+  # in the queue (round fetches the "first" entries' chosen videos first, whichever channel they are under).
+  push @s, sprintf("UPDATE videos SET status='todo' WHERE id IN (%s) AND channel <> %s AND (status='later' OR (status='skip' AND note IS NULL));",
+    join(',', map { sql_quote($_) } @{$c->{videos}}), sql_quote($c->{key})) if $c->{videos} && @{$c->{videos}};
   push @s, sprintf("UPDATE channels SET listed_at=%d, listed=%d, note=NULL WHERE key=%s;", time, scalar @e, sql_quote($c->{key})), 'COMMIT;';
   sql(join "\n", @s);
   my $added = promote($c->{key});
@@ -283,11 +287,12 @@ sub title_ok {
 # After channels.json changes: queued videos whose titles no longer pass are skipped (fetched ones stay; --drop),
 # and skipped ones whose titles pass now go back in line (not the ones skipped for their length or dropped by hand).
 sub refilter {
+  my %want = map { $_ => 1 } map { @{$_->{videos} || []} } grep { $_->{first} } channels();   # (chosen: they stay)
   for my $c (channels()) {
     my $ch = sql_quote($c->{key});
     my $max = max_len($c);
-    my @k = map { $_->[0] } grep { !title_ok($c, $_->[1]) || ($_->[2] ne '' && $_->[2] > $max) }
-      sql("SELECT k, title, dur FROM videos WHERE channel=$ch AND status IN ('todo','later');");
+    my @k = map { $_->[0] } grep { !$want{$_->[3]} && (!title_ok($c, $_->[1]) || ($_->[2] ne '' && $_->[2] > $max)) }
+      sql("SELECT k, title, dur, id FROM videos WHERE channel=$ch AND status IN ('todo','later');");
     if (@k) {
       sql(sprintf "UPDATE videos SET status='skip' WHERE k IN (%s);", join ',', @k);
       logl("$c->{name}: " . @k . " queued videos skipped (channels.json titles / skip / max)");
@@ -319,7 +324,10 @@ sub promote {
   my ($n) = map { $_->[0] } sql(sprintf "SELECT count(*) FROM videos WHERE channel=%s AND status NOT IN ('later','skip');", sql_quote($key));
   my $room = per_channel($key) - ($n // 0);
   if ($room < 0) {   # "per" made smaller, or a looser filter queued more: the least-viewed wait again
-    sql(sprintf "UPDATE videos SET status='later' WHERE k IN (SELECT k FROM videos WHERE channel=%s AND status='todo' ORDER BY views, k LIMIT %d);", sql_quote($key), -$room);
+    # (not videos a "first" entry chose: they stay in the queue under their own channel)
+    my $want = join ',', map { sql_quote($_) } map { @{$_->{videos} || []} } grep { $_->{first} } channels();
+    sql(sprintf "UPDATE videos SET status='later' WHERE k IN (SELECT k FROM videos WHERE channel=%s AND status='todo'%s ORDER BY views, k LIMIT %d);",
+      sql_quote($key), ($want ? " AND id NOT IN ($want)" : ''), -$room);
   }
   return 0 if $room <= 0;
   sql(sprintf "UPDATE videos SET status='todo' WHERE k IN (SELECT k FROM videos WHERE channel=%s AND status='later' ORDER BY views DESC LIMIT %d);", sql_quote($key), $room);
@@ -753,7 +761,10 @@ sub round {
   # 45 of them and only the longest 12 videos taken, the vlogs won every round, and on Dec 3 the rock bands and the
   # kids' channels (short videos) still had none after five days.
   my $in = join ',', map { sql_quote($_) } grep { $known->{$_} } keys %first;
-  my @batch = $in ? map { $row->($_) } sql("SELECT q.k, q.id, q.channel, q.tries, ifnull(q.lines,0), q.views FROM (SELECT *, row_number() OVER (PARTITION BY channel ORDER BY dur IS NOT NULL, dur DESC, views DESC, k) r FROM videos WHERE status='todo' AND channel IN ($in)) q LEFT JOIN (SELECT channel, max(fetched_at) last FROM videos WHERE channel IN ($in) AND fetched_at IS NOT NULL GROUP BY channel) f ON f.channel = q.channel ORDER BY q.r, ifnull(f.last, 0), q.dur IS NOT NULL, q.dur DESC LIMIT 12;") : ();
+  # (and the "first" entries' chosen videos listed under another channel: the phone scenes of The Office, Friends…)
+  my $want = join ',', map { sql_quote($_) } map { @{$_->{videos} || []} } grep { $_->{first} && $known->{$_->{key}} } channels();
+  my $mine = join ' OR ', ($in ? "channel IN ($in)" : ()), ($want ? "id IN ($want)" : ());
+  my @batch = $mine ? map { $row->($_) } sql("SELECT q.k, q.id, q.channel, q.tries, ifnull(q.lines,0), q.views FROM (SELECT *, row_number() OVER (PARTITION BY channel ORDER BY dur IS NOT NULL, dur DESC, views DESC, k) r FROM videos WHERE status='todo' AND ($mine)) q LEFT JOIN (SELECT channel, max(fetched_at) last FROM videos WHERE ($mine) AND fetched_at IS NOT NULL GROUP BY channel) f ON f.channel = q.channel ORDER BY q.r, ifnull(f.last, 0), q.dur IS NOT NULL, q.dur DESC LIMIT 12;") : ();
   # The other channels take turns, a video each a round, changed by how useful each has been to him (his likes,
   # channel_scores in CaptionIndex.pm; his wish, Nov 29): a channel liked well above the average gets two a round,
   # one liked well below it (and watched enough to tell) one every third round.
