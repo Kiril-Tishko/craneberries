@@ -69,7 +69,7 @@
   {"slug":"i-owe-you-one","en":"I owe you one.","ua":"Я твій боржник.","pic":"🙏","n":3},
   {"slug":"i-was-told","en":"I was told …","ua":"Мені сказали …","pic":"🗣️","n":3},
   {"slug":"i-went-shopping","en":"I went shopping.","ua":"Я ходила по магазинах.","pic":"🛍️","n":2},
-  {"slug":"ill-be-there-in-five-minutes","en":"I’ll be there in five minutes.","ua":"Буду через п’ять хвилин.","pic":"⏱️","n":2},
+  {"slug":"ill-be-there-in-five-minutes","en":"I’ll be there in five minutes.","ua":"Буду через п’ять хвилин.","pic":"⏱️","n":1},
   {"slug":"ill-send-it-to-you","en":"I’ll send it to you.","ua":"Я тобі це надішлю.","pic":"📤","n":3},
   {"slug":"ill-take-this-one","en":"I’ll take this one.","ua":"Я візьму цей.","pic":"👉","n":2},
   {"slug":"im-in-a-meeting","en":"I’m in a meeting.","ua":"Я на нараді.","pic":"💼","n":3},
