@@ -114,6 +114,11 @@ let range = null, started = false, ended = false, endedAt = 0, shown = null, loa
 // `intent` is what you last asked for (play or pause). Play/pause buttons follow it, not the player's state, so a
 // press counts even while a clip is still loading.
 let intent = false;
+// Where the clip is, for the lesson page (his 👀 Follow goes to her very second, Dec 8): right after a jump the player
+// still says the old time for a moment, so the second it was sent to counts then. pressAt: when a play was asked for
+// (how long it took to start goes to her trail: is loading ahead working, on her iPhone too).
+let tFrom = 0, tFromAt = -1e9, pressAt = 0, waitSent = true, timeSent = 0;
+const jumped = (t) => { tFrom = t; tFromAt = performance.now(); };
 
 // Shared with edit.js.
 const App = {
@@ -244,7 +249,7 @@ function drawCount(n, i){
   if (EMBED && document.body.classList.toggle('single', n < 2) !== single) { single = !single; fitEmbed(); }
 }
 let single = false;
-function showClip(play){
+function showClip(play, at){
   const L = list();
   drawCount(L.length, clipN);
   started = false; ended = false; intent = false;
@@ -268,7 +273,7 @@ function showClip(play){
     act = 1 - act;
     slots.forEach((s, i) => s.p && s.p.getIframe().classList.toggle('on', i === act));
   }
-  if (play) playClip(); else warm(S(), c, range.from);
+  if (play) playClip(at); else warm(S(), c, range.from);
   setCover();
   if (L.length > 1) { const n = L[(clipN + 1) % L.length]; loadSong(n); warm(slots[1 - act], n, rangeOf(n, longerMode).from); }
   if (App.onClip) App.onClip();
@@ -402,29 +407,100 @@ addEventListener('message', (e) => {
 });
 // Inside a lesson: what she does here (another clip, ▶ / ❚❚) goes to the lesson page, so the teacher sees it and his
 // 👀 Follow follows it; the lesson page moves this page the same way: {k, playing, flash} (Nov 24, his wish).
+// Every message also says where the clip is: t = the second in the video, run = it is really playing (not loading),
+// rate = the speed, v = the video; while it plays, a 'time' message every 2 s (Dec 8: his clip goes to her second).
 let remote = false;
+const running = () => started && !ended && ready() && P().getPlayerState() === YT.PlayerState.PLAYING;
+function curT(){
+  if (!started || !ready() || !range) return null;
+  if (ended) return range.to;
+  return performance.now() - tFromAt < 500 ? tFrom : P().getCurrentTime();
+}
 function tellLesson(kind, more){
   if (!EMBED || parent === window || remote) return;
-  try { parent.postMessage({clipsEv: kind, k: clipN, n: list().length, playing: isPlaying(), ctx: longerMode, held: contextHeld, ...more}, '*'); } catch (e) {}
+  const c = clip();
+  try {
+    parent.postMessage({clipsEv: kind, k: clipN, n: list().length, playing: isPlaying(), ctx: longerMode, held: contextHeld,
+      t: curT(), run: running(), rate, v: c ? c.v : '', ...more}, '*');
+  } catch (e) {}
+  if (kind !== 'word') timeSent = performance.now();
 }
+let seekT = 0;
+const tellSeek = () => { clearTimeout(seekT); seekT = setTimeout(() => tellLesson('seek'), 200); };
 function flashCtl(what){
-  const el = $({play: 'pp', pause: 'pp', next: 'snext', prev: 'sprev', ctx: 'longer'}[what] || 'pp');
+  const el = /^rate:/.test(what) ? $('speed').querySelector(`[data-r="${what.slice(5)}"]`)
+    : $({play: 'pp', pause: 'pp', next: 'snext', prev: 'sprev', ctx: 'longer'}[what] || 'pp');
   if (!el || !el.animate) return;
   el.animate([{boxShadow: '0 0 0 0 rgb(30 142 78 / 0)'}, {boxShadow: '0 0 0 7px rgb(30 142 78 / .85)', offset: .25},
     {boxShadow: '0 0 0 0 rgb(30 142 78 / 0)'}], {duration: 1500});
 }
+// His side: each change her clips make here remembers when it came and what was there before, so a press of his that
+// crossed hers on the way (both pressed With context, ▶ or the next clip at the same moment) counts from what he saw,
+// not a second time (Dec 8, his words: "the button is clicked twice").
+const RACE = 900, rx = {};
+function remoteSet(what, was){
+  const now = performance.now();
+  if (!rx[what] || now - rx[what].at > RACE) rx[what] = {at: now, was}; else rx[what].at = now;
+}
+const raced = (what) => !!rx[what] && performance.now() - rx[what].at < RACE;
+// Her second now (with 👀 Follow), from what she last said: where it was, and how long ago (tAt, this browser's clock).
+function herT(c){
+  if (typeof c.t !== 'number') return null;
+  return c.t + (c.run ? Math.max(0, Date.now() - (c.tAt || Date.now())) / 1000 * (c.rate || rate) : 0);
+}
+// Where to start his clip so it is where hers is: nothing (= from its start) when she is at the start or the clip differs.
+function atOf(c){
+  const cl = clip(), t = herT(c);
+  if (t == null || !cl || (c.v && c.v !== cl.v)) return undefined;
+  const r = rangeOf(cl, longerMode);
+  return t <= r.from + 0.3 ? undefined : Math.min(t + (c.run ? 0.3 : 0), r.to - 0.6);
+}
+// Her second, while both play: his clip jumps only when it is more than 0.8 s off (a jump makes a video wait a moment),
+// and never just after his clip started loading (it is corrected at her next message). Both paused: her very frame.
+// His own pause stays: her messages only move his clip, they don't start it (her presses do, above).
+function syncTime(c){
+  const cl = clip(), t0 = herT(c);
+  if (t0 == null || !cl || !range || !ready() || (c.v && c.v !== cl.v) || performance.now() - loadedAt < 700) return;
+  const now = curT();
+  if (c.run) {
+    const t = t0 + 0.2;
+    if (!running() || t >= range.to - 0.3 || Math.abs(now - t) < 0.8) return;
+    jumped(t); shown = null; P().seekTo(t, true); drawTimeline(t);
+  } else if (c.end) {
+    // Hers has ended: his ends by itself, unless it is far behind.
+    if (isPlaying() && now < range.to - 1.5) { jumped(range.to - 0.3); P().seekTo(range.to - 0.3, true); }
+  } else if (!c.playing && !isPlaying()) {
+    const t = Math.min(Math.max(t0, range.from), range.to - 0.1);
+    if (!started) { if (t > range.from + 0.3) { warm(S(), cl, t); drawTimeline(t); } return; }
+    if (Math.abs(now - t) < 0.15) return;
+    ended = false; jumped(t); shown = null; P().seekTo(t, true); drawTimeline(t); setCover();
+  }
+}
 function lessonCmd(c){
   const n = list().length, ctx = typeof c.ctx === 'boolean';
   // Her "With context" (Nov 27, his wish): his clips take it too; with 👀 Follow her press plays his clip again that way.
-  if (ctx && (c.ctx !== longerMode || (c.ctx && !!c.held !== contextHeld))) { contextHeld = c.ctx && !!c.held; setMode(c.ctx); }
+  if (ctx && (c.ctx !== longerMode || (c.ctx && !!c.held !== contextHeld))) { remoteSet('ctx', longerMode); contextHeld = c.ctx && !!c.held; setMode(c.ctx); }
   if (Array.isArray(c.marks) && c.marks.length) {
     c.marks.forEach((m) => { if (m && m.ln != null) tapped.add(m.ln + '|' + m.o); });
     if (clip() && !$('capbar').querySelector('[contenteditable]')) redrawLine();
   }
-  if (typeof c.k === 'number' && c.k >= 0 && c.k < n && c.k !== clipN) { clipN = c.k; if (!ctx) resetContext(); showClip(!!c.playing); }
-  else if (c.replay) playClip();
-  else if (c.playing === true && !isPlaying()) { if (started && !ended && ready()) { intent = true; P().playVideo(); setCover(); } else playClip(); }
-  else if (c.playing === false) App.pause();
+  if (typeof c.rate === 'number' && c.rate !== rate) setRate(c.rate);
+  if (typeof c.k === 'number' && c.k >= 0 && c.k < n && c.k !== clipN) {
+    remoteSet('clip', clipN); remoteSet('play', isPlaying());
+    clipN = c.k; if (!ctx) resetContext();
+    const cl = clip(), at = c.playing ? atOf(c) : undefined;
+    showClip(!!c.playing, at);
+    if (!c.playing && cl) syncTime(c);
+  } else if (c.replay) { remoteSet('play', isPlaying()); rx.replay = {at: performance.now()}; playClip(); }
+  else if (c.playing === true && !isPlaying()) {
+    remoteSet('play', false);
+    const at = atOf(c);
+    if (started && !ended && ready()) {
+      intent = true; P().playVideo(); setCover();
+      if (at != null && Math.abs(curT() - at) > 0.5) { jumped(at); shown = null; P().seekTo(at, true); }
+    } else playClip(at);
+  } else if (c.playing === false) { if (isPlaying()) remoteSet('play', true); App.pause(); syncTime(c); }
+  else syncTime(c);
   if (c.flash) flashCtl(c.flash);
 }
 function hidePop(){ const p = $('pop'); if (p) p.hidden = true; document.querySelectorAll('#capbar .on').forEach((x) => x.classList.remove('on')); }
@@ -587,19 +663,24 @@ function playClip(at){
   if (!c) return;
   range = rangeOf(c, longerMode); shown = null;
   if (!s.ready) { wantPlay = {at}; return; }
-  started = true; ended = false; intent = true; loadedAt = performance.now();
+  started = true; ended = false; intent = true; loadedAt = pressAt = performance.now(); waitSent = false;
   showLine(lineOf(c));
   const from = at ?? range.from;
+  jumped(from);
+  const warming = s.warming;
   s.warming = false; if (MUTE || App.silent) s.p.mute(); else s.p.unMute();
   try { s.p.setVolume(vol); } catch (e) {}
   if (s.vid === c.v && s.loaded) { s.p.seekTo(from, true); s.p.playVideo(); loadedAt -= 150; }
+  // Still loading ahead (muted) from this very second: it just plays on, with sound, instead of loading again (Dec 8:
+  // a press on ▶ while the clip was still loading started the load over, so she waited longer).
+  else if (s.vid === c.v && warming && Math.abs(from - s.warmFrom) < 0.3) s.p.playVideo();
   else { s.vid = c.v; s.loaded = false; s.p.loadVideoById({videoId: c.v, startSeconds: from}); }
   s.p.setPlaybackRate(rate);
   setCover();
 }
 App.playClip = playClip;
 const isPlaying = () => started && !ended && intent;
-App.pause = () => { wantPlay = null; if (isPlaying()) { intent = false; P().pauseVideo(); setCover(); } };
+App.pause = () => { wantPlay = null; waitSent = true; if (isPlaying()) { intent = false; P().pauseVideo(); setCover(); } };
 // Edit mode's 🔇: no sound while she edits (students always have sound).
 App.silent = false;
 App.setSilent = (on) => {
@@ -610,7 +691,9 @@ App.setSilent = (on) => {
 // A press that comes just as the clip ends was meant as "pause": it stays stopped instead of starting over.
 function toggle(){
   if (!ready() || !range) return;
-  if (isPlaying()) { intent = false; P().pauseVideo(); }
+  // His press crossed hers on the way (his 👀 Follow): she just did what he meant, so it stays that way.
+  if (raced('play') && rx.play.was !== isPlaying()) { setCover(); return; }
+  if (isPlaying()) { intent = false; waitSent = true; P().pauseVideo(); }
   else if (started && !ended) { intent = true; P().playVideo(); }
   else if (!(ended && performance.now() - endedAt < 700)) playClip();
   setCover();
@@ -621,8 +704,9 @@ function seekBy(d){
   if (!ready() || !started || performance.now() - loadedAt < 400) return;
   const t = Math.min(range.to - 0.05, Math.max(range.from, P().getCurrentTime() + d));
   if (t < range.to - 0.1) ended = false;
-  shown = null; P().seekTo(t, true); drawTimeline(t); setCover();
+  jumped(t); shown = null; P().seekTo(t, true); drawTimeline(t); setCover();
   flash(d < 0 ? 'flashl' : 'flashr');
+  tellSeek();
 }
 function flash(id){
   const f = $(id); f.classList.add('on'); clearTimeout(f.t); f.t = setTimeout(() => f.classList.remove('on'), 350);
@@ -654,6 +738,7 @@ setInterval(() => {
     if (range.lines) { showLine(lineOf(range.c)); shown = null; }
     drawTimeline(range.to); setCover(); tellLesson('end'); return;
   }
+  if (playing && EMBED && performance.now() - timeSent > 2000) tellLesson('time');
   if (!ended && !dragging) drawTimeline(t);
   if (range.lines && !ended && !capFocus()) {
     const l = range.lines.reduce((on, x) => (t >= x[0] - 0.1 ? x : on), range.lines[0]);
@@ -730,6 +815,13 @@ window.onYouTubeIframeAPIReady = () => {
           if (s !== S()) return;
           // It started although you pressed pause while it was loading: pause it now.
           if (e.data === YT.PlayerState.PLAYING && !isPlaying()) s.p.pauseVideo();
+          // It really plays now: the lesson page hears where (and, after ▶, how long it took to start).
+          else if (e.data === YT.PlayerState.PLAYING && started) {
+            if (!waitSent) { waitSent = true; tellLesson('started', {w: Math.round(performance.now() - pressAt)}); }
+            else if (performance.now() - timeSent > 400) tellLesson('time');
+          }
+          // Paused: once the player says where it stopped (a moment later), that exact second goes too.
+          else if (e.data === YT.PlayerState.PAUSED && started && !ended) setTimeout(() => { if (!isPlaying() && started && !ended) tellLesson('time'); }, 350);
           setCover();
           if (e.data === YT.PlayerState.PLAYING && s.p.getPlaybackRate() !== rate) s.p.setPlaybackRate(rate);
         },
@@ -772,7 +864,7 @@ $('tlhit').onpointerup = (e) => {
   if (!dragging) return;
   dragging = false; const t = pointT(e);
   if (!started) { playClip(t); tellLesson('play'); return; }
-  ended = false; intent = true; shown = null; drawTimeline(t);
+  ended = false; intent = true; shown = null; drawTimeline(t); jumped(t);
   P().seekTo(t, true); P().playVideo(); setCover(); tellLesson('play');
 };
 $('tlhit').onpointercancel = () => { dragging = false; };
@@ -795,21 +887,33 @@ $('longer').onpointercancel = stopHold;
 $('longer').oncontextmenu = (e) => e.preventDefault();
 $('longer').onclick = () => {
   if (held) { held = false; return; }
+  // Her press just switched it the way he meant (his press crossed hers): it stays; the clip plays that way once.
+  if (raced('ctx') && rx.ctx.was !== longerMode) { if (!raced('replay')) playClip(); return; }
   contextHeld = false; setMode(!longerMode); playClip(); tellLesson('ctx');
 };
-const step = (d) => { const n = list().length; if (!n) return; clipN = (clipN + d + n) % n; resetContext(); showClip(true); };
+// Another clip, counted from the clip he saw when her move crossed his press (it doesn't go two clips on).
+const baseClip = () => (raced('clip') ? rx.clip.was : clipN);
+const step = (d) => {
+  const n = list().length; if (!n) return;
+  const k = (baseClip() + d + n) % n; if (k === clipN && raced('clip')) return;
+  clipN = k; resetContext(); showClip(true);
+};
 $('next').onclick = () => { step(1); tellLesson('next'); };
 $('prev').onclick = () => { step(-1); tellLesson('prev'); };
 // The arrows beside the video and the dots (inside a lesson) go to a clip without going round.
 const goClip = (k) => { const n = list().length; if (k < 0 || k >= n || k === clipN) return; clipN = k; resetContext(); showClip(true); };
-$('snext').onclick = () => { goClip(clipN + 1); tellLesson('next'); };
-$('sprev').onclick = () => { goClip(clipN - 1); tellLesson('prev'); };
+$('snext').onclick = () => { goClip(baseClip() + 1); tellLesson('next'); };
+$('sprev').onclick = () => { goClip(baseClip() - 1); tellLesson('prev'); };
 $('cdots').onclick = (e) => { const d = e.target.closest('[data-k]'); if (d) { const k = clipN; goClip(+d.dataset.k); tellLesson(clipN > k ? 'next' : 'prev'); } };
-$('speed').onclick = (e) => {
-  const b = e.target.closest('button'); if (!b) return;
-  rate = +b.dataset.r;
+function setRate(r){
+  const b = $('speed').querySelector(`[data-r="${r}"]`); if (!b) return;
+  rate = r;
   $('speed').querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', x === b));
   if (ready()) P().setPlaybackRate(rate);
+}
+$('speed').onclick = (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  setRate(+b.dataset.r); tellLesson('rate');
 };
 $('about').onclick = () => {
   $('credits').hidden = !$('credits').hidden; $('about').setAttribute('aria-expanded', !$('credits').hidden);

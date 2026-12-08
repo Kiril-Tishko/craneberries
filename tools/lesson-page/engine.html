@@ -761,7 +761,7 @@ const Clips = (() => {
       if (next) frame(next);
       const old = [...frames].filter(([, f]) => f !== shown && f !== frames.get(next)).sort((a, b) => a[1].used - b[1].used);
       while (frames.size > KEEP && old.length){ const [src, f] = old.shift(); f.remove(); frames.delete(src); }
-    }, shown ? 2500 : 1200);
+    }, shown ? 1500 : 600);   // sooner (Dec 8: she still waited for clips to load sometimes)
   }
   addEventListener('resize', layout);
   if (window.ResizeObserver) new ResizeObserver(layout).observe(document.querySelector('.stage'));
