@@ -1,0 +1,29 @@
+{
+  "en": "strict",
+  "ua": "суворий",
+  "pic": "😠",
+  "hl": "strict",
+  "gloss": {
+    "applause": "оплески",
+    "and": "і",
+    "that": "це",
+    "means": "означає",
+    "no": "жодного, не можна",
+    "sleeping": "спати",
+    "with": "з",
+    "your": "своєю",
+    "girlfriend": "дівчина",
+    "wow": "ого",
+    "he’s": "він (he is)",
+    "not": "не",
+    "dad": "тато",
+    "you’ll": "ти будеш (you will)",
+    "be": "бути",
+    "in": "у",
+    "my": "моїй",
+    "room": "кімната"
+  },
+  "clips": [
+    {"v":"ytS5rBRYPDo","s":2877.52,"e":2878.52,"line":"He's strict.","note":"At the parents’ house there is a rule: no sleeping in the same room with your girlfriend. Someone says about the dad: he’s strict.","noteUa":"У домі батьків правило: не можна спати в одній кімнаті з дівчиною. Хтось каже про тата: він суворий.","around":[[2870.9,2875.62,"[applause] And that means no sleeping with your girlfriend."],[2876.52,2877.32,"Wow."],[2879.62,2880.12,"Not Dad."],[2880.12,2881.12,"You'll be in my room."]]}
+  ]
+}
