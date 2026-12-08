@@ -1,0 +1,42 @@
+{
+  "en": "have a fight",
+  "ua": "посваритися",
+  "pic": "😤",
+  "hl": "(had|have|got|get) (a|in a|into a) fight|a fight",
+  "together": {"movie theater":"кінотеатр","pretty sure":"майже впевнений(-а)","big deal":"велике діло! (нічого страшного)","if you don’t mind me asking":"якщо можна спитати"},
+  "gloss": {
+    "so": {"*": "тож", "so we had": "ну (So we had … = Ну, ми …)"},
+    "we": "ми",
+    "at": "в (at a movie theater = в кінотеатрі)",
+    "a": "a — один, якийсь (перед одниною)",
+    "the": "the — той самий",
+    "our": "наша",
+    "fight": "сварка",
+    "you": "ти, ви; тебе",
+    "were": "були (be – was/were)",
+    "there": "там",
+    "uh": "е-е (пауза)",
+    "yeah": "так",
+    "fought": "посварилися, сварилися (fight – fought – fought)",
+    "and": "і",
+    "it’s": "it’s = it is: це (it’s over = все скінчилося)",
+    "over": "скінчилося",
+    "eric": "Ерік (ім’я)",
+    "i": "я",
+    "music": "(музика)",
+    "something": "щось",
+    "bothering": "турбує",
+    "oh": "о",
+    "honey": "люба, любий (ласкаве звертання)",
+    "we’ve": "we’ve = we have: ми (we’ve never fought = ми ніколи не сварилися)",
+    "literally": "буквально, взагалі",
+    "never": "ніколи",
+    "before": "раніше",
+    "don’t": "don’t = do not: не",
+    "know": "знаю"
+  },
+  "clips": [
+    {"v":"X-_XjrIOR90","s":641.46,"e":643.18,"line":"So we had a fight at a movie theater.","note":"Axl and a girl talk about their fight at the movies. “We had a fight” = they argued and were angry with each other.","noteUa":"Аксл і дівчина говорять про свою сварку в кінотеатрі. «We had a fight» — вони посварилися.","around":[[635.34,637.5,"The movie theater. Our fight. Pretty sure you were there."],[638.58,638.9,"Uh."],[643.22,643.9,"Big deal."],[644.58,646.18,"Yeah, we fought, and it's over."]]},
+    {"v":"zn0UTT2HrVY","s":1664.56,"e":1666.32,"line":"eric and i got a fight","note":"A friend asks what’s wrong. The answer: Eric and I had a fight. They have never fought before.","noteUa":"Друг питає, що сталося. Відповідь: ми з Еріком посварилися. Раніше вони ніколи не сварилися.","around":[[1654.46,1655.26,"[Music]"],[1659.92,1661.52,"something bothering you"],[1666.48,1671.6,"oh honey we've literally never fought before so i"],[1673.2,1676.4,"i don't know if you don't mind me asking"]]}
+  ]
+}
