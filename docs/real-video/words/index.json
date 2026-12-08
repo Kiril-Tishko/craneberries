@@ -82,6 +82,7 @@
   {"slug":"its-late","en":"It’s late.","ua":"Уже пізно.","pic":"🌙","n":3},
   {"slug":"its-not-fair","en":"It’s not fair.","ua":"Це нечесно. / Так нечесно.","pic":"😤","n":5},
   {"slug":"its-too-small","en":"It’s too small.","ua":"Це замале.","pic":"🤏","n":3},
+  {"slug":"ill-be-there-in-five-minutes","en":"I’ll be there in five minutes.","ua":"Буду через п’ять хвилин.","pic":"⏱️","n":2},
   {"slug":"ill-send-it-to-you","en":"I’ll send it to you.","ua":"Я тобі це надішлю.","pic":"📤","n":3},
   {"slug":"ill-take-this-one","en":"I’ll take this one.","ua":"Я візьму цей.","pic":"👉","n":2},
   {"slug":"im-in-a-meeting","en":"I’m in a meeting.","ua":"Я на нараді.","pic":"💼","n":3},
