@@ -1,116 +1,54 @@
 {
- "en": "There was a problem.",
- "ua": "Була проблема.",
- "pic": "⚠️",
- "hl": "there was a problem",
- "together": {
-  "to his relief": "на його радість",
-  "jumped in on": "кинулися в (нову моду)"
- },
- "gloss": {
-  "but": "але",
-  "there": "there was = був, була (у минулому)",
-  "was": {
-   "*": "was = була (минуле від is)",
-   "there was": "there was = була (одна річ, у минулому)",
-   "america was": "was = була (минуле від is)"
+  "en": "There was a problem.",
+  "ua": "Була проблема.",
+  "pic": "⚠️",
+  "hl": "there was a problem",
+  "together": {"to his relief":"на його радість","jumped in on":"кинулися в (нову моду)"},
+  "gloss": {
+    "but": "але",
+    "there": "there was = був, була (у минулому)",
+    "was": {"*":"was = була (минуле від is)","there was":"there was = була (одна річ, у минулому)","america was":"was = була (минуле від is)"},
+    "a": "a: якась, одна",
+    "problem": "проблема",
+    "with": "з",
+    "the": {"*":"the: та сама, про яку говоримо","the ice":"the: той лід (про який говоримо)"},
+    "frying": "frying pan = сковорідка",
+    "pan": "frying pan = сковорідка",
+    "i": "я",
+    "did": "did not = не (минуле)",
+    "not": "не",
+    "get": "get grumpy = розсердитися",
+    "grumpy": "сердита, буркотлива",
+    "tudor's": "Тюдора (ім’я + 's = чий)",
+    "ship": "корабель",
+    "arrived": "прибув",
+    "and": "і",
+    "to": "to his relief = на його радість",
+    "his": "його",
+    "relief": "to his relief = на його радість",
+    "around": "приблизно",
+    "half": "половина",
+    "of": "of the ice = льоду",
+    "ice": "лід",
+    "had": "had survived = вцілів (раніше)",
+    "survived": "вцілів, вижив",
+    "trip": "подорож",
+    "brother": "брат",
+    "cousin": "двоюрідний брат",
+    "failed": "не змогли",
+    "build": "збудувати",
+    "an": "an: якийсь (перед голосною)",
+    "house": "ice house = льодовня (склад для льоду)",
+    "soon": "скоро",
+    "america": "Америка",
+    "home": "was home to = мала, там було",
+    "45,000": "сорок п’ять тисяч",
+    "miles": "миль",
+    "track": "залізничних колій"
   },
-  "a": "a: якась, одна",
-  "problem": "проблема",
-  "with": "з",
-  "the": {
-   "*": "the: та сама, про яку говоримо",
-   "the ice": "the: той лід (про який говоримо)"
-  },
-  "frying": "frying pan = сковорідка",
-  "pan": "frying pan = сковорідка",
-  "i": "я",
-  "did": "did not = не (минуле)",
-  "not": "не",
-  "get": "get grumpy = розсердитися",
-  "grumpy": "сердита, буркотлива",
-  "tudor's": "Тюдора (ім’я + 's = чий)",
-  "ship": "корабель",
-  "arrived": "прибув",
-  "and": "і",
-  "to": "to his relief = на його радість",
-  "his": "його",
-  "relief": "to his relief = на його радість",
-  "around": "приблизно",
-  "half": "половина",
-  "of": "of the ice = льоду",
-  "ice": "лід",
-  "had": "had survived = вцілів (раніше)",
-  "survived": "вцілів, вижив",
-  "trip": "подорож",
-  "brother": "брат",
-  "cousin": "двоюрідний брат",
-  "failed": "не змогли",
-  "build": "збудувати",
-  "an": "an: якийсь (перед голосною)",
-  "house": "ice house = льодовня (склад для льоду)",
-  "soon": "скоро",
-  "america": "Америка",
-  "home": "was home to = мала, там було",
-  "45,000": "сорок п’ять тисяч",
-  "miles": "миль",
-  "track": "залізничних колій"
- },
- "clips": [
-  {
-   "v": "6HVYHNTDOFs",
-   "s": 537.115,
-   "e": 538.285,
-   "line": "But there was a problem.",
-   "note": "A ship brought ice from far away. Half of it was fine, but there was a problem: there was no place to keep it.",
-   "noteUa": "Корабель привіз лід здалеку. Половина вціліла, але була проблема: не було де його зберігати.",
-   "around": [
-    [
-     531.625,
-     533.935,
-     "Tudor's ship arrived, and to his relief,"
-    ],
-    [
-     533.935,
-     537.115,
-     "around half of the ice had survived the trip."
-    ],
-    [
-     538.285,
-     541.721,
-     "His brother and cousin had failed to build an ice house."
-    ]
-   ]
-  },
-  {
-   "v": "_2yM8MM9qNs",
-   "s": 38.2,
-   "e": 42.5,
-   "line": "There was a problem with the frying pan.",
-   "note": "Peppa dropped a pancake last time. She says it wasn't her: there was a problem with the pan.",
-   "noteUa": "Минулого разу Пеппа впустила млинець. Вона каже, що це не її вина: була проблема зі сковорідкою.",
-   "around": [
-    [
-     35.6,
-     38.2,
-     "I did not get grumpy."
-    ]
-   ]
-  },
-  {
-   "v": "ItKtQCAZHhg",
-   "s": 334.811,
-   "e": 337.133,
-   "line": "But there was a problem.",
-   "note": "America built a lot of railroads very fast. But there was a problem.",
-   "noteUa": "В Америці дуже швидко збудували багато залізниць. Але була проблема.",
-   "around": [
-    [
-     331.307,
-     334.811,
-     "Soon, America was home to 45,000 miles of track."
-    ]
-   ]
-  }
- ]
+  "clips": [
+    {"v":"6HVYHNTDOFs","s":537.115,"e":538.285,"line":"But there was a problem.","note":"A ship brought ice from far away. Half of it was fine, but there was a problem: there was no place to keep it.","noteUa":"Корабель привіз лід здалеку. Половина вціліла, але була проблема: не було де його зберігати.","around":[[531.625,533.935,"Tudor's ship arrived, and to his relief,"],[533.935,537.115,"around half of the ice had survived the trip."],[538.285,541.721,"His brother and cousin had failed to build an ice house."]]},
+    {"v":"_2yM8MM9qNs","s":38.2,"e":40,"line":"There was a problem with the frying pan.","note":"Peppa dropped a pancake last time. She says it wasn't her: there was a problem with the pan.","noteUa":"Минулого разу Пеппа впустила млинець. Вона каже, що це не її вина: була проблема зі сковорідкою.","around":[[35.6,38.2,"I did not get grumpy."]]},
+    {"v":"ItKtQCAZHhg","s":334.811,"e":337.133,"line":"But there was a problem.","note":"America built a lot of railroads very fast. But there was a problem.","noteUa":"В Америці дуже швидко збудували багато залізниць. Але була проблема.","around":[[331.307,334.811,"Soon, America was home to 45,000 miles of track."]]}
+  ]
 }
