@@ -1,0 +1,41 @@
+{
+  "en": "Is my prescription ready?",
+  "ua": "Мої ліки за рецептом уже готові?",
+  "pic": "💊",
+  "hl": "is my prescription ready",
+  "together": {"Health care":"медицина, охорона здоров’я","on sale":"зі знижкою","flu shot":"щеплення від грипу","cat food":"корм для котів"},
+  "gloss": {
+    "is": "is — для питання: Is my prescription ready? = Мої ліки вже готові?",
+    "my": "мої",
+    "prescription": "рецепт (тут: ліки за рецептом)",
+    "ready": "готові",
+    "do": "do — допоміжне слово для питання: Do you have …? = У вас є …?",
+    "you": "ви (аптека, магазин)",
+    "carry": "мати в продажу (Do you carry milk? = У вас є молоко?)",
+    "milk": "молоко",
+    "are": "are — для питання: Are headphones on sale? = Навушники зі знижкою?",
+    "headphones": "навушники",
+    "i": "я",
+    "need": "треба (I need to … = мені треба …)",
+    "to": "(need to reorder = треба замовити)",
+    "reorder": "замовити ще раз",
+    "actually": "до речі, власне",
+    "a": "a — артикль (одна): a space, a flu shot, a clinic",
+    "space": "сфера, галузь",
+    "that": "з якої (a space that I came from = сфера, з якої я прийшов)",
+    "came": "прийшов (came from = прийшов з)",
+    "from": "з",
+    "can": "можна (Can I get …? = Можна мені …?)",
+    "get": "отримати, зробити (get a flu shot = зробити щеплення)",
+    "have": "мати (Do you have …? = У вас є …?)",
+    "any": "якісь, вільні",
+    "appointments": "записи (до лікаря)",
+    "available": "вільні",
+    "maybe": "можливо",
+    "there’s": "є (there is: maybe there's a clinic = можливо, є клініка)",
+    "clinic": "клініка"
+  },
+  "clips": [
+    {"v":"0PmWruLLUoE","s":1140.95,"e":1143.85,"line":"Is my prescription ready?","note":"A speaker from Google lists what people ask voice assistants. In health care they ask: Is my prescription ready?","noteUa":"Доповідач із Google перелічує, що люди питають у голосових помічників. Про здоров’я питають: «Мої ліки за рецептом уже готові?»","around":[[1130.87,1136.49,"Do you carry milk? Are headphones on sale? I need to reorder cat food."],[1136.49,1140.95,"Health care, actually a space that I came from:"],[1143.9,1147.7,"Can I get a flu shot? Do you have any appointments available?"],[1147.76,1149.5,"Maybe there's a clinic."]]}
+  ]
+}
