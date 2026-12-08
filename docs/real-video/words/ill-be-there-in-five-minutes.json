@@ -1,66 +1,43 @@
 {
- "en": "I’ll be there in five minutes.",
- "ua": "Буду через п’ять хвилин.",
- "ru": "Буду через пять минут.",
- "pic": "⏱️",
- "hl": "I(’|')ll be there in (5|five) minutes",
- "gloss": {
-  "is": "is — для питання: Is it time? = Вже час?",
-  "it": "це",
-  "time": "час",
-  "i’ll": "I’ll = I will: я буду (I’ll be there = буду там)",
-  "be": "бути",
-  "there": "там (I’ll be there = буду на місці)",
-  "in": "через (in 5 minutes = через 5 хвилин)",
-  "5": "п’ять",
-  "minutes": "хвилин",
-  "and": "і",
-  "i": "я",
-  "said": "сказав",
-  "thank": "дякую",
-  "you": "вам"
- },
- "glossRu": {
-  "is": "is — для вопроса: Is it time? = Уже пора?",
-  "it": "это",
-  "time": "время",
-  "i’ll": "I’ll = I will: я буду (I’ll be there = буду там)",
-  "be": "быть",
-  "there": "там (I’ll be there = буду на месте)",
-  "in": "через (in 5 minutes = через 5 минут)",
-  "5": "пять",
-  "minutes": "минут",
-  "and": "и",
-  "i": "я",
-  "said": "сказал",
-  "thank": "спасибо",
-  "you": "вам"
- },
- "clips": [
-  {
-   "v": "hhAWk6vYXSo",
-   "s": 513.52,
-   "e": 514.8,
-   "line": "I’ll be there in 5 minutes.",
-   "note": "He tells a story about a parcel. On the phone he said: I'll be there in five minutes.",
-   "noteUa": "Він розповідає історію про посилку. По телефону він сказав: «Буду через п’ять хвилин».",
-   "noteRu": "Он рассказывает историю о посылке. По телефону он сказал: «Буду через пять минут».",
-   "around": [
-    [
-     512.3,
-     513.52,
-     "And I said, “Thank you."
-    ]
-   ]
+  "en": "I’ll be there in five minutes.",
+  "ua": "Буду через п’ять хвилин.",
+  "pic": "⏱️",
+  "ru": "Буду через пять минут.",
+  "hl": "I(’|')ll be there in (5|five) minutes",
+  "gloss": {
+    "5": "п’ять",
+    "is": "is — для питання: Is it time? = Вже час?",
+    "it": "це",
+    "time": "час",
+    "i’ll": "I’ll = I will: я буду (I’ll be there = буду там)",
+    "be": "бути",
+    "there": "там (I’ll be there = буду на місці)",
+    "in": "через (in 5 minutes = через 5 хвилин)",
+    "minutes": "хвилин",
+    "and": "і",
+    "i": "я",
+    "said": "сказав",
+    "thank": "дякую",
+    "you": "вам"
   },
-  {
-   "v": "WXCcmJubEYE",
-   "s": 241,
-   "e": 244.5,
-   "line": "Is it time? I’ll be there in 5 minutes.",
-   "note": "Donna has to go to court. She needs a moment first: I'll be there in five minutes.",
-   "noteUa": "Донні треба йти в суд. Їй потрібна хвилинка: «Буду через п’ять хвилин».",
-   "noteRu": "Донне нужно идти в суд. Ей нужна минутка: «Буду через пять минут»."
-  }
- ]
+  "glossRu": {
+    "5": "пять",
+    "is": "is — для вопроса: Is it time? = Уже пора?",
+    "it": "это",
+    "time": "время",
+    "i’ll": "I’ll = I will: я буду (I’ll be there = буду там)",
+    "be": "быть",
+    "there": "там (I’ll be there = буду на месте)",
+    "in": "через (in 5 minutes = через 5 минут)",
+    "minutes": "минут",
+    "and": "и",
+    "i": "я",
+    "said": "сказал",
+    "thank": "спасибо",
+    "you": "вам"
+  },
+  "clips": [
+    {"v":"hhAWk6vYXSo","s":513.52,"e":514.8,"line":"I’ll be there in 5 minutes.","note":"He tells a story about a parcel. On the phone he said: I'll be there in five minutes.","noteUa":"Він розповідає історію про посилку. По телефону він сказав: «Буду через п’ять хвилин».","noteRu":"Он рассказывает историю о посылке. По телефону он сказал: «Буду через пять минут».","around":[[512.3,513.52,"And I said, “Thank you."]],"hidden":true},
+    {"v":"WXCcmJubEYE","s":241,"e":244.5,"line":"Is it time? I’ll be there in 5 minutes.","note":"Donna has to go to court. She needs a moment first: I'll be there in five minutes.","noteUa":"Донні треба йти в суд. Їй потрібна хвилинка: «Буду через п’ять хвилин».","noteRu":"Донне нужно идти в суд. Ей нужна минутка: «Буду через пять минут»."}
+  ]
 }
