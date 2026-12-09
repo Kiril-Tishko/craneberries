@@ -189,6 +189,39 @@ once('.fxbox{display:flex;justify-content:center}', """.fxbox{display:flex;justi
 .hint.first{font-size:1.7em;letter-spacing:.12em;font-weight:800;color:#b45309;margin-top:.35em;min-height:1.6em}
 .dice.hb{margin-top:.35em}""")
 
+# Dec 9, his wish ("I should be able to write under every open ended question"): every open-ended card (show_ / draw,
+# tell_, write_) gets the same writing box as pen_: she types, he sees it live and has ✏️ Correct it under it.
+once("""        '<div class="btns"><button class="dice did' + (c.done ? ' on' : '') + '" data-did>' + (c.done ? '⭐ Great!' : '👍 Done!') + '</button>' +
+        (c.pool ? '<button class="dice" data-shownext>🎲 New one</button>' : '') + '</div>';""",
+     """        openBox(c) + '<div class="btns"><button class="dice did' + (c.done ? ' on' : '') + '" data-did>' + (c.done ? '⭐ Great!' : '👍 Done!') + '</button>' +
+        (c.pool ? '<button class="dice" data-shownext>🎲 New one</button>' : '') + '</div>';""")
+once("""        '<div class="chips">' + c.frames.map(f => '<span class="chip">' + f + '</span>').join('') + '</div>';
+    case 'rule':""", """        '<div class="chips">' + c.frames.map(f => '<span class="chip">' + f + '</span>').join('') + '</div>' + openBox(c);
+    case 'rule':""")
+once("""        (c.frames ? '<div class="chips">' + c.frames.map(f => '<span class="chip">' + f + '</span>').join('') + '</div>' : '');
+    case 'jump': {""", """        (c.frames ? '<div class="chips">' + c.frames.map(f => '<span class="chip">' + f + '</span>').join('') + '</div>' : '') + openBox(c);
+    case 'jump': {""")
+once("""  if (c.t === 'pen'){ c.done = false; c.txt = ''; }""", """  if (c.t === 'pen'){ c.done = false; c.txt = ''; }
+  if (['show', 'tell', 'write'].includes(c.t)) c.txt = '';""")
+once("""  if (c.t === 'pen'){ const pe = document.getElementById('pen'); if (pe && a && pe.value !== (a.rest || '')) pe.value = a.rest || ''; }
+  if (!a || c.t === 'pen'){""", """  const _pen = c.t === 'pen' || ['show', 'tell', 'write'].includes(c.t);
+  if (_pen){ const pe = document.getElementById('pen'); if (pe && a && pe.value !== (a.rest || '')) pe.value = a.rest || ''; }
+  if (!a || _pen){""")
+once("""  const c = DECKS[cur][pos[cur]]; if (c.t !== 'pen') return;
+  c.txt = e.target.value; save();
+  const rest = c.txt.trim();
+  herAns(c, {rest: c.txt, t: rest ? c.start + ' ' + rest : '', ok: true, pen: 1});""",
+     """  const c = DECKS[cur][pos[cur]]; if (c.t !== 'pen' && !['show', 'tell', 'write'].includes(c.t)) return;
+  c.txt = e.target.value; save();
+  const rest = c.txt.trim();
+  herAns(c, {rest: c.txt, t: rest ? (c.start ? c.start + ' ' : '') + rest : '', ok: true, pen: 1});""")
+once("""function drawHer(){""", """function openBox(c){
+  const k = AK(c), a = ansMem[k] || {}, txt = TEACHER ? (a.rest || '') : (c.txt || '');
+  return '<div class="penbox open"><textarea class="pen" id="pen" data-typed="' + k + '" rows="2" maxlength="200" autocomplete="off" autocapitalize="off" spellcheck="false"' +
+    (TEACHER ? ' readonly placeholder="(she hasn’t written yet)"' : ' placeholder="✍️ …"') + '>' + esc(txt) + '</textarea></div>';
+}
+function drawHer(){""")
+
 a = s.index('const TABS = ['); b = s.index('if (!SOUND) Object.keys(DECKS)')
 s = s[:a] + (work / 'decks.js').read_text() + '\n' + s[b:]
 a = s.index('const AUDIO = {'); b = s.index('\n};', a) + 3

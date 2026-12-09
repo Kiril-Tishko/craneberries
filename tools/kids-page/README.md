@@ -33,3 +33,5 @@ page, shown at the bottom of the card (wrong tries crossed out, then ✓); `pen_
 Dec 7, his wish ("give a hint, like the first letter … don't make her spell complicated words"): `type_(…, {first:'s _ _'})`
 adds a 💡 Hint button that shows the first letter and blanks (a wrong try shows it too). Typing only for short words; long
 ones (excited, surprised, worried) are tap cards.
+Dec 9, his wish ("I should be able to write under every open ended question"): every open-ended card (show_ / draw, tell_,
+write_) gets the pen_ box too: she types, he sees it live with ✏️ Correct it under it. The box is optional (Done still moves on).
