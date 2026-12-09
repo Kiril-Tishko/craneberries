@@ -146,7 +146,7 @@
   {"slug":"the-expensive-one","en":"the expensive one","ua":"дорожчий (з двох)","pic":"💰","n":2},
   {"slug":"there-was-a-problem","en":"There was a problem.","ua":"Була проблема.","pic":"⚠️","n":3},
   {"slug":"theres-something-wrong-with","en":"There’s something wrong with …","ua":"Щось не так з …","pic":"⚠️","n":3},
-  {"slug":"this-one","en":"this one · that one","ua":"цей · той (щоб не повторювати слово)","pic":"👉","n":10},
+  {"slug":"this-one","en":"this one · that one","ua":"цей · той (щоб не повторювати слово)","pic":"👉","n":9},
   {"slug":"times-up","en":"Time’s up.","ua":"Час вийшов.","pic":"⏱️","n":2},
   {"slug":"too-long","en":"too long","ua":"задовгий","pic":"📐","n":3},
   {"slug":"traffic","en":"traffic","ua":"пробки, рух на дорозі","pic":"🚗","n":3},
