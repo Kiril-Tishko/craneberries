@@ -48,6 +48,8 @@
   {"slug":"grade","en":"grade (клас)","ua":"клас (у школі)","pic":"🏫","n":3},
   {"slug":"have-a-fight","en":"have a fight","ua":"посваритися","pic":"😤","n":2},
   {"slug":"how-long-does-it-take","en":"How long does it take?","ua":"Скільки часу це займає?","pic":"⏳","n":4},
+  {"slug":"leave","en":"leave","ua":"йти, піти; поїхати (звідкись)","pic":"🚪","n":8},
+  {"slug":"live","en":"live","ua":"жити","pic":"🏠","n":8},
   {"slug":"watches","en":"he watches","ua":"він дивиться","pic":"📺","n":3},
   {"slug":"headquarters","en":"headquarters","ua":"головний офіс, штаб-квартира","pic":"🏢","n":10},
   {"slug":"how-much-is-it","en":"How much is it?","ua":"Скільки це коштує?","pic":"💲","n":4},
