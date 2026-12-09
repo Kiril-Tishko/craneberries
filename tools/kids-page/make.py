@@ -97,7 +97,7 @@ once("""    case 'end':""", """    case 'pen': {
       const k = AK(c), a = ansMem[k] || {}, rest = TEACHER ? (a.rest || '') : (c.txt || '');
       return cue('write') + (c.v ? vis(c.v, 'small') : '') + (c.q ? '<div class="q sm">' + c.q + '</div>' : '') +
         '<div class="penbox"><span class="penstart">' + c.start + '</span>' +
-        '<textarea class="pen" id="pen" data-typed="' + k + '" rows="2" maxlength="160" autocomplete="off" autocapitalize="off" spellcheck="false"' +
+        '<textarea class="pen" id="pen" data-typed="' + k + '" rows="2" maxlength="400" autocomplete="off" autocapitalize="off" spellcheck="false"' +
         (TEACHER ? ' readonly placeholder="(she hasn’t written yet)"' : ' placeholder="…"') + '>' + esc(rest) + '</textarea></div>' +
         (TEACHER ? '' : '<button class="dice did' + (c.done ? ' on' : '') + '" data-pendone>' + (c.done ? '⭐ Great!' : '✓ Done') + '</button>');
     }
@@ -217,7 +217,7 @@ once("""  const c = DECKS[cur][pos[cur]]; if (c.t !== 'pen') return;
   herAns(c, {rest: c.txt, t: rest ? (c.start ? c.start + ' ' : '') + rest : '', ok: true, pen: 1});""")
 once("""function drawHer(){""", """function openBox(c){
   const k = AK(c), a = ansMem[k] || {}, txt = TEACHER ? (a.rest || '') : (c.txt || '');
-  return '<div class="penbox open"><textarea class="pen" id="pen" data-typed="' + k + '" rows="2" maxlength="200" autocomplete="off" autocapitalize="off" spellcheck="false"' +
+  return '<div class="penbox open"><textarea class="pen" id="pen" data-typed="' + k + '" rows="2" maxlength="400" autocomplete="off" autocapitalize="off" spellcheck="false"' +
     (TEACHER ? ' readonly placeholder="(she hasn’t written yet)"' : ' placeholder="✍️ …"') + '>' + esc(txt) + '</textarea></div>';
 }
 function drawHer(){""")
