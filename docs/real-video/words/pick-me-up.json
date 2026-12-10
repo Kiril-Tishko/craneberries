@@ -1,0 +1,96 @@
+{
+ "en": "pick me up",
+ "ua": "заїхати за мною (на машині)",
+ "pic": "🚗",
+ "hl": "pick(ed)? (me|you) up",
+ "together": {
+  "right before": "якраз перед тим, як",
+  "a little thing": "щось було (коротенький роман)",
+  "to be picked up": "щоб мене забрали",
+  "the next one": "наступне"
+ },
+ "gloss": {
+  "you": "ти, ви",
+  "know": "you know = знаєш",
+  "actually": "насправді",
+  "right": "right before = якраз перед тим, як",
+  "before": "перед тим, як",
+  "picked": "picked me up = заїхала за мною",
+  "me": "мене",
+  "up": "pick up = забрати, заїхати за",
+  "pick": "pick up = заїхати за, забрати",
+  "ross": "Росс (ім’я)",
+  "and": "і",
+  "i": "я",
+  "had": "мали, було",
+  "a": {
+   "*": "a: якийсь, одна",
+   "a little thing": "a little thing = щось було (коротенький роман)"
+  },
+  "little": "маленький",
+  "thing": "річ; тут: роман",
+  "i'll": "I'll = I will: я (зроблю)",
+  "i’ll": "I’ll = I will: я (зроблю)",
+  "at": "о (годині)",
+  "6": "шість",
+  "6:00": "шоста година",
+  "okay": "гаразд",
+  "be": "буду",
+  "there": "там",
+  "to": "to be picked up = щоб мене забрали",
+  "the": "the next one = наступне",
+  "next": "наступний",
+  "one": "the next one = наступне",
+  "can": "Can you …? = Чи можете ви …?",
+  "from": "з",
+  "work": "робота",
+  "collect": "забрати (заїхати за кимось)"
+ },
+ "clips": [
+  {
+   "v": "dyHIdfOPc_4",
+   "s": 142,
+   "e": 144,
+   "line": "I'll pick you up at 6.",
+   "note": "They are making plans for the evening. He says he will come by car at 6.",
+   "noteUa": "Вони домовляються про вечір. Він каже, що заїде за нею о шостій.",
+   "around": [
+    [
+     144,
+     146,
+     "Okay, I'll be there at 6:00 to be picked up."
+    ]
+   ]
+  },
+  {
+   "v": "Vf6h6wtL7Tc",
+   "s": 41,
+   "e": 44.8,
+   "line": "You know, actually right before you picked me up",
+   "note": "Rachel tells her friend what happened just before the friend came to get her by car.",
+   "noteUa": "Рейчел розповідає подрузі, що сталося якраз перед тим, як та заїхала за нею.",
+   "around": [
+    [
+     45,
+     48,
+     "Ross and I had a little thing."
+    ]
+   ]
+  },
+  {
+   "v": "h8Q1XhjHhf4",
+   "s": 348.02,
+   "e": 350.74,
+   "line": "The next one, can you pick me up from work?",
+   "note": "A teacher explains: pick me up = come and get me by car.",
+   "noteUa": "Вчителька пояснює: pick me up = заїдь за мною (на машині).",
+   "around": [
+    [
+     350.74,
+     353.1,
+     "Can you collect me from work?"
+    ]
+   ]
+  }
+ ]
+}

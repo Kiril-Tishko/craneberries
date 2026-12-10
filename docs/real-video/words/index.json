@@ -121,6 +121,7 @@
   {"slug":"out-of-stock","en":"out of stock","ua":"немає в наявності","pic":"📦","n":1},
   {"slug":"overrated","en":"overrated","ua":"переоцінений","pic":"📉","n":4},
   {"slug":"participants","en":"participants","ua":"учасники","pic":"🙋","n":5},
+  {"slug":"pick-me-up","en":"pick me up","ua":"заїхати за мною (на машині)","pic":"🚗","n":3},
   {"slug":"prefer","en":"prefer","ua":"віддавати перевагу, більше подобатися","pic":"🤔","n":3},
   {"slug":"private-property","en":"private property","ua":"приватна власність","pic":"🚫","n":4},
   {"slug":"put-up-with","en":"put up with","ua":"терпіти (когось / щось)","pic":"😤","n":3},
