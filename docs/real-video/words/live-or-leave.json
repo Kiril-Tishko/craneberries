@@ -1,0 +1,13 @@
+{
+  "en": "live · leave",
+  "ua": "жити · піти",
+  "pic": "🏠🚪",
+  "hl": "\\b(live|leave)\\b",
+  "gloss": {
+    "live": "жити",
+    "leave": "піти, поїхати"
+  },
+  "clips": [
+    {"v":"Hv3ke0BFbro","s":0,"e":60,"line":"live · leave","note":"An American English teacher says the two words one after the other, so you can hear the difference: live (short sound) and leave (long sound).","noteUa":"Вчителька американської англійської вимовляє ці два слова одне за одним, щоб було чути різницю: live (короткий звук) і leave (довгий звук).","tall":true}
+  ]
+}

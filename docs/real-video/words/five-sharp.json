@@ -1,0 +1,35 @@
+{
+  "en": "at five sharp",
+  "ua": "рівно о п’ятій",
+  "pic": "🕔",
+  "hl": "(at )?[\\w:]+ (o[’']clock |noon )?sharp",
+  "together": {"first day":"перший день (на роботі)","waffle explosion":"«вибух вафель» (жартівлива назва)","start paperwork jamboree":"«свято оформлення документів» (жартівлива назва)","City Hall":"мерія, міська рада","assigned to":"призначені (щоб)","the next morning":"наступного ранку","compared to":"порівняно з","Secret Service":"Секретна служба (охорона президента США)"},
+  "gloss": {
+    "and": "і",
+    "then": "потім",
+    "is": "is — дієслово be (… is the party = буде вечірка)",
+    "the": "the — той самий, конкретний",
+    "inaugural": "перший, урочистий",
+    "ann": "Енн (ім’я) (Ann’s = Енн, її)",
+    "party": "вечірка",
+    "11": "11 (11:00 = одинадцята година)",
+    "00": "(11:00 = одинадцята година)",
+    "a": "a.m. = ранку (до полудня)",
+    "m": "a.m. = ранку (до полудня)",
+    "welcome": "ласкаво просимо",
+    "to": "до (welcome to = ласкаво просимо до)",
+    "cupcake": "кекс; тут: «сонечко» (ласкаво)",
+    "four": "четверо",
+    "of": "з (four of them = четверо з них)",
+    "them": "них",
+    "are": "are — дієслово be (are assigned = призначені)",
+    "protect": "охороняти",
+    "kennedy": "Кеннеді (президент США)",
+    "today": "сьогодні (today’s = сьогоднішній, сучасний)",
+    "starting": "починаючи (starting at 8:00 = з восьмої)"
+  },
+  "clips": [
+    {"v":"sjFci9p2mqA","s":782.76,"e":787.6,"line":"and then 12:00 noon sharp is the inaugural Ann's party.","note":"Leslie plans Ann’s first day at work, hour by hour. The party starts at exactly 12:00: “12:00 noon sharp.”","noteUa":"Леслі розписала перший робочий день Енн по годинах. Вечірка почнеться рівно о дванадцятій: «12:00 noon sharp».","around":[[778.48,781.04,"Ann's first day waffle explosion, 11:00 a.m.,"],[781.04,782.76,"the start paperwork jamboree,"],[787.6,789.56,"Welcome to City Hall, cupcake."]]},
+    {"v":"-1DvXSsWKLI","s":176.28,"e":179.04,"line":"starting at 8:00 o'clock sharp.","note":"The video tells the story of President Kennedy’s guards. Four of them start work at exactly 8:00 in the morning.","noteUa":"Відео розповідає про охоронців президента Кеннеді. Четверо з них заступають на чергування рівно о восьмій ранку.","around":[[172.52,176.28,"Four of them are assigned to protect Kennedy the next morning,"],[179.04,181.16,"Compared to today's Secret Service,"]]}
+  ]
+}
