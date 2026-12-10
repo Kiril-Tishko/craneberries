@@ -64,7 +64,7 @@
   {"slug":"i-cant-afford-it","en":"I can’t afford it.","ua":"Я не можу собі цього дозволити.","pic":"💳","n":3},
   {"slug":"i-cant-drive","en":"I can’t drive.","ua":"Я не вмію водити.","pic":"🚗","n":2},
   {"slug":"i-changed-my-mind","en":"I changed my mind.","ua":"Я передумала.","pic":"🔄","n":5},
-  {"slug":"i-didnt-catch-that","en":"I didn't catch that.","ua":"Я не розчув(ла).","pic":"👂","n":5},
+  {"slug":"i-didnt-catch-that","en":"I didn't catch that.","ua":"Я не розчув(ла).","pic":"👂","n":4},
   {"slug":"i-didnt-expect-that","en":"I didn’t expect that.","ua":"Я цього не очікувала.","pic":"😮","n":2},
   {"slug":"i-didnt-get-much-sleep","en":"I didn’t get much sleep.","ua":"Я мало спав.","pic":"😴","n":3},
   {"slug":"i-didnt-know-that","en":"I didn’t know that.","ua":"Я цього не знала.","pic":"🤷‍♀️","n":0},
