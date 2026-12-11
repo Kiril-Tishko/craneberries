@@ -678,6 +678,11 @@ huggingface.co, about 15 min per hour of audio).
     **No voice-led games on kids' pages** (Nov 25, his words: "get rid of AI narrated exercises, they are annoying"):
     no listening games where the voice says a phrase and she taps a picture; picture taps, building and gaps instead,
     and the voice only plays when she taps a line herself.
+  - **🎲 Letter game** (Dec 11, his wish: "put a letter randomizer and show one big letter"): `{t:'letter', en, ua,
+    letters: 'ABCDEFGHKLMNPRSTW', label?, btn?}` = the question small, one big letter, and 🎲 New letter gives the next
+    one (name things that start with it: "What can fit in a three-liter jar?"). The order is shuffled the same way on
+    every copy of the page, so his page and hers always show the same letter (live.js mirrors it like Change ↻; at most
+    20 letters). One such screen instead of a screen per letter.
   - **Woman / Man / Mixed and Normal / Slow** (Nov 29, his wish; tried on Julia's What a Week! first, then for everyone):
     `prep.py … --voices` also records the lines slow and with a man reading the learner's lines (am_michael; the woman
     then reads the other people's): `audio-fs/`, `audio-m/`, `audio-ms/`, same file names as `audio/`.

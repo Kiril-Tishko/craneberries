@@ -98,6 +98,10 @@ button{font:inherit;color:inherit;cursor:pointer}
 .ua{font-size:clamp(18px,3vh,24px);font-weight:600;color:var(--ua);background:var(--ua-bg);border-radius:14px;padding:6px 14px}
 .sw{color:var(--swap);background:var(--swap-bg);border-radius:12px;padding:0 .18em;display:inline-block}
 .sw.pop{animation:pop .35s ease-out}
+.lq{font-size:clamp(20px,4.6vw,30px);font-weight:700;line-height:1.2;text-wrap:balance}
+.letter{font-size:clamp(110px,30vh,220px);font-weight:900;line-height:1;color:var(--swap);background:var(--swap-bg);border-radius:28px;min-width:1.25em;padding:.06em .14em;display:inline-block;text-align:center}
+.letter.roll{animation:roll .45s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes roll{0%{transform:rotate(-25deg) scale(.5);opacity:.15}60%{transform:rotate(8deg) scale(1.08)}100%{transform:none;opacity:1}}
 @keyframes pop{0%{transform:scale(.7);opacity:.2}60%{transform:scale(1.12)}100%{transform:scale(1);opacity:1}}
 .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
 .btn{border:2px solid var(--line);background:var(--surface);border-radius:16px;padding:10px 18px;font-size:17px;font-weight:600}
@@ -297,7 +301,16 @@ if (window.LESSON_KEY) SECTIONS.forEach((x) => {
    his words: "when I hid all the videos hide the page, don't just show the no clips page"): Next, Back, the tabs and
    the dots go past it. The library's word files are read once when the page opens (until then every screen shows);
    a file that doesn't load keeps its screen. `only` counts only those clips. */
-const isGone = (s) => !!(s && s.gone);
+// the letters of a 🎲 letter screen in a shuffled order that is the same on every copy of the page
+const letterOrder = (s) => {
+  const a = [...String(s.letters || 'ABCDEFGHIJKLMNOPRSTW').replace(/[^A-Za-z]/g, '').toUpperCase()].slice(0, 20);
+  let h = 7; for (const c of a) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  for (let i = a.length - 1; i > 0; i--) { h = (h * 1103515245 + 12345) >>> 0; const j = h % (i + 1); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+};
+// kept outside the screens: live.js fingerprints a screen by its JSON, which must not change once the files are read
+const GONE = new Set();
+const isGone = (s) => GONE.has(s);
 (() => {
   const all = []; SECTIONS.forEach((x) => x.slides.forEach((s) => { if (s.t === 'clips') all.push(s); }));
   if (!all.length) return;
@@ -309,7 +322,7 @@ const isGone = (s) => !!(s && s.gone);
     const only = s.only ? [].concat(s.only) : null;
     const ws = await Promise.all(s.words.map((w) => get(slug(w))));
     if (ws.some((w) => !w)) return;
-    s.gone = !ws.some((w) => (w.clips || []).some((c) => !c.hidden && (!only || only.includes(c.v))));
+    if (!ws.some((w) => (w.clips || []).some((c) => !c.hidden && (!only || only.includes(c.v))))) GONE.add(s);
   })).then(() => {
     if (!all.some(isGone) || typeof render !== 'function') return;
     if (isGone(SECTIONS[sec].slides[idx])) render(); else drawDots();
@@ -470,6 +483,18 @@ function view(s){
     <div class="when">${esc(s.when)}</div>
     <div class="row">${spk(s.en)}<button class="btn" data-show="ua">${T_('Переклад', 'Перевод')}</button></div>
     <div class="ua" data-part="ua" hidden>${xs(s.ua)}</div>`;
+  /* 🎲 A letter game (Dec 11, his wish: "put a letter randomizer and show one big letter"): one big letter, and 🎲 gives
+     the next one. The order is shuffled the same way on every copy of the page (from the letters themselves), so his
+     page and hers always show the same letter: live.js mirrors the button like Change ↻ (at most 20 letters). */
+  if (s.t === 'letter'){
+    const L = letterOrder(s), k = (pick[sec + '-' + idx] || 0) % L.length;
+    return `
+    <div class="who hear">${esc(s.label || '🎲 Letter game')}</div>
+    <div class="lq">${esc(s.en)}</div>
+    <div><span class="letter" id="sw">${esc(L[k])}</span></div>
+    <div class="row">${spk(s.en)}<button class="btn" data-show="ua">${T_('Переклад', 'Перевод')}</button><button class="btn main" data-change>🎲 ${esc(s.btn || 'New letter')}</button></div>
+    <div class="ua" data-part="ua" hidden>${xs(s.ua)}</div>`;
+  }
   if (s.t === 'swap'){
     const k = pick[sec + '-' + idx] || 0;
     return `
@@ -793,7 +818,7 @@ const Clips = (() => {
     // The next clips screen ahead starts loading once this screen has settled; the oldest pages go.
     let next = null;
     SECTIONS.forEach((x, n) => x.slides.forEach((s, i) => {
-      if (!next && s.t === 'clips' && !s.gone && (n > sec || (n === sec && i > idx))) next = clipSrc(s);
+      if (!next && s.t === 'clips' && !isGone(s) && (n > sec || (n === sec && i > idx))) next = clipSrc(s);
     }));
     aheadT = setTimeout(() => {
       if (next) frame(next);
@@ -1023,6 +1048,12 @@ card.addEventListener('click', (e) => {
   }
   if (e.target.closest('[data-change]')){
     const s = SECTIONS[sec].slides[idx], key = sec + '-' + idx;
+    if (s.t === 'letter'){
+      const L = letterOrder(s); pick[key] = ((pick[key] || 0) + 1) % L.length;
+      const sw = document.getElementById('sw'); sw.textContent = L[pick[key]];
+      sw.classList.remove('roll'); void sw.offsetWidth; sw.classList.add('roll');
+      return;
+    }
     pick[key] = ((pick[key] || 0) + 1) % s.opts.length;
     const k = pick[key], sw = document.getElementById('sw');
     sw.textContent = s.opts[k];
