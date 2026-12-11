@@ -66,6 +66,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .dots{display:flex;gap:5px;justify-content:center;flex:none;padding:4px 0 2px}
 .dots i{width:8px;height:8px;border-radius:50%;background:var(--line)}
 .dots i.on{background:var(--accent);width:22px;border-radius:99px}
+.dots i.gone{display:none}
 
 .stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:10px 0}
 .card{width:100%;max-height:100%;overflow:auto;scrollbar-width:none;background:var(--surface);border:1px solid var(--line);border-radius:26px;
@@ -291,6 +292,28 @@ if (window.LESSON_KEY) SECTIONS.forEach((x) => {
     runs.forEach((r) => out.push({label: x.label, home: x.home, type: x.type, extra: true, sub: true, slides: r.slides}));
   });
   SECTIONS.splice(0, SECTIONS.length, ...out);
+})();
+/* A clips screen with no clip left to show (every clip 🙈 hidden in the clip library, or none yet) is left out (Dec 11,
+   his words: "when I hid all the videos hide the page, don't just show the no clips page"): Next, Back, the tabs and
+   the dots go past it. The library's word files are read once when the page opens (until then every screen shows);
+   a file that doesn't load keeps its screen. `only` counts only those clips. */
+const isGone = (s) => !!(s && s.gone);
+(() => {
+  const all = []; SECTIONS.forEach((x) => x.slides.forEach((s) => { if (s.t === 'clips') all.push(s); }));
+  if (!all.length) return;
+  const slug = (t) => String(t).toLowerCase().replace(/[’']/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+  const files = {};
+  const get = (w) => files[w] || (files[w] = fetch(`https://kiril-tishko.github.io/craneberries/real-video/words/${w}.json`, {cache: 'no-cache'})
+    .then((r) => (r.ok ? r.json() : null)).catch(() => null));
+  Promise.all(all.map(async (s) => {
+    const only = s.only ? [].concat(s.only) : null;
+    const ws = await Promise.all(s.words.map((w) => get(slug(w))));
+    if (ws.some((w) => !w)) return;
+    s.gone = !ws.some((w) => (w.clips || []).some((c) => !c.hidden && (!only || only.includes(c.v))));
+  })).then(() => {
+    if (!all.some(isGone) || typeof render !== 'function') return;
+    if (isGone(SECTIONS[sec].slides[idx])) render(); else drawDots();
+  });
 })();
 // Only the teacher sees the reserve (Dec 1, his rule): the ➕ tabs and the ✕ that puts a part away. On the student
 // site that is his browser (lessons-teacher, as live.js decides; ?as=student shows her side); a page off the site
@@ -655,14 +678,29 @@ function closePart(n){
   } else drawBar();
   if (window.Lesson && window.Lesson.onExtras) window.Lesson.onExtras();
 }
-function render(){
-  if (!isOpen(sec)) openPart(sec);
-  const slides = SECTIONS[sec].slides;
-  drawBar();
-  const dotsEl = document.getElementById('dots'), home = !!SECTIONS[sec].home;
+// The next screen in direction d that isn't left out (in the open parts), or null.
+function seek(s, i, d){
+  for (;;){
+    const sl = SECTIONS[s].slides;
+    if (d > 0 ? i < sl.length - 1 : i > 0) i += d;
+    else { const n = nextOpen(s, d); if (n < 0) return null; s = n; i = d > 0 ? 0 : SECTIONS[n].slides.length - 1; }
+    if (!isGone(SECTIONS[s].slides[i])) return [s, i];
+  }
+}
+// The nearest screen that isn't left out: ahead first, else back.
+const notGone = (s0, i0) => seek(s0, i0, 1) || seek(s0, i0, -1);
+function drawDots(){
+  const slides = SECTIONS[sec].slides, dotsEl = document.getElementById('dots'), home = !!SECTIONS[sec].home;
   dotsEl.classList.toggle('home', home);
   dotsEl.innerHTML = (home ? '<span class="hometag">🏠 At home</span>' : '')
-    + (slides.length > 1 ? slides.map((_, n) => `<i class="${n === idx ? 'on' : ''}"></i>`).join('') : '');
+    + (slides.filter((x) => !isGone(x)).length > 1 ? slides.map((x, n) => `<i class="${n === idx ? 'on' : ''}${isGone(x) ? ' gone' : ''}"></i>`).join('') : '');
+}
+function render(){
+  if (!isOpen(sec)) openPart(sec);
+  if (isGone(SECTIONS[sec].slides[idx])){ const p = notGone(sec, idx); if (p){ sec = p[0]; idx = p[1]; if (!isOpen(sec)) openPart(sec); } }
+  const slides = SECTIONS[sec].slides;
+  drawBar();
+  drawDots();
   jawDeg = 0; G = { cur: null, right: 0, total: 0 };
   card.innerHTML = view(slides[idx]);
   ansFill();
@@ -685,10 +723,10 @@ function drawBar(){
   if (onTab && (onTab.offsetLeft < tabsEl.scrollLeft + 28 || onTab.offsetLeft + onTab.offsetWidth > tabsEl.scrollLeft + tabsEl.clientWidth - 28))
     tabsEl.scrollLeft = onTab.offsetLeft - (tabsEl.clientWidth - onTab.offsetWidth) / 2;
   tabFades();
-  const after = nextOpen(sec, 1), last = after < 0 && idx === slides.length - 1;
-  document.getElementById('back').disabled = nextOpen(sec, -1) < 0 && idx === 0;
+  const ahead = seek(sec, idx, 1), last = !ahead, after = ahead ? ahead[0] : -1;
+  document.getElementById('back').disabled = !seek(sec, idx, -1);
   document.getElementById('next').disabled = last;
-  document.getElementById('next').textContent = idx === slides.length - 1 && !last
+  document.getElementById('next').textContent = !last && after !== sec
     ? `${SECTIONS[after].home && !SECTIONS[sec].home ? '🏠 ' : ''}${SECTIONS[after].label} →` : 'Next →';
 }
 /* ---------- clips screens load ahead (student site) ----------
@@ -755,7 +793,7 @@ const Clips = (() => {
     // The next clips screen ahead starts loading once this screen has settled; the oldest pages go.
     let next = null;
     SECTIONS.forEach((x, n) => x.slides.forEach((s, i) => {
-      if (!next && s.t === 'clips' && (n > sec || (n === sec && i > idx))) next = clipSrc(s);
+      if (!next && s.t === 'clips' && !s.gone && (n > sec || (n === sec && i > idx))) next = clipSrc(s);
     }));
     aheadT = setTimeout(() => {
       if (next) frame(next);
@@ -806,10 +844,18 @@ function clipTap(d){
   document.dispatchEvent(new CustomEvent('lesson-typed', {detail: {k, e: ansMem[k]}}));
   docSave();
 }
-function go(d){
+function step(d){
   const slides = SECTIONS[sec].slides;
   if (d > 0){ if (idx < slides.length - 1) idx++; else { const n = nextOpen(sec, 1); if (n >= 0){ sec = n; idx = 0; } } }
   else { if (idx > 0) idx--; else { const n = nextOpen(sec, -1); if (n >= 0){ sec = n; idx = SECTIONS[sec].slides.length - 1; } } }
+}
+function go(d){
+  const s0 = sec, i0 = idx;
+  for (let k = 0; k < 999; k++){   // past screens that are left out, in the same direction
+    const ps = sec, pi = idx; step(d);
+    if (sec === ps && idx === pi){ if (isGone(SECTIONS[sec].slides[idx])){ sec = s0; idx = i0; } break; }
+    if (!isGone(SECTIONS[sec].slides[idx])) break;
+  }
   render();
 }
 /* ---------- for the student site's live helper (kiril-tishko/lessons site/assets/live.js) ----------

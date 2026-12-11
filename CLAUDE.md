@@ -286,6 +286,10 @@ huggingface.co, about 15 min per hour of audio).
     file: for a missing one, create it (`en`, `ua`, `pic`, `clips: []`), add the clips if you can pick them (below),
     and otherwise say in the reply which words still need clips (picked on his PC with Claude in Chrome, or he pastes
     links in edit mode). Never put student names or personal details in the library (the repo is public).
+    **A clips screen with no clip left to show** (all 🙈 hidden in the library, or none yet; with `only`, none of those) is
+    left out of the lesson (Dec 11, his words: "when I hid all the videos hide the page, don't just show the no clips
+    page"): the engine reads the word files when the page opens, and Next, Back, the tabs and the dots go past it
+    (`isGone`, `seek` in engine.html; pages built from Dec 11 on).
   - **A YouTube link with a time from him** (youtu.be/…?t=83): open it in Chrome, read the lines around that second
     (YouTube's "Show transcript"), and add the clip with exact times, the lines around it and a note.
   **How he wants clips in a lesson** (Nov 16): the word or phrase on its own screen as usual, then right after it one
