@@ -24,6 +24,7 @@
   {"slug":"can-i-make-a-suggestion","en":"Can I make a suggestion?","ua":"Можна я дещо запропоную?","pic":"💡","n":5},
   {"slug":"can-you-spell-it-for-me","en":"Can you spell it for me?","ua":"Як це пишеться? Скажете по буквах?","pic":"🔤","n":5},
   {"slug":"can-you-yes-i-can","en":"Can you …?","ua":"Ти можеш …? / Можете …?","pic":"👍","n":1},
+  {"slug":"cancel","en":"cancel","ua":"скасувати","pic":"❌","n":3},
   {"slug":"coast","en":"coast","ua":"узбережжя","pic":"🌊","n":1},
   {"slug":"come-here","en":"Come here!","ua":"Іди сюди!","pic":"👋","n":3},
   {"slug":"comfortable","en":"comfortable","ua":"зручний, комфортний (тілу або на душі)","pic":"🛋️","n":3},
