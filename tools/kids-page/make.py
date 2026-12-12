@@ -182,9 +182,10 @@ textarea.pen:focus{outline:none;border-color:var(--blue);border-style:solid}""")
 once("""'<button class="dice" data-check>✓ Check</button>' + (c.tries && c.hint ?""",
      """'<button class="dice" data-check>✓ Check</button>' + (c.first ? hintLine(c) : '') + (c.tries && c.hint ?""")
 once("""  if (t.closest('[data-check]')){ checkTyped(); return; }""",
-     """  if (t.closest('[data-hintb]')){ const iv = (document.getElementById('blank') || {}).value || ''; c.hl = hintN(c) + 1; save(); render(0); const bl = document.getElementById('blank'); if (bl){ bl.value = iv; bl.focus(); } return; }
+     """  if (t.closest('[data-khint]')){ if (!TEACHER) return; const iv = (document.getElementById('blank') || {}).value || ''; c.hl = hintN(c) + 1; save(); render(0); const bl = document.getElementById('blank'); if (bl){ bl.value = iv; }
+    try { window.Lesson && window.Lesson.sendOpen && window.Lesson.sendOpen('[data-khint]', {n: c.hl}); } catch (e) {} return; }
   if (t.closest('[data-check]')){ checkTyped(); return; }""")
-once("""const FIELDS = ['txt', 'done',""", """const FIELDS = ['hl', 'showH', 'txt', 'done',""")
+once("""const FIELDS = ['txt', 'done',""", """const FIELDS = ['rv', 'hl', 'showH', 'txt', 'done',""")
 once('.fxbox{display:flex;justify-content:center}', """.fxbox{display:flex;justify-content:center}
 .hint.first{font-size:1.7em;letter-spacing:.12em;font-weight:800;color:#b45309;margin-top:.35em;min-height:1.6em}
 .dice.hb{margin-top:.35em}""")
@@ -224,13 +225,46 @@ function drawHer(){""")
 
 # Dec 12, his wish ("give me an ability to give her one more letter as a hint every time, till the very last word"):
 # 💡 Hint shows the first letter, then each tap one more letter ("s h _"), until the whole word is there.
-once("""function drawHer(){""", """function hintN(c){ return Math.max(c.hl || 0, (c.showH || c.tries) ? 1 : 0); }
+once("""function drawHer(){""", """function hintN(c){ return Math.max(c.hl || 0, c.showH ? 1 : 0); }
 function hintLine(c){
   const w = String(c.ans[0]), n = Math.min(hintN(c), w.length);
-  const line = n ? '<div class="hint first">' + w.split('').map((ch, i) => i < n ? ch : '_').join(' ') + '</div>' : '';
-  return line + (n < w.length ? '<button class="dice hb" data-hintb>' + (n ? '💡 One more letter' : '💡 Hint') + '</button>' : '');
+  const line = '<div class="hint first">' + (n ? w.split('').map((ch, i) => i < n ? ch : '_').join(' ') : '') + '</div>';
+  return line + (TEACHER && n < w.length ? '<button class="dice hb" data-khint="' + n + '">' + (n ? '💡 One more letter' : '💡 Hint') + '</button>' : '');
 }
+// her page: his 💡 tap (live.js 'open') gives her the letters he has given; his 👁 shows her a quiz's answers
+(window.Lesson = window.Lesson || {}).kidsOpen = (sel, p) => {
+  if (TEACHER) return; const c = DECKS[cur][pos[cur]]; if (!c) return;
+  if (sel === '[data-khint]' && typeof p.n === 'number') return window.Lesson.hintTo(p.n);
+  if (sel === '[data-kshow]' && c.t === 'quiz' && !c.rv){ c.rv = true; save(); render(0); }
+};
+window.Lesson.hintTo = n => {
+  if (TEACHER) return; const c = DECKS[cur][pos[cur]]; if (!c || c.t !== 'type' || !c.first || c.done) return;
+  const iv = (document.getElementById('blank') || {}).value || '';
+  c.hl = Math.max(hintN(c), n); save(); render(0); const bl = document.getElementById('blank'); if (bl) bl.value = iv;
+};
 function drawHer(){""")
+
+# Dec 12, his wish ("for the tests with double answer, hide the possible answers. I want her to answer me, if she can't I
+# will show it to her. show the possible answers as censored"): a quiz with two written answers shows them blurred on her
+# page and can't be tapped; he sees them plainly with 👁 Show her the answers, which unblurs them on hers (live.js 'open').
+# Picture quizzes stay as they are.
+once("""function options(c, long){
+  return '<div class="opts' + (long ? ' long' : '') + '">' + c.opts.map((o, k) => {""", """function options(c, long){
+  const cen = c.t === 'quiz' && !c.pics && !c.rv && !c.done && c.opts.length === 2;
+  return '<div class="opts' + (long ? ' long' : '') + (cen ? (TEACHER ? ' censT' : ' cens') : '') + '">' + c.opts.map((o, k) => {""")
+once("""    return '<button class="opt' + cls + '" data-k="' + k + '"' + off + '>' + (c.pics ? vis(o) : o) + '</button>';
+  }).join('') + '</div>';
+}""", """    return '<button class="opt' + cls + '" data-k="' + k + '"' + off + '>' + (c.pics ? vis(o) : o) + '</button>';
+  }).join('') + '</div>' + (cen && TEACHER ? '<button class="dice ks" data-kshow>👁 Show her the answers</button>' : '');
+}""")
+once("""  const b = t.closest('.opt');""", """  if (t.closest('[data-kshow]')){ if (!TEACHER) return; c.rv = true; save(); render(0);
+    try { window.Lesson && window.Lesson.sendOpen && window.Lesson.sendOpen('[data-kshow]', {}); } catch (e) {} return; }
+  if (!TEACHER && t.closest('.opts.cens')) return;
+  const b = t.closest('.opt');""")
+once('.fxbox{display:flex;justify-content:center}', """.fxbox{display:flex;justify-content:center}
+.opts.cens .opt{filter:blur(9px);pointer-events:none;user-select:none}
+.opts.censT .opt{outline:2px dashed #94a3b8;outline-offset:-5px}
+.dice.ks{margin-top:.35em}""")
 
 a = s.index('const TABS = ['); b = s.index('if (!SOUND) Object.keys(DECKS)')
 s = s[:a] + (work / 'decks.js').read_text() + '\n' + s[b:]

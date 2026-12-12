@@ -39,3 +39,7 @@ Dec 9: a writing box takes up to 400 letters (160 stopped her mid-sentence: "I w
 Dec 12, his wishes: 💡 Hint gives one more letter on each tap, all the way to the whole word ("s _ _" → "s h _" → "shy").
 New words are shown as one plain sentence with the picture ("I can skate."): no "New!" label and no lone word above it
 (his words: "it's very confusing").
+Dec 12, during her lesson, his rules: only he has the 💡 Hint on her pages (she never sees the button; his tap gives her one
+more letter, live.js 'open'); a quiz with two written answers shows them blurred on her page until he taps 👁 Show her the
+answers (she answers him out loud first); in each part the tests (taps) come before the unfinished sentences (typing); and
+a new word keeps one form on the whole page ("I can skate" … "Let's skate!", not "go skating" too).

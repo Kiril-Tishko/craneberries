@@ -18,6 +18,7 @@ const D = require('path').resolve(process.argv[2]) + '/';
       await p.evaluate(() => { const q = (s) => document.querySelector(s); const did = q('[data-did]'); if (did) did.click(); const rv = q('.reveal'); if (rv) rv.click(); });
       // answer it right, so the page lets Next through (Nov 30: Next waits for the right answer)
       await p.evaluate(() => { const c = DECKS[cur][pos[cur]]; if (c.done) return;
+        if (c.t === 'quiz' && !c.rv && document.querySelector('.opts.cens')){ c.rv = true; render(0); }
         if (c.t === 'quiz' || c.t === 'listen'){ const b = document.querySelector('.opt[data-k="' + c.a + '"]'); if (b) b.click(); }
         else if (c.t === 'choose'){ const b = document.querySelector('[data-ch="0"]'); if (b) b.click(); }
         else if (c.t === 'type'){ const i = document.getElementById('blank'); if (i){ i.value = c.ans[0]; checkTyped(); } }
