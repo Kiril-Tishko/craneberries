@@ -36,3 +36,6 @@ ones (excited, surprised, worried) are tap cards.
 Dec 9, his wish ("I should be able to write under every open ended question"): every open-ended card (show_ / draw, tell_,
 write_) gets the pen_ box too: she types, he sees it live with ✏️ Correct it under it. The box is optional (Done still moves on).
 Dec 9: a writing box takes up to 400 letters (160 stopped her mid-sentence: "I want a laptop and many many many … candies").
+Dec 12, his wishes: 💡 Hint gives one more letter on each tap, all the way to the whole word ("s _ _" → "s h _" → "shy").
+New words are shown as one plain sentence with the picture ("I can skate."): no "New!" label and no lone word above it
+(his words: "it's very confusing").

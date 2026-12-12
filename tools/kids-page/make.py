@@ -180,11 +180,11 @@ textarea.pen:focus{outline:none;border-color:var(--blue);border-style:solid}""")
 # Dec 7, his wish ("give a hint, like the first letter"): a type card with `first` ("s _ _") gets a 💡 Hint button that
 # shows the first letter and the blanks in its place; a wrong try shows it too.
 once("""'<button class="dice" data-check>✓ Check</button>' + (c.tries && c.hint ?""",
-     """'<button class="dice" data-check>✓ Check</button>' + (c.first ? ((c.showH || c.tries) ? '<div class="hint first">' + c.first + '</div>' : '<button class="dice hb" data-hintb>💡 Hint</button>') : '') + (c.tries && c.hint ?""")
+     """'<button class="dice" data-check>✓ Check</button>' + (c.first ? hintLine(c) : '') + (c.tries && c.hint ?""")
 once("""  if (t.closest('[data-check]')){ checkTyped(); return; }""",
-     """  if (t.closest('[data-hintb]')){ const iv = (document.getElementById('blank') || {}).value || ''; c.showH = true; save(); render(0); const bl = document.getElementById('blank'); if (bl){ bl.value = iv; bl.focus(); } return; }
+     """  if (t.closest('[data-hintb]')){ const iv = (document.getElementById('blank') || {}).value || ''; c.hl = hintN(c) + 1; save(); render(0); const bl = document.getElementById('blank'); if (bl){ bl.value = iv; bl.focus(); } return; }
   if (t.closest('[data-check]')){ checkTyped(); return; }""")
-once("""const FIELDS = ['txt', 'done',""", """const FIELDS = ['showH', 'txt', 'done',""")
+once("""const FIELDS = ['txt', 'done',""", """const FIELDS = ['hl', 'showH', 'txt', 'done',""")
 once('.fxbox{display:flex;justify-content:center}', """.fxbox{display:flex;justify-content:center}
 .hint.first{font-size:1.7em;letter-spacing:.12em;font-weight:800;color:#b45309;margin-top:.35em;min-height:1.6em}
 .dice.hb{margin-top:.35em}""")
@@ -219,6 +219,16 @@ once("""function drawHer(){""", """function openBox(c){
   const k = AK(c), a = ansMem[k] || {}, txt = TEACHER ? (a.rest || '') : (c.txt || '');
   return '<div class="penbox open"><textarea class="pen" id="pen" data-typed="' + k + '" rows="2" maxlength="400" autocomplete="off" autocapitalize="off" spellcheck="false"' +
     (TEACHER ? ' readonly placeholder="(she hasn’t written yet)"' : ' placeholder="✍️ …"') + '>' + esc(txt) + '</textarea></div>';
+}
+function drawHer(){""")
+
+# Dec 12, his wish ("give me an ability to give her one more letter as a hint every time, till the very last word"):
+# 💡 Hint shows the first letter, then each tap one more letter ("s h _"), until the whole word is there.
+once("""function drawHer(){""", """function hintN(c){ return Math.max(c.hl || 0, (c.showH || c.tries) ? 1 : 0); }
+function hintLine(c){
+  const w = String(c.ans[0]), n = Math.min(hintN(c), w.length);
+  const line = n ? '<div class="hint first">' + w.split('').map((ch, i) => i < n ? ch : '_').join(' ') + '</div>' : '';
+  return line + (n < w.length ? '<button class="dice hb" data-hintb>' + (n ? '💡 One more letter' : '💡 Hint') + '</button>' : '');
 }
 function drawHer(){""")
 
