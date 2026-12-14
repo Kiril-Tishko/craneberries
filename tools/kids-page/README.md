@@ -43,3 +43,6 @@ Dec 12, during her lesson, his rules: only he has the 💡 Hint on her pages (sh
 more letter, live.js 'open'); a quiz with two written answers shows them blurred on her page until he taps 👁 Show her the
 answers (she answers him out loud first); in each part the tests (taps) come before the unfinished sentences (typing); and
 a new word keeps one form on the whole page ("I can skate" … "Let's skate!", not "go skating" too).
+Dec 14, his wishes: a reserve tab (`optional: true` in TABS) that only he sees, as "➕ <label>" ("different" waited there);
+his 👁 Show her the answers stays after he has answered on his page; when two look alike (Zib and his twin), put their
+names under them and highlight the one the sentence is about, so nothing needs asking; no drawing card at the end.

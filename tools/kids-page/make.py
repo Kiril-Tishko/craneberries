@@ -250,7 +250,7 @@ function drawHer(){""")
 # Picture quizzes stay as they are.
 once("""function options(c, long){
   return '<div class="opts' + (long ? ' long' : '') + '">' + c.opts.map((o, k) => {""", """function options(c, long){
-  const cen = c.t === 'quiz' && !c.pics && !c.rv && !c.done && c.opts.length === 2;
+  const cen = c.t === 'quiz' && !c.pics && !c.rv && c.opts.length === 2 && (TEACHER || !c.done);   // his 👁 stays after he answers (Dec 14)
   return '<div class="opts' + (long ? ' long' : '') + (cen ? (TEACHER ? ' censT' : ' cens') : '') + '">' + c.opts.map((o, k) => {""")
 once("""    return '<button class="opt' + cls + '" data-k="' + k + '"' + off + '>' + (c.pics ? vis(o) : o) + '</button>';
   }).join('') + '</div>';
@@ -276,7 +276,10 @@ once("""  tabsEl.innerHTML = ORDER.filter(id => shown.has(id)).map(id =>
 once('.fxbox{display:flex;justify-content:center}', """.fxbox{display:flex;justify-content:center}
 .tab[data-plus]{opacity:.7;border:1.5px dashed currentColor}
 .tab[data-plus][aria-selected="true"]{opacity:1}
-.emo .pair{display:inline-flex;align-items:flex-end;gap:.08em;line-height:1}""")
+.emo .pair{display:inline-flex;align-items:flex-end;gap:.08em;line-height:1}
+.emo .who{display:inline-flex;flex-direction:column;align-items:center;border-radius:.12em;padding:.02em .04em}
+.emo .who.hi{background:rgba(250,204,21,.45);box-shadow:0 0 0 .03em rgba(202,138,4,.6)}
+.emo .who small{font:800 max(15px,.16em)/1.1 system-ui,sans-serif;color:var(--ink);margin-top:.04em}""")
 
 a = s.index('const TABS = ['); b = s.index('if (!SOUND) Object.keys(DECKS)')
 s = s[:a] + (work / 'decks.js').read_text() + '\n' + s[b:]
