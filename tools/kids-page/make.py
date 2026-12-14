@@ -46,6 +46,9 @@ once("""    case 'end':""", """    case 'choose': {
       if (c.pick == null) return vis(c.v, 'small') + '<div class="q sm">' + c.q + '</div><div class="opts long">' +
         c.opts.map((o, k) => '<button class="opt ch" data-ch="' + k + '"><span class="che">' + o[0] + '</span><span>' + o[1] + '</span></button>').join('') + '</div>';
       const o = c.opts[c.pick];
+      if (o[2] && typeof o[2] === 'object') return vis(o[2]) +   // a drawn picture ({svg} / {emo}), Dec 14: it showed "[object Object]"
+        '<div class="line"><div class="story">' + o[3].map(l => '<div class="sent">' + l + '</div>').join('') + '</div></div>' +
+        '<button class="quiet" data-chagain>↩ The other one?</button>';
       return '<div class="emo' + (o[2][0] !== '<' && glyphs(o[2]) > 1 ? ' row' : '') + '">' + o[2] + '</div>' +
         '<div class="line"><div class="story">' + o[3].map(l => '<div class="sent">' + l + '</div>').join('') + '</div></div>' +
         '<button class="quiet" data-chagain>↩ The other one?</button>';
