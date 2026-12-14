@@ -266,6 +266,18 @@ once('.fxbox{display:flex;justify-content:center}', """.fxbox{display:flex;justi
 .opts.censT .opt{outline:2px dashed #94a3b8;outline-offset:-5px}
 .dice.ks{margin-top:.35em}""")
 
+# Dec 14, his wish ("add the word different in the + section"): a tab with `optional: true` is kept in reserve. Next never
+# goes there; only his page shows it, as "➕ <label>" at the end of the tab bar, and a tap opens it (with 📡 Lead her page
+# goes there too, which shows it on hers).
+once("""  tabsEl.innerHTML = ORDER.filter(id => shown.has(id)).map(id =>
+    '<button class="tab" role="tab" data-tab="' + id + '" aria-selected="' + (id === cur) + '">' + TAB[id].label + '</button>').join('');""",
+     """  tabsEl.innerHTML = ORDER.filter(id => shown.has(id) || (TEACHER && TAB[id].optional)).map(id =>
+    '<button class="tab" role="tab" data-tab="' + id + '"' + (TAB[id].optional ? ' data-plus="1"' : '') + ' aria-selected="' + (id === cur) + '">' + (TAB[id].optional ? '➕ ' : '') + TAB[id].label + '</button>').join('');""")
+once('.fxbox{display:flex;justify-content:center}', """.fxbox{display:flex;justify-content:center}
+.tab[data-plus]{opacity:.7;border:1.5px dashed currentColor}
+.tab[data-plus][aria-selected="true"]{opacity:1}
+.emo .pair{display:inline-flex;align-items:flex-end;gap:.08em;line-height:1}""")
+
 a = s.index('const TABS = ['); b = s.index('if (!SOUND) Object.keys(DECKS)')
 s = s[:a] + (work / 'decks.js').read_text() + '\n' + s[b:]
 a = s.index('const AUDIO = {'); b = s.index('\n};', a) + 3
