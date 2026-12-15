@@ -1,0 +1,91 @@
+{
+ "en": "Are there any questions?",
+ "ua": "Є запитання?",
+ "pic": "🙋",
+ "hl": "are there any questions",
+ "together": {
+  "at this point": "на цей момент",
+  "get going": "почати, рушати"
+ },
+ "clips": [
+  {
+   "v": "5Sm5DhO6xRE",
+   "s": 600.92,
+   "e": 604.12,
+   "line": "Are there any questions at this point?",
+   "note": "Ross is giving a class. He stops and asks the students if they have questions.",
+   "noteUa": "Росс веде заняття. Він зупиняється і питає студентів, чи є в них запитання.",
+   "around": [
+    [
+     604.12,
+     604.72,
+     "Yes."
+    ],
+    [
+     604.72,
+     609.64,
+     "What's happening to your accent?"
+    ]
+   ]
+  },
+  {
+   "v": "dFRIjR-yimI",
+   "s": 55.96,
+   "e": 59.36,
+   "line": "Are there any questions I can answer before we get going here?",
+   "note": "Before the show starts, Stephen asks the people in the studio if they have any questions for him.",
+   "noteUa": "Перед початком шоу Стівен питає глядачів у студії, чи є в них до нього запитання."
+  },
+  {
+   "v": "NNnIGh9g6fA",
+   "s": 3172.99,
+   "e": 3173.99,
+   "line": "Are there any questions?",
+   "note": "A professor talks about his new course. Then he asks the students if they have questions.",
+   "noteUa": "Професор розповідає про свій новий курс. Потім питає студентів, чи є запитання.",
+   "around": [
+    [
+     3170.4,
+     3172.99,
+     "OK, so that's basically what we got going here."
+    ]
+   ]
+  }
+ ],
+ "gloss": {
+  "are": {
+   "*": "are: є (з they, you)",
+   "are there": "Are there…? = чи є (багато)? Are стоїть першим, бо це питання"
+  },
+  "there": "there: є (Are there any…? = чи є…?)",
+  "any": "any: якісь (у питанні)",
+  "questions": "запитання",
+  "question": "запитання",
+  "at": "на (at this point = на цей момент)",
+  "this": "цей",
+  "point": "момент (at this point)",
+  "yes": "так",
+  "what's": "what is = що",
+  "what": "що",
+  "happening": "відбувається",
+  "to": {
+   "*": "з (що відбувається з …)",
+   "happening to": "to: з (що з твоїм акцентом)"
+  },
+  "your": "твій",
+  "accent": "акцент",
+  "i": "я",
+  "can": "можу",
+  "answer": "відповісти",
+  "before": "перед тим як",
+  "we": "ми",
+  "get": "get going = почати",
+  "going": "get going = почати",
+  "here": "тут",
+  "ok": "гаразд",
+  "so": "отже",
+  "that's": "that is = це",
+  "basically": "по суті",
+  "got": "we got going = у нас відбувається"
+ }
+}

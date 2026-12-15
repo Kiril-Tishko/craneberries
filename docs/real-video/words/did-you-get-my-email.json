@@ -1,0 +1,69 @@
+{
+ "en": "Did you get my email?",
+ "ua": "Ви отримали мій лист?",
+ "pic": "📧",
+ "hl": "did(n't)? you get my email",
+ "together": {
+  "making costumes": "шити костюми"
+ },
+ "clips": [
+  {
+   "v": "LiSHK8jJjnE",
+   "s": 2034.04,
+   "e": 2036.68,
+   "line": "Did you get my email about making costumes for the musical?",
+   "note": "A mom sees another mom and asks if she got her email about costumes for the school musical.",
+   "noteUa": "Мама зустрічає іншу маму і питає, чи отримала та її лист про костюми для шкільного мюзиклу.",
+   "around": [
+    [
+     2033.24,
+     2034.04,
+     "Candace, hi."
+    ],
+    [
+     2036.68,
+     2037.84,
+     "Three frogs and a prince."
+    ]
+   ]
+  },
+  {
+   "v": "VXw7hR99Z40",
+   "s": 694.0,
+   "e": 696.0,
+   "line": "Didn't you get my email?",
+   "note": "Mike doesn't know the news. His colleague is surprised: she sent him an email about it.",
+   "noteUa": "Майк не знає новини. Колега дивується: вона ж надіслала йому лист про це.",
+   "around": [
+    [
+     692.0,
+     694.0,
+     "Excited about what?"
+    ]
+   ]
+  }
+ ],
+ "gloss": {
+  "did": "Did…? = питання в минулому (ви … ?)",
+  "didn't": "didn't…? = хіба не (у минулому)?",
+  "you": "ви, ти",
+  "get": "отримати (get my email = отримати мій лист)",
+  "my": "мій",
+  "email": "лист (email)",
+  "about": "про",
+  "making": "making costumes = шити костюми",
+  "costumes": "костюми",
+  "for": "для",
+  "the": "the: той самий (про який говорять)",
+  "musical": "мюзикл",
+  "candace": "Кендес (ім'я)",
+  "hi": "привіт",
+  "three": "три",
+  "frogs": "жаби",
+  "and": "і",
+  "a": "a: один",
+  "prince": "принц",
+  "excited": "схвильований, у захваті",
+  "what": "що (about what = про що)"
+ }
+}
