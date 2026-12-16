@@ -8,21 +8,23 @@
 :root{
   --bg:#EDF2F0; --surface:#FFFFFF; --ink:#10241F; --muted:#4F635D; --line:#D2DDD9;
   --accent:#1E6B58; --accent-ink:#FFFFFF; --accent-soft:#DCEFE8; --home:#B45309; --home-ink:#FFFFFF;
-  --swap:#C42A6B; --swap-bg:#FBE1EC; --hear:#2F5FB3; --hear-bg:#E2EBFB; --ua:#6B5A12; --ua-bg:#FFF4C9;
+  --swap:#C42A6B; --swap-bg:#FBE1EC; --swap-ink:#FFFFFF; --hear:#2F5FB3; --hear-bg:#E2EBFB; --ua:#6B5A12; --ua-bg:#FFF4C9;
   --font:"Lexend","Segoe UI",system-ui,sans-serif;
 }
+/* --swap-ink: the text on a pink main button (👀 Show, 🎲, Change ↻): dark on the light pink of dark mode (Dec 16:
+   white on it was hard to read). */
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
     --bg:#0E1916; --surface:#16241F; --ink:#E6F1ED; --muted:#9DB3AB; --line:#2A3B35;
     --accent:#6FD1B4; --accent-ink:#0E1916; --accent-soft:#163A31; --home:#F5B454; --home-ink:#1F1405;
-    --swap:#FF8DBB; --swap-bg:#3B1B2A; --hear:#9DBBFF; --hear-bg:#1B2A47; --ua:#F3DC85; --ua-bg:#3A3212;
+    --swap:#FF8DBB; --swap-bg:#3B1B2A; --swap-ink:#2A0B19; --hear:#9DBBFF; --hear-bg:#1B2A47; --ua:#F3DC85; --ua-bg:#3A3212;
     color-scheme:dark;
   }
 }
 :root[data-theme="dark"]{
   --bg:#0E1916; --surface:#16241F; --ink:#E6F1ED; --muted:#9DB3AB; --line:#2A3B35;
   --accent:#6FD1B4; --accent-ink:#0E1916; --accent-soft:#163A31; --home:#F5B454; --home-ink:#1F1405;
-  --swap:#FF8DBB; --swap-bg:#3B1B2A; --hear:#9DBBFF; --hear-bg:#1B2A47; --ua:#F3DC85; --ua-bg:#3A3212;
+  --swap:#FF8DBB; --swap-bg:#3B1B2A; --swap-ink:#2A0B19; --hear:#9DBBFF; --hear-bg:#1B2A47; --ua:#F3DC85; --ua-bg:#3A3212;
   color-scheme:dark;
 }
 *{box-sizing:border-box}
@@ -52,7 +54,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 .tab[aria-selected="true"]{background:var(--accent);color:var(--accent-ink)}
 /* A part kept in reserve ({extra: true}): only a dashed ➕ tab until it is opened during the lesson. */
 .tab.more{border:2px dashed var(--line);color:var(--accent);padding:5px 11px}
-.tab.more:hover{border-color:var(--accent)}
+/* Hover looks only where there is a mouse: on a phone a tapped button kept its "hover" border and looked selected. */
+@media (hover:hover){.tab.more:hover{border-color:var(--accent)}}
 .tab.sub{padding:4px 9px;font-size:.9em}
 /* Homework on the same page ({home: true} parts, his wish Nov 23): after a "🏠 At home" divider, in a warm color;
    their screens say "🏠 At home" beside the dots. */
@@ -62,7 +65,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .dots .hometag{font-size:12px;font-weight:700;color:var(--home);line-height:8px;margin-right:4px;white-space:nowrap}
 .dots.home i.on{background:var(--home)}
 .tab .shut{display:inline-block;margin:-4px -6px -4px 4px;padding:4px 6px;border-radius:99px;opacity:.75;font-size:12px}
-.tab .shut:hover{opacity:1;background:rgba(127,127,127,.25)}
+@media (hover:hover){.tab .shut:hover{opacity:1;background:rgba(127,127,127,.25)}}
 .dots{display:flex;gap:5px;justify-content:center;flex:none;padding:4px 0 2px}
 .dots i{width:8px;height:8px;border-radius:50%;background:var(--line)}
 .dots i.on{background:var(--accent);width:22px;border-radius:99px}
@@ -105,12 +108,12 @@ button{font:inherit;color:inherit;cursor:pointer}
 @keyframes pop{0%{transform:scale(.7);opacity:.2}60%{transform:scale(1.12)}100%{transform:scale(1);opacity:1}}
 .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
 .btn{border:2px solid var(--line);background:var(--surface);border-radius:16px;padding:10px 18px;font-size:17px;font-weight:600}
-.btn:hover{border-color:var(--accent)}
+@media (hover:hover){.btn:hover{border-color:var(--accent)}}
 a.btn{display:inline-block;text-decoration:none;color:inherit}
-a.btn.main{color:#fff}
+a.btn.main{color:var(--swap-ink)}
 .ylink{font-size:14px;color:var(--muted)}
 .ex{font-size:clamp(17px,2.8vh,22px);font-style:italic;max-width:32ch;line-height:1.35}
-.btn.main{background:var(--swap);border-color:var(--swap);color:#fff;font-size:20px;padding:12px 26px}
+.btn.main{background:var(--swap);border-color:var(--swap);color:var(--swap-ink);font-size:20px;padding:12px 26px}
 .sp{border:0;background:var(--accent-soft);color:var(--accent);border-radius:99px;width:46px;height:46px;font-size:21px;display:grid;place-items:center;flex:none}
 
 .scene{font-size:15px;font-weight:600;color:var(--muted)}
@@ -164,20 +167,33 @@ input.typed.ok{border:2px solid #1E8E4E;background:#EEF8F1;color:#0F5A30}
 .ntc .nua{display:block;font-weight:500;font-size:.72em;color:var(--muted);line-height:1.3}
 .ntc.txt{gap:clamp(4px,1vh,8px)}
 .ntc.txt li{font-weight:500;font-size:clamp(17px,2.7vh,23px)}
-.nz{position:relative;border-radius:6px;transition:background .25s,color .25s}
+/* The note sits in the word's line (the line is its box): centred, never wider than the line and wrapping, so it is
+   never cut off at the card's edge (Dec 16: notes of 40-57 letters lost their start on a phone); on the last line it
+   goes above, so it never makes the card taller. The word whose note shows gets a ring. */
+.ntc li{position:relative}
+.nz{border-radius:6px;transition:background .25s,color .25s,box-shadow .25s}
 .ntc.shown .nz{color:var(--swap);background:var(--swap-bg);box-shadow:0 0 0 2px var(--swap-bg);cursor:help;outline:none}
-.ntc.shown .nz.tip::after{content:attr(data-note);position:absolute;left:50%;top:calc(100% + 6px);transform:translateX(-50%);
-  background:var(--ink);color:var(--bg);font-size:15px;font-weight:600;line-height:1.3;padding:6px 10px;border-radius:9px;white-space:nowrap;z-index:6;pointer-events:none}
+.ntc.shown .nz.tip,.ntc.shown .nz:focus-visible{box-shadow:0 0 0 2px var(--swap)}
+.ntc.shown .nz.tip::after,.ntc.shown .nz:focus-visible::after{content:attr(data-note);position:absolute;left:50%;top:calc(100% + 6px);transform:translateX(-50%);
+  width:max-content;max-width:100%;white-space:normal;text-align:center;
+  background:var(--ink);color:var(--bg);font-size:15px;font-weight:600;line-height:1.3;padding:6px 10px;border-radius:9px;z-index:6;pointer-events:none}
+.ntc li:last-child .nz.tip::after,.ntc li:last-child .nz:focus-visible::after{top:auto;bottom:calc(100% + 6px)}
 .nexp{visibility:hidden;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:clamp(20px,3.4vh,28px);font-weight:600;color:var(--muted)}
 .nexp b{color:var(--swap)}
 .nexp.shown{visibility:visible}
-@media (hover:hover){.ntc.shown .nz:hover::after{content:attr(data-note);position:absolute;left:50%;top:calc(100% + 6px);transform:translateX(-50%);
-  background:var(--ink);color:var(--bg);font-size:15px;font-weight:600;line-height:1.3;padding:6px 10px;border-radius:9px;white-space:nowrap;z-index:6;pointer-events:none}}
+@media (hover:hover){
+  .ntc.shown .nz:hover{box-shadow:0 0 0 2px var(--swap)}
+  .ntc.shown .nz:hover::after{content:attr(data-note);position:absolute;left:50%;top:calc(100% + 6px);transform:translateX(-50%);
+    width:max-content;max-width:100%;white-space:normal;text-align:center;
+    background:var(--ink);color:var(--bg);font-size:15px;font-weight:600;line-height:1.3;padding:6px 10px;border-radius:9px;z-index:6;pointer-events:none}
+  .ntc li:last-child .nz:hover::after{top:auto;bottom:calc(100% + 6px)}
+}
 
 .nav{flex:none;display:flex;gap:12px;justify-content:space-between;align-items:center}
-.nav button{border:0;border-radius:18px;font-weight:600;font-size:18px;padding:14px 22px}
+/* One line always (Dec 16: a long "<part> →" took two lines on a phone and the card above shrank). */
+.nav button{border:0;border-radius:18px;font-weight:600;font-size:18px;line-height:1.25;padding:14px 22px;white-space:nowrap}
 .back{background:var(--surface);border:2px solid var(--line)!important}
-.next{background:var(--accent);color:var(--accent-ink);flex:1;max-width:260px}
+.next{background:var(--accent);color:var(--accent-ink);flex:1;max-width:260px;min-width:0;overflow:hidden;text-overflow:ellipsis}
 .nav button:disabled{opacity:.35;cursor:default}
 
 .cueline{font-size:clamp(22px,4vh,32px);font-weight:700;color:var(--muted);line-height:1.3}
@@ -201,7 +217,7 @@ input.typed.ok{border:2px solid #1E8E4E;background:#EEF8F1;color:#0F5A30}
 .word.wrong{border-color:#C0392B;background:#FBE3E0;color:#8E2219}
 .score{font-size:18px;font-weight:600;color:var(--muted)}
 .chipsay{border:2px solid var(--line);background:var(--surface);border-radius:99px;padding:8px 14px;font-size:clamp(17px,2.8vh,21px);font-weight:600}
-.chipsay:hover{border-color:var(--accent)}
+@media (hover:hover){.chipsay:hover{border-color:var(--accent)}}
 s.no{text-decoration:line-through;text-decoration-thickness:2px;text-decoration-color:var(--swap);opacity:.75}
 .hlw{color:var(--swap);background:var(--swap-bg);border-radius:8px;padding:0 .04em}
 .rules{display:grid;gap:12px;width:100%;max-width:560px;text-align:left}
@@ -261,6 +277,65 @@ s.no{text-decoration:line-through;text-decoration-thickness:2px;text-decoration-
 .word.shake{animation:shake .4s}
 @keyframes shake{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
 @media (prefers-reduced-motion: reduce){*{animation:none!important}}
+/* Low screens (a phone on its side, a short window; Dec 16): no dots row, slimmer tabs and buttons, and the big text
+   sized by the height too (it used to grow with the width), so a screen seldom has to be zoomed down. Last in the
+   sheet, so it wins over the rules above. */
+@media (max-height:450px){
+  .app{padding-top:max(4px,env(safe-area-inset-top,0px));padding-bottom:max(6px,env(safe-area-inset-bottom,0px))}
+  .tabs{padding-bottom:3px}
+  .tab{font-size:13px;padding:4px 10px}
+  .tab.more{padding:2px 10px}
+  .tab.sub{padding:4px 8px}
+  .tabsep{font-size:12px}
+  .dots{display:none}
+  .stage{padding:6px 0}
+  .card{padding:10px 14px;gap:6px;border-radius:20px}
+  .who{font-size:12.5px;padding:3px 10px}
+  .big{font-size:clamp(20px,min(6.6vw,8.5vh),40px)}
+  .recall-ua{font-size:clamp(20px,min(6vw,8vh),40px)}
+  .ans.big2{font-size:clamp(19px,min(5.4vw,7.5vh),38px)}
+  .lq{font-size:clamp(17px,min(4.6vw,6.5vh),28px)}
+  .gq{font-size:clamp(18px,min(5.4vw,7vh),36px)}
+  .letter{font-size:clamp(64px,26vh,220px)}
+  .pic{font-size:clamp(34px,12vh,92px)}
+  .pic svg{height:clamp(56px,20vh,190px)}
+  .ua{padding:4px 12px}
+  .btn{padding:6px 14px;font-size:16px}
+  .btn.main{padding:8px 20px;font-size:18px}
+  .sp{width:36px;height:36px;font-size:16px}
+  .all .sp{width:30px;height:30px;font-size:14px}
+  .nav button{padding:7px 16px;font-size:16px;border-radius:14px}
+  input.typed{padding:6px 12px}
+  .mine{gap:8px}
+  .mine input{padding:8px 12px;font-size:18px}
+  .all li{padding:3px 0}
+  .ntc{gap:4px 24px}
+  .rules{gap:8px}
+  .rulebox{padding:8px 12px}
+  .vlist li{padding:5px 10px}
+  .gcol{gap:8px}
+  .gcol .word,.quiz .word{padding:6px 14px}
+  .them,.you{padding:6px 12px}
+  .scene{font-size:13px}
+  .them .t{font-size:clamp(17px,4.8vh,26px)}
+  .cue{font-size:clamp(16px,4.4vh,22px)}
+  .hint{font-size:clamp(16px,4.6vh,24px)}
+  .ans{font-size:clamp(18px,5.4vh,30px)}
+  .after{font-size:15px}
+}
+/* … and wide: longer lists in two columns (a story text stays in one) */
+@media (max-height:450px) and (min-width:640px){
+  .all:has(>li:nth-child(5)){display:grid;grid-template-columns:1fr 1fr;column-gap:28px;max-width:none}
+  .all:has(>li:nth-child(5))>li:nth-child(2){border-top:0}
+  .ntc:not(.txt):has(>li:nth-child(5)){grid-template-columns:1fr 1fr;max-width:none}
+  .ntc:not(.txt):has(>li:nth-child(5))>li:nth-last-child(2):nth-child(odd) .nz.tip::after,
+  .ntc:not(.txt):has(>li:nth-child(5))>li:nth-last-child(2):nth-child(odd) .nz:focus-visible::after{top:auto;bottom:calc(100% + 6px)}
+  .rules:has(>.rulebox:nth-child(3)){grid-template-columns:1fr 1fr;max-width:none}
+  .gcol:has(>.word:nth-child(3)){grid-template-columns:1fr 1fr;max-width:none}
+}
+@media (max-height:450px) and (min-width:640px) and (hover:hover){
+  .ntc:not(.txt):has(>li:nth-child(5))>li:nth-last-child(2):nth-child(odd) .nz:hover::after{top:auto;bottom:calc(100% + 6px)}
+}
 </style>
 
 <div class="app">
@@ -430,12 +505,23 @@ if ('speechSynthesis' in window){ pickVoice(); speechSynthesis.addEventListener(
 let allBtn = null;
 function allDone(){ if (allBtn){ allBtn.textContent = allBtn.dataset.label; allBtn.classList.remove('on'); allBtn = null; } }
 function stopAll(){ queue = []; allDone(); try { if (clip){ clip.pause(); clip = null; } } catch (e) {} try { speechSynthesis.cancel(); } catch (e) {} }
+// A recording that doesn't load or may not play falls back to the browser's voice, and a reading goes on with the
+// next line (Dec 16: a missing mp3 was silent and left "Read it aloud" stuck on ⏹ Stop). A clip stopped on purpose
+// (stopAll) is no longer `clip`, so it never falls back.
 function play(text, done, slow){
   if (AUDIO[text]){
-    try { clip = new Audio(clipPath(text, slow)); clip.onended = () => { clip = null; if (done) done(); }; clip.play().catch(() => {}); return; } catch (e) {}
+    try {
+      const a = clip = new Audio(clipPath(text, slow));
+      let over = false;
+      const fin = () => { over = true; if (clip === a) clip = null; };
+      const fail = () => { if (over || clip !== a) return; fin(); fallback(text, done); };
+      a.onended = () => { if (over) return; fin(); if (done) done(); };
+      a.onerror = fail;
+      a.play().catch(fail);
+      return;
+    } catch (e) {}
   }
-  fallback(text);
-  if (done) setTimeout(done, 1800);
+  fallback(text, done);
 }
 let lastSaid = null, lastSlow = false;
 document.addEventListener('lesson-voice', () => { lastSaid = null; });   // a new voice starts at normal speed
@@ -459,13 +545,18 @@ function playAll(lines, btn){
   const next = () => { if (queue !== mine) return; const t = queue.shift(); if (t) setTimeout(() => { if (queue === mine) play(t, next); }, 350); else allDone(); };
   next();
 }
-function fallback(text){
+// done (a reading's next line) comes when the voice has finished, or after a while: browsers don't always say so.
+function fallback(text, done){
+  let called = false;
+  const fin = () => { if (!called){ called = true; if (done) done(); } };
   try {
     speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(text.replace(/\(your name\)/, ''));
     u.lang = 'en-US'; u.rate = .85; if (voice) u.voice = voice;
+    if (done){ u.onend = fin; u.onerror = fin; }
     speechSynthesis.speak(u);
   } catch (e) {}
+  if (done) setTimeout(fin, 1500 + String(text).length * 110);
 }
 const spk = (text) => (AUDIO[text] || (!/\(/.test(text) && 'speechSynthesis' in window)) ? `<button class="sp" data-say="${esc(text)}" aria-label="Listen">🔊</button>` : '';
 
@@ -677,10 +768,10 @@ function view(s){
     const saved = mineLoad();
     return `
     <div class="who">✍️ This week</div>
-    <div class="big" style="font-size:clamp(24px,5vw,36px)">3 sentences I will use this week</div>
+    <div class="big" style="font-size:clamp(24px,min(5vw,7vh),36px)">3 sentences I will use this week</div>
     <div class="mine">${[0, 1, 2].map((n) => `<input type="text" data-mine="${n}" value="${esc(saved[n] || '')}"
       placeholder="${esc((s.ph || [])[n] || '')}" aria-label="Sentence ${n + 1}" autocomplete="off">`).join('')}</div>
-    <div class="saved" id="saved" aria-live="polite">${saved.some(Boolean) ? '✓ Saved' : '&nbsp;'}</div>`;
+    <div class="saved" id="saved" aria-live="polite">${mineLabel(saved)}</div>`;
   }
   return '';
 }
@@ -742,15 +833,18 @@ function render(){
   card.classList.remove('in'); void card.offsetWidth; card.classList.add('in');
   Clips.render();
   stopAll();
+  lastSaid = null;   // a line's first tap on a new screen is at normal speed (slow is for a second tap right after)
   if (window.Lesson && window.Lesson.onMove) window.Lesson.onMove(sec, idx);
 }
 // The part tabs and Back / Next (which parts are open decides where Next goes).
 function drawBar(){
-  const slides = SECTIONS[sec].slides;
   const tabsEl = document.getElementById('tabs'), keepX = tabsEl.scrollLeft;   // the bar keeps where it was scrolled
-  const firstHome = SECTIONS.findIndex((s) => s.home);
-  tabsEl.innerHTML = SECTIONS.map((s, n) => (n === firstHome ? '<span class="tabsep">🏠 At home</span>' : '') + (!isOpen(n)
-    ? (IS_T ? `<button class="tab more${s.sub ? ' sub' : ''}" data-more="${n}" title="Open ${s.sub ? 'more of this part' : 'this part'}">➕ ${s.sub ? 'more' : esc(s.label)}</button>` : '')
+  // A part whose screens are all left out (every clip hidden) has no tab, unless it is the one on show (Dec 16: its tab
+  // stayed and led to another part); a part in reserve has its ➕ tab for him only.
+  const tabbed = SECTIONS.map((s, n) => (n === sec || !s.slides.every(isGone)) && (IS_T || isOpen(n)));
+  const firstHome = SECTIONS.findIndex((s, n) => s.home && tabbed[n]);
+  tabsEl.innerHTML = SECTIONS.map((s, n) => !tabbed[n] ? '' : (n === firstHome ? '<span class="tabsep">🏠 At home</span>' : '') + (!isOpen(n)
+    ? `<button class="tab more${s.sub ? ' sub' : ''}" data-more="${n}" title="Open ${s.sub ? 'more of this part' : 'this part'}">➕ ${s.sub ? 'more' : esc(s.label)}</button>`
     : `<button class="tab${s.home ? ' home' : ''}${s.sub ? ' sub' : ''}" role="tab" data-sec="${n}" aria-selected="${n === sec}">${s.sub ? '＋ more' : esc(s.label)}${s.extra && IS_T ? `<span class="shut" data-shut="${n}" title="Put this part away">✕</span>` : ''}</button>`)).join('');
   tabsEl.scrollLeft = keepX;
   const onTab = tabsEl.querySelector('[aria-selected="true"]');   // and always shows the part that is open
@@ -760,8 +854,9 @@ function drawBar(){
   const ahead = seek(sec, idx, 1), last = !ahead, after = ahead ? ahead[0] : -1;
   document.getElementById('back').disabled = !seek(sec, idx, -1);
   document.getElementById('next').disabled = last;
+  // A set of spare screens (＋ more) has its part's own name, so Next says what its tab says.
   document.getElementById('next').textContent = !last && after !== sec
-    ? `${SECTIONS[after].home && !SECTIONS[sec].home ? '🏠 ' : ''}${SECTIONS[after].label} →` : 'Next →';
+    ? (SECTIONS[after].sub ? '＋ more →' : `${SECTIONS[after].home && !SECTIONS[sec].home ? '🏠 ' : ''}${SECTIONS[after].label} →`) : 'Next →';
 }
 /* ---------- clips screens load ahead (student site) ----------
    A clips screen's page (/clips/…&embed=1, with YouTube players) takes a few seconds to load, so it loads before the
@@ -783,8 +878,9 @@ const Clips = (() => {
   // Where a clips screen's box is, or would be (the card's inside: the stage less its padding, the card's border and padding).
   function spot(){
     if (box && box.isConnected) return box.getBoundingClientRect();
-    const r = document.querySelector('.stage').getBoundingClientRect();
-    return {left: r.left + 11, top: r.top + 21, width: r.width - 22, height: r.height - 42};
+    const st = document.querySelector('.stage'), r = st.getBoundingClientRect(), cs = getComputedStyle(st);
+    const pt = parseFloat(cs.paddingTop) || 0, pb = parseFloat(cs.paddingBottom) || 0;   // (less on a low screen)
+    return {left: r.left + 11, top: r.top + pt + 11, width: r.width - 22, height: r.height - pt - pb - 22};
   }
   function place(f){
     const r = f === shown ? box.getBoundingClientRect() : spot();
@@ -814,7 +910,7 @@ const Clips = (() => {
     const now = box ? frame(box.dataset.src) : null;
     frames.forEach((f) => {
       if (f === now) return;
-      f.classList.remove('on');
+      f.classList.remove('on'); f.spaceQ = false;
       if (document.activeElement === f) f.blur();
       try { f.contentWindow.postMessage({clipsPause: true}, '*'); } catch (e) {}   // a clip left playing stops
     });
@@ -822,12 +918,13 @@ const Clips = (() => {
     if (shown){
       const f = shown, b = box;
       showT = setTimeout(reveal, 260);   // once the card has slid in
-      setTimeout(() => { if (shown === f && box === b){ f.ready = true; reveal(); } }, 8000);   // at the latest
+      setTimeout(() => { if (shown === f && box === b){ f.ready = true; reveal(); spaceDue(f); } }, 8000);   // at the latest
     }
-    // The next clips screen ahead starts loading once this screen has settled; the oldest pages go.
+    // The next clips screen ahead starts loading once this screen has settled; the oldest pages go. Only in the parts
+    // that are open (Dec 16: a clips screen in a closed ➕ part was loaded, and the one she reached next was not).
     let next = null;
     SECTIONS.forEach((x, n) => x.slides.forEach((s, i) => {
-      if (!next && s.t === 'clips' && !isGone(s) && (n > sec || (n === sec && i > idx))) next = clipSrc(s);
+      if (!next && s.t === 'clips' && !isGone(s) && isOpen(n) && (n > sec || (n === sec && i > idx))) next = clipSrc(s);
     }));
     aheadT = setTimeout(() => {
       if (next) frame(next);
@@ -844,9 +941,25 @@ const Clips = (() => {
   const wordTo = (f, k) => { if (latest[k] && f.words && f.words.some((x) => clipSlug(x) === k)) try { f.contentWindow.postMessage({clipsWord: {slug: k, data: latest[k]}}, '*'); } catch (e) {} };
   addEventListener('message', (e) => {
     if (!e.data || !e.data.clipsReady) return;
-    frames.forEach((f) => { if (f.contentWindow === e.source){ f.ready = true; marksTo(f); Object.keys(latest).forEach((k) => wordTo(f, k)); if (f === shown) reveal(); } });
+    frames.forEach((f) => { if (f.contentWindow === e.source){ f.ready = true; marksTo(f); Object.keys(latest).forEach((k) => wordTo(f, k)); if (f === shown){ reveal(); spaceDue(f); } } });
     if (shown && shown.contentWindow === e.source && pending){ const c = pending; pending = null; tell(c); }
   });
+  // Space on a clips screen is the clip's ▶ / ❚❚ (Dec 16): the focus is on the lesson page (after Next, a tab or a key),
+  // where Space used to press the focused Next and leave the clips. The clip page is on this site (same origin), so
+  // its own key handler gets the key, as if pressed there: it counts as a press of hers (or his) like a tap. A press
+  // while the page is still loading plays it once it is ready.
+  function sendSpace(f, repeat){
+    try {
+      const w = f.contentWindow;
+      w.document.documentElement.dispatchEvent(new w.KeyboardEvent('keydown', {key: ' ', code: 'Space', bubbles: true, cancelable: true, repeat: !!repeat}));
+    } catch (e) { try { f.contentWindow.focus(); } catch (e2) {} }   // (another origin: its next key goes there)
+  }
+  function spaceDue(f){ if (f.spaceQ && f === shown){ f.spaceQ = false; sendSpace(f); } }
+  function space(e){
+    if (!shown || !box) return false;
+    if (shown.ready) sendSpace(shown, e.repeat); else if (!e.repeat) shown.spaceQ = !shown.spaceQ;
+    return true;
+  }
   // The live helper hears what she does in the clips on show (a clip changed, ▶ / ❚❚) as a 'lesson-clip' event, and can
   // move the clips on show the same way (his 👀 Follow): clipCmd({k, playing, flash}). A command for a page still
   // loading waits until it is ready (Nov 24, his wish: he saw her slides, not her clips).
@@ -873,7 +986,7 @@ const Clips = (() => {
     return true;
   }
   function word(w, data){ const k = clipSlug(w); latest[k] = data; frames.forEach((f) => wordTo(f, k)); }
-  return {render, clipCmd, mark, word, marks: () => frames.forEach((f) => { if (f.ready) marksTo(f); })};
+  return {render, clipCmd, mark, word, marks: () => frames.forEach((f) => { if (f.ready) marksTo(f); }), space, on: () => !!(shown && box)};
 })();
 function clipTap(d){
   if (ansRO() || !d.ws || d.ln == null) return;
@@ -895,12 +1008,16 @@ function go(d){
     if (sec === ps && idx === pi){ if (isGone(SECTIONS[sec].slides[idx])){ sec = s0; idx = i0; } break; }
     if (!isGone(SECTIONS[sec].slides[idx])) break;
   }
+  if (sec === s0 && idx === i0) return;   // nowhere to go (← on the first screen, → on the last): the screen stays as it is
   render();
 }
 /* ---------- for the student site's live helper (kiril-tishko/lessons site/assets/live.js) ----------
    Lesson.at() = [part, screen]; Lesson.jump(part, screen) shows that screen; Lesson.onMove(part, screen), set by the
    helper, hears every change of screen. Nothing uses these on a Claude page. */
 window.Lesson = Object.assign(window.Lesson || {}, {
+  // keys = 1: the engine itself sends Space on a clips screen to the clip and leaves no Next / Back focused after a
+  // click (Dec 16), so the site's helper needn't.
+  keys: 1,
   at: () => [sec, idx],
   // the clips on show (a clips screen on the student site): go to clip k, play or pause, light up a button
   clipCmd: (c) => (Clips.clipCmd ? Clips.clipCmd(c) : false),
@@ -941,8 +1058,10 @@ window.Lesson = Object.assign(window.Lesson || {}, {
 });
 
 /* ---------- events ---------- */
-document.getElementById('next').addEventListener('click', () => go(1));
-document.getElementById('back').addEventListener('click', () => go(-1));
+// A click or tap leaves no focus on Next / Back (Dec 16: a later Space pressed Next again; on a clips screen it left
+// the clips). Pressed from the keyboard they keep it.
+document.getElementById('next').addEventListener('click', (e) => { if (e.detail > 0) e.currentTarget.blur(); go(1); });
+document.getElementById('back').addEventListener('click', (e) => { if (e.detail > 0) e.currentTarget.blur(); go(-1); });
 /* The part tabs: drag the bar with the mouse (touch scrolls by itself) or turn the wheel to reach far tabs. */
 const tabBar = document.getElementById('tabs');
 function tabFades(){
@@ -1087,15 +1206,48 @@ card.addEventListener('click', (e) => {
    helper sets window.LessonStore ({get, set} like a database document) to keep them in the student's account too. */
 const MINE_KEY = window.LESSON_KEY || 'lesson-mine';
 let mineMem = null, mineDoc = null, mineTimer = 0;
-// The teacher's browser reads her answers and never keeps its own (live.js sets LessonStore.readOnly there).
+// The teacher's browser reads her answers and never keeps its own (live.js sets LessonStore.readOnly there): it starts
+// empty and shows her account's copy once it is read (Dec 16: a copy left in his browser hid her newer sentences).
 const ansRO = () => !!(window.LessonStore && window.LessonStore.readOnly);
+// Her account on the student site (LessonStore): "✓ Saved" only once it has everything (Dec 16). Without one, as
+// before: as soon as this browser has it.
+const ACCT = () => !!window.LessonStore && !ansRO();
 const ANS_LKEY = MINE_KEY + ':answers';
-let ansMem = (() => { try { const a = JSON.parse(localStorage.getItem(ANS_LKEY) || '{}'); return a && typeof a === 'object' && !Array.isArray(a) ? a : {}; } catch (e) { return {}; } })();
+let ansMem = ansRO() ? {} : (() => { try { const a = JSON.parse(localStorage.getItem(ANS_LKEY) || '{}'); return a && typeof a === 'object' && !Array.isArray(a) ? a : {}; } catch (e) { return {}; } })();
+// Saving to her account: a change waits 700 ms for more typing, then goes; one save at a time (a change made meanwhile
+// goes right after it); a failed save goes again after 2, 4, 8, 16 and 32 s, when the network is back and when the page
+// is shown again. What waits goes at once when the page is hidden or closed (Dec 16: her last answer before she swiped
+// the browser away never reached her account: a phone may never run the 700 ms timer).
+let saveWant = false, saveBusy = false, saveTry = 0, saveOk = false;
 function docSave(){
   if (!mineDoc || ansRO()) return;
-  clearTimeout(mineTimer);
-  mineTimer = setTimeout(() => { mineDoc.set({ s: mineLoad(), a: ansMem, at: Date.now() }).then(() => mineMark('✓ Saved'), () => {}); }, 700);
+  saveWant = true; saveOk = false;
+  clearTimeout(mineTimer); mineTimer = setTimeout(docFlush, 700);
 }
+function docFlush(){
+  clearTimeout(mineTimer); mineTimer = 0;
+  if (!mineDoc || ansRO() || !saveWant || saveBusy) return;
+  saveWant = false; saveBusy = true;
+  let p;
+  try { p = Promise.resolve(mineDoc.set({ s: mineLoad(), a: ansMem, at: Date.now() })); } catch (e) { p = Promise.reject(e); }
+  p.then(() => {
+    saveBusy = false; saveTry = 0;
+    if (saveWant){ if (!mineTimer) docFlush(); return; }
+    saveOk = true; mineMark('✓ Saved');
+  }, () => {
+    saveBusy = false; saveWant = true;
+    clearTimeout(mineTimer); mineTimer = saveTry < 5 ? setTimeout(docFlush, 2000 * 2 ** saveTry++) : 0;
+    if (ACCT()) mineMark('…');
+  });
+}
+addEventListener('online', () => { saveTry = 0; docFlush(); });
+addEventListener('pagehide', docFlush);
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden') docFlush();
+  else if (saveWant && !saveBusy){ saveTry = 0; docFlush(); }
+});
+// What "My sentences" says under its boxes when the screen opens.
+const mineLabel = (s) => (!s.some(Boolean) ? '&nbsp;' : ACCT() && (!saveOk || saveWant || saveBusy) ? '…' : '✓ Saved');
 // Where on the page an answer is: its part's name, at home or not (for his list and the next lesson's opening).
 function ansWhere(s){
   for (const x of SECTIONS) if (x.slides.includes(s)) return {p: x.label, h: x.home ? 1 : 0};
@@ -1126,8 +1278,8 @@ function ansReveal(){
   const box = card.querySelector('[data-typed]'); if (!box) return;
   const t = box.value.trim(); if (t) ansMark(box, ansOk(t, SECTIONS[sec].slides[idx]));
 }
-function ansFill(){
-  card.querySelectorAll('[data-typed]').forEach((box) => { const e = ansMem[box.dataset.typed]; box.value = e && e.t ? e.t : ''; });
+function ansFill(){   // (a box being typed in keeps what is in it: its text is the newest)
+  card.querySelectorAll('[data-typed]').forEach((box) => { if (document.activeElement === box) return; const e = ansMem[box.dataset.typed]; box.value = e && e.t ? e.t : ''; });
 }
 card.addEventListener('input', (e) => { const b = e.target.closest('[data-typed]'); if (b) ansTyped(b); });
 card.addEventListener('keydown', (e) => {
@@ -1145,15 +1297,18 @@ card.addEventListener('keydown', (e) => {
 });
 function mineLoad(){
   if (mineMem) return mineMem;
+  if (ansRO()) return (mineMem = []);   // his browser: her account's copy, once it is read (below)
   try { mineMem = JSON.parse(localStorage.getItem(MINE_KEY) || '[]'); } catch (e) { mineMem = []; }
   if (!Array.isArray(mineMem)) mineMem = [];
   return mineMem;
 }
 function mineMark(t){ const x = document.getElementById('saved'); if (x) x.textContent = t; }
 function mineSave(all){
-  mineMem = all; let ok = false;
+  mineMem = all;
+  if (ansRO()) return;   // his typing in her boxes goes to her page (live.js), which keeps it; his browser keeps nothing
+  let ok = false;
   try { localStorage.setItem(MINE_KEY, JSON.stringify(all)); ok = true; } catch (e) {}
-  mineMark(ok ? '✓ Saved' : '…');
+  mineMark(ok && !ACCT() ? '✓ Saved' : '…');
   docSave();
 }
 card.addEventListener('input', (e) => {
@@ -1169,31 +1324,67 @@ card.addEventListener('input', (e) => {
       const id = db && user ? await user.id() : null; if (!id) return;
       mineDoc = db.collection('data/users/' + id).doc('mine');
     }
-    const snap = await mineDoc.get(), data = snap.exists ? snap.data() : {}, remote = data.s || [];
+    const snap = await mineDoc.get(), data = snap.exists ? snap.data() : {}, remote = Array.isArray(data.s) ? data.s : [];
     // Her answers: the newer copy of each wins (this browser or her account); the teacher's browser shows hers only.
     const ra = data.a && typeof data.a === 'object' ? data.a : {};
-    if (ansRO()){ ansMem = {...ra}; if (Clips.marks) Clips.marks(); }
-    else {
-      let push = false;
-      for (const [k, e] of Object.entries(ra)) if (!ansMem[k] || (e && e.at || 0) > (ansMem[k].at || 0)) ansMem[k] = e;
-      for (const [k, e] of Object.entries(ansMem)) if (!ra[k] || (e.at || 0) > (ra[k].at || 0)) push = true;
-      try { localStorage.setItem(ANS_LKEY, JSON.stringify(ansMem)); } catch (e) {}
-      if (push) docSave();
+    if (ansRO()){
+      // His page: her account's copy as it is (an answer of hers that came in live meanwhile stays if it is newer).
+      const heard = ansMem; ansMem = {...ra};
+      for (const [k, e] of Object.entries(heard)) if (e && (!ra[k] || (e.at || 0) > (ra[k].at || 0))) ansMem[k] = e;
+      if (Clips.marks) Clips.marks();
+      ansFill();
+      mineMem = remote.slice();
+      card.querySelectorAll('[data-mine]').forEach((x, n) => { if (document.activeElement !== x) x.value = mineMem[n] || ''; });
+      return;
     }
+    let push = false;
+    for (const [k, e] of Object.entries(ra)) if (!ansMem[k] || (e && e.at || 0) > (ansMem[k].at || 0)) ansMem[k] = e;
+    for (const [k, e] of Object.entries(ansMem)) if (!ra[k] || (e.at || 0) > (ra[k].at || 0)) push = true;
+    try { localStorage.setItem(ANS_LKEY, JSON.stringify(ansMem)); } catch (e) {}
+    if (push) docSave();
     ansFill();
+    const idle = () => !saveWant && !saveBusy;   // nothing of this page waits to be saved: the account has it all
     const local = mineLoad();
-    if (local.some(Boolean)){ if (JSON.stringify(local) !== JSON.stringify(remote)) mineSave(local); return; }
-    if (!remote.some(Boolean)) return;
+    if (local.some(Boolean)){
+      if (JSON.stringify(local) !== JSON.stringify(remote)) mineSave(local);
+      else if (idle()){ saveOk = true; mineMark('✓ Saved'); }
+      return;
+    }
+    if (!remote.some(Boolean)){ if (idle()) saveOk = true; return; }
     mineMem = remote; try { localStorage.setItem(MINE_KEY, JSON.stringify(remote)); } catch (e) {}
     const inputs = [...card.querySelectorAll('[data-mine]')];
-    if (inputs.length && !inputs.some((x) => x.value)){ inputs.forEach((x, n) => { x.value = remote[n] || ''; }); mineMark('✓ Saved'); }
+    if (inputs.length && !inputs.some((x) => x.value)) inputs.forEach((x, n) => { x.value = remote[n] || ''; });
+    if (idle()){ saveOk = true; mineMark('✓ Saved'); }
   } catch (e) {}
 })();
+// Keys (Dec 16): ← → go through the lesson; Space on a clips screen plays / pauses the clip there (Clips.space) and
+// never presses a lesson button. Not while typing in a box, nor with Ctrl / Alt / ⌘ (Alt+← is the browser's Back).
+const typingIn = (t) => !!(t && t.closest && t.closest('input, textarea, select, [contenteditable]:not([contenteditable="false"])'));
+const isSpace = (e) => e.key === ' ' || e.code === 'Space';
 document.addEventListener('keydown', (e) => {
-  if (e.target.matches('input')) return;
+  if (typingIn(e.target) || e.ctrlKey || e.altKey || e.metaKey) return;
+  if (isSpace(e)){ if (Clips.space && Clips.space(e)) e.preventDefault(); return; }
   if (e.key === 'ArrowRight') go(1);
   if (e.key === 'ArrowLeft') go(-1);
 });
+document.addEventListener('keyup', (e) => { if (isSpace(e) && !typingIn(e.target) && Clips.on && Clips.on()) e.preventDefault(); });
+// A sideways swipe on the screen = Next / Back on a phone (Dec 16). Not from the screen's edges (the browser's own back
+// and forward), not with two fingers or on a page zoomed in, not in a box; a clips screen's page takes its own touches.
+(() => {
+  const st = document.querySelector('.stage'); let t0 = null;
+  st.addEventListener('touchstart', (e) => {
+    const t = e.touches[0], vv = window.visualViewport;
+    t0 = e.touches.length === 1 && !typingIn(e.target) && t.clientX > 24 && t.clientX < innerWidth - 24 && !(vv && vv.scale > 1.05)
+      ? {x: t.clientX, y: t.clientY, at: Date.now()} : null;
+  }, {passive: true});
+  st.addEventListener('touchend', (e) => {
+    const s = t0; t0 = null;
+    if (!s || e.touches.length) return;
+    const t = e.changedTouches[0], dx = t.clientX - s.x, dy = t.clientY - s.y;
+    if (Date.now() - s.at < 700 && Math.abs(dx) > 60 && Math.abs(dx) > 2 * Math.abs(dy)) go(dx < 0 ? 1 : -1);
+  }, {passive: true});
+  st.addEventListener('touchcancel', () => { t0 = null; }, {passive: true});
+})();
 render();
 /* A screen that doesn't fit gets smaller instead of scrolling (no scrollbars, his choice, Nov 18): its parts are
    zoomed down step by step until the whole card fits, so no button is ever out of reach. A new screen starts at full

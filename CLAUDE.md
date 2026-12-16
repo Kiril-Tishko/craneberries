@@ -669,6 +669,20 @@ huggingface.co, about 15 min per hour of audio).
     The engine does this for every `flip` whose `subj` has a gap, ends with "…" or is the start of the answer.
   - **Nothing jumps** when a button is tapped: parts that appear later keep their space from the start
     (check with a before/after position test on every screen).
+  - **How the engine behaves (Dec 16, his "I need the page perfect")**, pages built from Dec 16 on (`window.Lesson.keys`;
+    the student site's live.js does the first three for older pages): on a clips screen Space plays / pauses the clip and
+    never presses a lesson button; a clicked Next / Back doesn't keep the focus; ← → keep moving the lesson (not with
+    Ctrl / Alt / ⌘), and at the first or last screen they do nothing (it used to redraw the screen and close what was
+    open). A sideways swipe on a phone = Next / Back (not from the screen's edges, with two fingers, zoomed in, or in a
+    box; a page locked while he leads ignores it). Her answers and sentences go to her account at once when the page is
+    hidden or closed, a failed save goes again (2 … 32 s, when the network is back), and "✓ Saved" shows only once her
+    account has it ("…" until then). His browser keeps no copy of her sentences or answers. A note under a marked word
+    wraps inside its line (above it on the last line). Dark mode: dark text on the pink buttons. A recording that
+    doesn't load is said by the browser's voice, and Read it aloud goes on. A part whose screens are all left out loses
+    its tab. Only open parts are loaded ahead. Next says "＋ more →" before a spare set and never wraps. Low screens
+    (under 450 px tall, a phone held sideways): no dots row, slimmer tabs and buttons, big text capped by the height,
+    long lists in two columns. On a phone a tapped button doesn't keep its hover look; a second tap plays a line slow only
+    on the same screen.
   - A useful frame ("Can I get …?") gets drilled with many different things: first the start is shown, then the
     frame is the gap ("C__ I g__ a receipt, please?"), then the whole sentence from the Ukrainian line.
   - Not too many topics: about three parts of content between the opening recall and "Before you go".
