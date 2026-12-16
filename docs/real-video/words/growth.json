@@ -65,7 +65,7 @@
     "might": "може, мабуть",
     "be": "бути",
     "approach": "підхід, спосіб",
-    "as": "як (as this chart explains = як показує цей графік)",
+    "as": {"*": "як (as this chart explains = як показує цей графік)", "be as prosperous": "такими (never be as prosperous = ніколи не будемо такими заможними)"},
     "explains": "пояснює, показує",
     "crowd": "натовп",
     "cheering": "радісні вигуки",
@@ -140,13 +140,28 @@
     "try": "спробувати",
     "no": "ніяких",
     "trying": "спроби (trying = пробувати)",
-    "what": "що (what is = що таке)"
+    "what": "що (what is = що таке)",
+    "so": "тож, отже",
+    "prediction": "прогноз",
+    "america": "Америка",
+    "will": "(will be = буде, будемо)",
+    "never": "ніколи",
+    "prosperous": "заможний, багатий",
+    "incredible": "неймовірний",
+    "prosperity": "достаток, процвітання",
+    "economic": "економічний (economic growth = економічне зростання)",
+    "massive": "величезний",
+    "loneliness": "самотність",
+    "depression": "депресія",
+    "anxiety": "тривога, тривожність",
+    "obesity": "ожиріння"
   },
   "clips": [
     {"v":"lQYzT49hyKo","s":13.92,"e":18.8,"line":"Last quarter we saw 4% growth. Double it! You got it. Double it.","note":"The boss tells Andy, the manager, to lead the team. The company grew 4% last quarter, and the boss wants double that growth.","noteUa":"Бос каже Енді, менеджеру, очолити команду. Минулого кварталу компанія виросла на 4%, і бос хоче вдвічі більшого зростання.","around":[[7.12,13.92,"Andrew I chose you for a reason lead these people show me the best numbers this place has ever seen."],[18.8,25.24,"Done. I'm not kidding neither am I it's already done I'm just kidding it's going to take some time"],[26.64,31.28,"double seems like a basic reward system where you give us points"]]},
     {"v":"KuzosPAlhyE","s":77.32,"e":79.68,"line":"exponential growth year over year.","note":"Someone shows a chart at work. It shows very fast growth every year, and everyone cheers.","noteUa":"Хтось показує на роботі графік. На ньому дуже швидке зростання рік у рік, і всі радісно кричать.","around":[[73.38,75.63,"- A graphic or chart might be the best approach."],[75.63,77.32,"- As this chart explains, [crowd cheering]"],[79.68,80.79,"Big success."],[80.79,82.49,"[cheering continues]"]]},
     {"v":"wlh_0yhdJIc","s":260.25,"e":266.69,"line":"It can discourage others and limit personal growth.","note":"An English teacher talks about a phrase learners should stop saying. She says it can make other people feel bad and stop your personal growth.","noteUa":"Викладачка англійської розповідає про фразу, яку варто перестати казати. Вона може знеохотити інших і загальмувати ваш особистісний ріст.","around":[[253.37,255.83,"Why do I want you to stop saying this?"],[255.97,259.23,"Here's the main reason when you say this."],[267.73,268.78,"Listen closely."],[269.13,274.54,"It can discourage others and also limit your personal growth."]]},
     {"v":"OTdFPlXfFj4","s":299.6,"e":306.14,"line":"RS: As I mentioned before, I’m interested in growth. In five years I would like to be","note":"This is a practice job interview. The question is \"Where do you see yourself in five years?\", and Rachel says she is interested in growth.","noteUa":"Це тренувальна співбесіда. Рейчел питають: «Ким ви бачите себе через п’ять років?», і вона відповідає, що її цікавить зростання.","around":[[287.52,293.01,"rather than just survive it. TK: Fear of public speaking is a very common"],[293.01,299.6,"fear; I’m in the same boat on that one! Where do you see yourself in five years?"],[306.14,312.05,"a part of a company growing its business on a regular and consistent basis. I’d like"],[312.05,317.27,"to be in a Vice President position with a focus on development. And while I know that"]]},
-    {"v":"iQWXB5DJiKw","s":322.4,"e":323.52,"line":"That's my growth plan.\"","note":"Steve Harvey talks about people who want to change. Some say, \"I'm going to try. That's my growth plan.\" He says: no trying!","noteUa":"Стів Гарві говорить про людей, які хочуть змінитися. Дехто каже: «Я спробую. Це мій план розвитку». А він каже: ніяких «спробую»!","around":[[320.8,321.44,"You say,"],[321.44,322.4,"\"I'm going to try."],[323.52,324.32,"No trying."],[324.32,325.44,"What is trying?"]]}
+    {"v":"iQWXB5DJiKw","s":322.4,"e":323.52,"line":"That's my growth plan.\"","note":"Steve Harvey talks about people who want to change. Some say, \"I'm going to try. That's my growth plan.\" He says: no trying!","noteUa":"Стів Гарві говорить про людей, які хочуть змінитися. Дехто каже: «Я спробую. Це мій план розвитку». А він каже: ніяких «спробую»!","around":[[320.8,321.44,"You say,"],[321.44,322.4,"\"I'm going to try."],[323.52,324.32,"No trying."],[324.32,325.44,"What is trying?"]]},
+    {"v":"NdU6UdUKaYc","s":3812.16,"e":3815.359,"line":"incredible prosperity, incredible economic growth,","note":"Scott Galloway, a business professor, gives his prediction for America: a lot of money and huge economic growth, but also many lonely, unhappy people.","noteUa":"Скотт Галловей, професор бізнесу, дає свій прогноз для Америки: багато грошей і величезне економічне зростання, але й багато самотніх, нещасних людей.","around":[[3808.079,3812.16,"So my prediction for America is we will never be as prosperous."],[3815.359,3818.96,"and massive loneliness, depression, anxiety, and obesity."]]}
   ]
 }
