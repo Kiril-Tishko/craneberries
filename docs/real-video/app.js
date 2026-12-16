@@ -289,9 +289,9 @@ function showClip(play, at){
     act = 1 - act;
     slots.forEach((s, i) => s.p && s.p.getIframe().classList.toggle('on', i === act));
   }
-  if (play) playClip(at); else warm(S(), c, range.from);
+  if (play) playClip(at); else warm(S(), c, loadFrom(c));
   setCover();
-  if (L.length > 1) { const n = L[(clipN + 1) % L.length]; loadSong(n); warm(slots[1 - act], n, rangeOf(n, longerMode).from); }
+  if (L.length > 1) { const n = L[(clipN + 1) % L.length]; loadSong(n); warm(slots[1 - act], n, loadFrom(n)); }
   if (App.onClip) App.onClip();
 }
 App.showClip = showClip;
@@ -710,6 +710,10 @@ function rangeOf(c, longer){
   if (after.length && c.e <= after[0][0]) to = Math.min(to, after[0][0]);
   return {from: Math.max(0, c.s - (exact ? EXACT_BEFORE : PAD_BEFORE)), to: Math.max(to, c.s + 0.3), lines: null, c, longer};
 }
+// Where a clip loads ahead from (Dec 16, his choice; her trail: the clip itself started in 0.1 s, With context after
+// about 1 s and up to 2.3 s, because only the clip's own line was loaded): the earlier of its own start and its
+// context's, so ▶ and With context both find the video already loaded.
+const loadFrom = (c) => Math.min(rangeOf(c, false).from, rangeOf(c, true).from);
 
 /* ---------- two YouTube players ---------- */
 // Two players on top of each other: the one you see, and a hidden one that already loads the next clip, so
@@ -722,6 +726,7 @@ const ready = () => !!slots[act].ready;
 // `loaded`: the slot's video has really started once, so jumping in it is safe. While a video is still loading,
 // YouTube ignores a jump and may start from 0:00, so then the clip is loaded again at the right second instead.
 function warm(s, c, from){
+  s.jumpTo = null;
   if (!s.ready) { s.pending = {c, from}; return; }
   if (s.vid === c.v) {
     if (!s.loaded) s.warmFrom = from;
@@ -735,6 +740,7 @@ function warm(s, c, from){
 function playClip(at){
   const c = clip(), s = S();
   if (!c) return;
+  s.jumpTo = null;
   range = rangeOf(c, longerMode); shown = null;
   // The players are still loading: the press counts, the clip starts the moment they are ready (the cover says so).
   if (!s.ready) { wantPlay = {at}; setCover(); return; }
@@ -750,6 +756,9 @@ function playClip(at){
   // Still loading ahead (muted) from this very second: it just plays on, with sound, instead of loading again (Dec 8:
   // a press on ▶ while the clip was still loading started the load over, so she waited longer).
   else if (s.vid === c.v && warming && Math.abs(from - s.warmFrom) < 0.3) s.p.playVideo();
+  // Still loading ahead from a little earlier (its context's start, Dec 16): it plays on from there without sound and
+  // jumps to this second the moment it really plays (a jump while it loads can send YouTube back to 0:00).
+  else if (s.vid === c.v && warming && from > s.warmFrom && from - s.warmFrom < 60) { s.jumpTo = from; s.p.mute(); s.p.playVideo(); }
   else { s.vid = c.v; s.loaded = false; s.frac = 0; s.p.loadVideoById({videoId: c.v, startSeconds: from}); }
   s.p.setPlaybackRate(rate);
   setCover();
@@ -923,6 +932,11 @@ window.onYouTubeIframeAPIReady = () => {
             s.warming = false; s.loaded = true; s.p.pauseVideo(); s.p.seekTo(s.warmFrom, true); return;
           }
           if (e.data === YT.PlayerState.PLAYING) s.loaded = true;
+          // ▶ came while it was loading ahead from the context's start: now it plays, so it can jump to the clip, with sound
+          if (e.data === YT.PlayerState.PLAYING && s.jumpTo != null) {
+            const t = s.jumpTo; s.jumpTo = null;
+            if (s === S() && started && !ended) { jumped(t); s.p.seekTo(t, true); if (!(MUTE || App.silent)) s.p.unMute(); }
+          }
           if (s !== S()) return;
           // The video itself has ended (the clip was set to stop after it): the clip ends there.
           if (videoEnded(e.data)) { endClip(); return; }

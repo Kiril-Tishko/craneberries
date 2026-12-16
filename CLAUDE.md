@@ -279,7 +279,10 @@ huggingface.co, about 15 min per hour of audio).
     plays); a first load gets 6 s before any nudge, and the nudges start fresh for each clip; ← ← ← quickly counts every
     step; her With context switches his range too; Follow finds her clip by its video and start (then by place); the
     word bubble goes under the word when there is no room above; the caption bar is as tall as the longest line of the
-    clips shown (not hidden ones); in a lesson, ⋯ in edit mode no longer shrinks the video.
+    clips shown (not hidden ones); in a lesson, ⋯ in edit mode no longer shrinks the video. **With context at once**
+    (Dec 16, his choice; her trail: the clip itself started 0.1 s after ▶, With context about 1 s and up to 2.3 s later):
+    every clip loads ahead from where its context starts (`loadFrom` in app.js), so ▶ and With context both only jump
+    inside what is loaded; a ▶ while it is still loading plays on silently and jumps to the clip the moment it plays.
     Never test edit mode in a tab he might use: a test tab with unsaved changes can end up saved with his key. So `git pull --rebase` before touching the library, and
     never overwrite his edits.
   - **In lessons**: when a lesson page teaches words that have clips (or should), add a `{t:'clips', words:[…]}`
@@ -673,7 +676,8 @@ huggingface.co, about 15 min per hour of audio).
     the student site's live.js does the first three for older pages): on a clips screen Space plays / pauses the clip and
     never presses a lesson button; a clicked Next / Back doesn't keep the focus; ← → keep moving the lesson (not with
     Ctrl / Alt / ⌘), and at the first or last screen they do nothing (it used to redraw the screen and close what was
-    open). A sideways swipe on a phone = Next / Back (not from the screen's edges, with two fingers, zoomed in, or in a
+    open). Her ✍️ answer and Your turn boxes have autocorrect off (Dec 16, his choice: her phone fixed her spelling, so he
+    didn't see her own). A sideways swipe on a phone = Next / Back (not from the screen's edges, with two fingers, zoomed in, or in a
     box; a page locked while he leads ignores it). Her answers and sentences go to her account at once when the page is
     hidden or closed, a failed save goes again (2 … 32 s, when the network is back), and "✓ Saved" shows only once her
     account has it ("…" until then). His browser keeps no copy of her sentences or answers. A note under a marked word
