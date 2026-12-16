@@ -64,7 +64,9 @@ database, in the `brief` field of `students/<slug>` (list the `students` collect
      one short line in English (what he promised, in his words where they help), `t` = the time in the transcript.
      Leave out what the student promised, what was done in the same lesson, and anything already in the list; never
      mark one done and never write `state` (he ticks them on the page). Say the new ones in the reply, one line.
-5. Send the cards to the user with SendUserFile and give them the site link.
+5. Add the lesson's words to the student's 📖 dictionary on the student site (Dec 16, his wish: "don't stop"): what was
+   taught on the page and on the cards; how: the lessons repo's `CLAUDE.md` (Words).
+6. Send the cards to the user with SendUserFile and give them the site link.
 
 **Text the teacher might forward to a student** (answers to a student's question, a message, a reading text)
 goes in its own fenced block that contains only what the student should read: no name or label inside it
