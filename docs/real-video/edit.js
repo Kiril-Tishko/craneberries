@@ -96,22 +96,35 @@ async function save(){
   say('Saving…');
   try {
     const index = await readJSON(`${DIR}/index.json`).catch(() => App.INDEX.slice());
-    for (const slug of todo) {
-      const w = App.WORDS[slug], text = wordText(w);
-      await put(`${DIR}/${slug}.json`, text, `Real video clips: ${w.en || slug} (edited on the page)`);
-      const entry = {slug, en: w.en || slug, ua: w.ua || '', pic: w.pic || '', n: w.clips.filter((c) => !c.hidden).length};
-      const i = index.findIndex((x) => x.slug === slug);
-      if (i < 0) index.push(entry); else index[i] = entry;
-      base[slug] = text;
-    }
+    const done = [];
+    try {
+      for (const slug of todo) {
+        const w = App.WORDS[slug], text = wordText(w);
+        await put(`${DIR}/${slug}.json`, text, `Real video clips: ${w.en || slug} (edited on the page)`);
+        const entry = {slug, en: w.en || slug, ua: w.ua || '', pic: w.pic || '', n: w.clips.filter((c) => !c.hidden).length};
+        const i = index.findIndex((x) => x.slug === slug);
+        if (i < 0) index.push(entry); else index[i] = entry;
+        base[slug] = text; done.push({slug, data: JSON.parse(text)});
+      }
+    } finally { tellSaved(done); }
     index.sort((a, b) => a.en.localeCompare(b.en));
     await put(`${DIR}/index.json`, indexText(index), 'Real video clips: word list (edited on the page)');
     App.INDEX.splice(0, App.INDEX.length, ...index);
-    say('Saved ✓ The live page shows it within a minute or two.');
+    // In a lesson her page takes it at once (live.js); the library's own page (GitHub Pages) a minute or two later.
+    say(parent !== window ? 'Saved ✓ Her page has it now.' : 'Saved ✓ The live page shows it within a minute or two.');
   } catch (e) {
     say(`Not saved: ${e.message || e}`, true);
   }
   render();
+}
+
+// What was saved goes at once to the lesson this page is in (Dec 16, his words: "whenever I delete a clip … it takes
+// reload for them to see the updated page"): the student site's live helper sends it to the student's page, whose clips
+// take it without a reload. Also to this site's other tabs (his lesson in another tab, the clip library on his page).
+function tellSaved(done){
+  if (!done.length) return;
+  try { if (parent !== window) parent.postMessage({clipsSaved: done}, '*'); } catch (e) {}
+  try { const bc = new BroadcastChannel('rv-words'); bc.postMessage(done); bc.close(); } catch (e) {}
 }
 
 /* ---------- ↻ make again: the ready-made versions in the word file (../video/remake.js, loaded the first time) ---------- */
@@ -240,7 +253,12 @@ document.addEventListener('keydown', (e) => {
 });
 
 /* ---------- the bar under the video, and ⋯ ---------- */
-function say(text, isBad){ msg = text; bad = !!isBad; const m = $('e-msg'); if (m) { m.textContent = msg; m.className = `msg${bad ? ' bad' : ''}`; } }
+function say(text, isBad){
+  msg = text; bad = !!isBad;
+  const m = $('e-msg'); if (!m) return;
+  m.textContent = msg; m.className = `msg${bad ? ' bad' : ''}`;
+  m.style.animation = 'none'; void m.offsetWidth; m.style.animation = '';   // (in a lesson it shows for a few seconds again)
+}
 const saveLabel = (n) => (n ? `Save (${n} word${n > 1 ? 's' : ''})` : 'Save');
 function touch(){
   const b = $('e-save'), n = changed();
@@ -309,6 +327,7 @@ function render(){
     ${leaving ? `<div class="msg"><b>Not saved yet.</b> <button class="btn primary" id="e-leave-save">Save and leave</button>
       <button class="btn" id="e-leave-drop">Throw the changes away</button> <button class="btn" id="e-leave-stay">Keep editing</button></div>` : ''}
     <div class="msg${bad ? ' bad' : ''}" id="e-msg">${esc(msg)}</div>`;
+  if (!bad) msg = '';   // a message shows once (redrawing the bar doesn't bring it back); a problem stays until fixed
   if (typedKey && $('e-token')) $('e-token').value = typedKey;
   $('edit').hidden = !more;
   if (!more) { $('edit').innerHTML = ''; return; }
@@ -341,7 +360,7 @@ App.newWord = (text) => {
 App.missing = (slug) => {
   say(`“${slug.replace(/-/g, ' ')}” isn’t in the library yet.`);
   const m = $('e-msg');
-  if (m) m.insertAdjacentHTML('beforeend', ` <button class="btn" id="e-create" data-slug="${esc(slug)}">Create it</button>`);
+  if (m) { m.insertAdjacentHTML('beforeend', ` <button class="btn" id="e-create" data-slug="${esc(slug)}">Create it</button>`); m.style.animation = 'none'; }   // stays: it has a button
 };
 
 /* ---------- typing right on the page ---------- */

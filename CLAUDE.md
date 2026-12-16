@@ -261,6 +261,11 @@ huggingface.co, about 15 min per hour of audio).
     keeps its own, gets it from the clip library with one tap: "Use my key from the clip library", key.html), ↻ beside the Ukrainian and the
     note (Make again, above). Entering edit mode stays on the clip that was open. Ctrl+Z / Ctrl+Y undo and redo
     every change. "Save" commits to this branch with his own GitHub key (`?mute` plays without sound, for testing).
+    **In a lesson** (Dec 16, his wishes): what he saves reaches her open lesson at once (`clipsSaved` → live.js
+    `clipword` → her clip pages take the new word file, staying on her clip; a clips screen with no clip left goes from
+    her page, `Lesson.clipWord`, pages built from Dec 16 on; his page stays on it). The video keeps its size while he
+    edits (the bar's messages float over its bottom for a few seconds) and comes back to full size when he leaves edit
+    mode; her clip presses never move his clip while he edits.
     Never test edit mode in a tab he might use: a test tab with unsaved changes can end up saved with his key. So `git pull --rebase` before touching the library, and
     never overwrite his edits.
   - **In lessons**: when a lesson page teaches words that have clips (or should), add a `{t:'clips', words:[…]}`
@@ -540,9 +545,10 @@ huggingface.co, about 15 min per hour of audio).
     (`{label:'More drills', extra:true, slides:[…]}`) has no tab and Next goes past it; **spare screens inside a part**:
     screens with `extra: true` at the part's end (a helper `X(screen)`; `X(screen, 'b')` starts a second set that opens
     on its own) become a small "➕ more" right after that part's tab. **Only he sees the ➕ and the ✕** (engine `IS_T`:
-    his browser, `lessons-teacher`; the student never sees a reserve until he opens it with 📡 Lead, and has no ✕); a tap
-    opens it ("＋ more" then, in place), ✕ puts it away again, as often as he likes; with 📡 Lead his ➕ / ✕ change the
-    student's page too. So every lesson page gets reserve drills without being asked: a spare set or two at the end of
+    his browser, `lessons-teacher`; the student never sees a reserve until he opens it, and has no ✕); a tap
+    opens it ("＋ more" then, in place), ✕ puts it away again, as often as he likes; his ➕ / ✕ change the student's page
+    too, with or without 📡 Lead, and her Next goes into a part he opened like any other (Dec 16, his words: "it should
+    just act like a normal section once I open it"). So every lesson page gets reserve drills without being asked: a spare set or two at the end of
     the main drill part (same drill, new sentences, its own "All together") and, where it fits, a "More drills" part
     before "Before you go" (e.g. a mix of the lesson's structures); qa.js opens and checks them too.
   - **Homework on the same page** (Nov 23, his wish: clips can't be played in their lessons, so the student does them

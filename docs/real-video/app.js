@@ -43,6 +43,13 @@ function fitEmbed(){
   }
 }
 if (EMBED) { addEventListener('resize', fitEmbed); if (document.fonts) document.fonts.ready.then(fitEmbed); }
+// Edit mode's bar and ⋯ panel come and go and change height (Dec 16: after Save and ✕ the video stayed small, and the first
+// − / + of a time resized it): the video is fitted again whenever they do.
+if (EMBED && window.ResizeObserver) {
+  let fitT = 0;
+  const ro = new ResizeObserver(() => { cancelAnimationFrame(fitT); fitT = requestAnimationFrame(fitEmbed); });
+  ['etools', 'edit'].forEach((id) => { const el = document.getElementById(id); if (el) ro.observe(el); });
+}
 const NOTES = ['ua', 'ru'].includes(Q.get('notes')) ? Q.get('notes') : 'en';
 // Russian (notes=ru): only for the one student whose lessons are in Russian (Nov 24): her 💡 notes (noteRu), the yellow
 // word (ru), the taps on every other word (glossRu, same shape as gloss) and on phrases kept together (togetherRu).
@@ -214,6 +221,7 @@ async function pick(slug, play){
   if (!w) {
     try { const pre = PRE[slug]; delete PRE[slug]; w = norm(await (pre || App.getJSON(`${slug}.json`)), slug); } catch (e) { w = null; }
     if (seq !== pickSeq) return;
+    if (WORDS[slug]) w = WORDS[slug];   // a newer copy came while it loaded (takeWord)
     if (!w) {
       // Not in the library: say so, with an empty card and player (edit mode offers to create it).
       cur = slug; word = null; range = null; started = ended = intent = false;
@@ -404,7 +412,27 @@ addEventListener('message', (e) => {
   const d = e.data; if (!d) return;
   if (d.clipsPause) App.pause();
   if (d.clipsCmd) { remote = true; try { lessonCmd(d.clipsCmd); } finally { remote = false; } }
+  if (d.clipsWord && typeof d.clipsWord.slug === 'string') takeWord(d.clipsWord.slug, d.clipsWord.data);
 });
+// A word saved in edit mode somewhere else (Dec 16, his wish: a clip he deleted or hid stayed on her page until a
+// reload): from the lesson (his save, sent to her page live) or from another tab of this site. The clips on show take it
+// at once and stay on the clip that was on (unless it is gone: then the one in its place). Not while editing here.
+try { new BroadcastChannel('rv-words').onmessage = (e) => { (Array.isArray(e.data) ? e.data : []).forEach((x) => x && takeWord(x.slug, x.data)); }; } catch (e) {}
+function takeWord(slug, data){
+  if (!slug || !data || typeof data !== 'object' || !Array.isArray(data.clips) || App.editing) return;
+  const src = JSON.stringify(data), old = WORDS[slug];
+  if (old && old.src === src) return;   // the same copy again (it can come two ways)
+  const nw = norm(JSON.parse(src), slug); nw.src = src;
+  WORDS[slug] = nw;
+  if (!old || word !== old) return;
+  const was = clip();
+  word = nw;
+  const L = list(), i = was ? L.findIndex((c) => c.v === was.v && Math.abs(c.s - was.s) < 1) : -1;
+  renderCard(); renderChips(); sizeCaption();
+  if (i >= 0) { clipN = i; loadSong(clip()); App.refresh(); }
+  else { clipN = Math.min(clipN, Math.max(0, L.length - 1)); resetContext(); showClip(false); }
+  tellLesson('time');
+}
 // Inside a lesson: what she does here (another clip, ▶ / ❚❚) goes to the lesson page, so the teacher sees it and his
 // 👀 Follow follows it; the lesson page moves this page the same way: {k, playing, flash} (Nov 24, his wish).
 // Every message also says where the clip is: t = the second in the video, run = it is really playing (not loading),
@@ -477,6 +505,12 @@ function syncTime(c){
   }
 }
 function lessonCmd(c){
+  // In edit mode her clips never move his (Dec 16): his clip stays where he is editing; her presses only light up.
+  if (App.editing) {
+    if (Array.isArray(c.marks) && c.marks.length) c.marks.forEach((m) => { if (m && m.ln != null) tapped.add(m.ln + '|' + m.o); });
+    if (c.flash) flashCtl(c.flash);
+    return;
+  }
   const n = list().length, ctx = typeof c.ctx === 'boolean';
   // Her "With context" (Nov 27, his wish): his clips take it too; with 👀 Follow her press plays his clip again that way.
   if (ctx && (c.ctx !== longerMode || (c.ctx && !!c.held !== contextHeld))) { remoteSet('ctx', longerMode); contextHeld = c.ctx && !!c.held; setMode(c.ctx); }
@@ -979,7 +1013,7 @@ $('corner').onclick = () => {
   if (corner.length < 5) return;
   corner = [];
   if (App.toggleEdit) { App.toggleEdit(); return; }
-  const s = document.createElement('script'); s.src = 'edit.js?v=8'; s.onload = () => App.toggleEdit(); document.head.appendChild(s);
+  const s = document.createElement('script'); s.src = 'edit.js?v=9'; s.onload = () => App.toggleEdit(); document.head.appendChild(s);
 };
 let resizeT = null;
 window.addEventListener('resize', () => { hidePop(); clearTimeout(resizeT); resizeT = setTimeout(sizeCaption, 150); });

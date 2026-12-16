@@ -311,22 +311,31 @@ const letterOrder = (s) => {
 // kept outside the screens: live.js fingerprints a screen by its JSON, which must not change once the files are read
 const GONE = new Set();
 const isGone = (s) => GONE.has(s);
-(() => {
+const clipSlug = (t) => String(t).toLowerCase().replace(/[’']/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+// take(word, data): a word he has just saved in edit mode (live.js, Dec 16): its screens are left out or come back at once.
+const ClipWords = (() => {
   const all = []; SECTIONS.forEach((x) => x.slides.forEach((s) => { if (s.t === 'clips') all.push(s); }));
-  if (!all.length) return;
-  const slug = (t) => String(t).toLowerCase().replace(/[’']/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
   const files = {};
   const get = (w) => files[w] || (files[w] = fetch(`https://kiril-tishko.github.io/craneberries/real-video/words/${w}.json`, {cache: 'no-cache'})
     .then((r) => (r.ok ? r.json() : null)).catch(() => null));
-  Promise.all(all.map(async (s) => {
+  const check = async (s) => {
     const only = s.only ? [].concat(s.only) : null;
-    const ws = await Promise.all(s.words.map((w) => get(slug(w))));
+    const ws = await Promise.all(s.words.map((w) => get(clipSlug(w))));
     if (ws.some((w) => !w)) return;
-    if (!ws.some((w) => (w.clips || []).some((c) => !c.hidden && (!only || only.includes(c.v))))) GONE.add(s);
-  })).then(() => {
-    if (!all.some(isGone) || typeof render !== 'function') return;
-    if (isGone(SECTIONS[sec].slides[idx])) render(); else drawDots();
-  });
+    if (ws.some((w) => (w.clips || []).some((c) => !c.hidden && (!only || only.includes(c.v))))) GONE.delete(s); else GONE.add(s);
+  };
+  // Her page leaves a screen that has just gone; his stays on it (he may be in edit mode there, about to show a clip
+  // again), and Next / Back go past it from now on.
+  const redraw = (saved) => {
+    if (typeof render !== 'function') return;
+    if (isGone(SECTIONS[sec].slides[idx]) && !(saved && IS_T)) render(); else { drawBar(); drawDots(); }
+  };
+  if (all.length) Promise.all(all.map(check)).then(() => { if (all.some(isGone)) redraw(false); });
+  return {take(w, data){
+    const k = clipSlug(w); files[k] = Promise.resolve(data);
+    const mine = all.filter((s) => s.words.some((x) => clipSlug(x) === k));
+    if (mine.length) Promise.all(mine.map(check)).then(() => redraw(true));
+  }};
 })();
 // Only the teacher sees the reserve (Dec 1, his rule): the ➕ tabs and the ✕ that puts a part away. On the student
 // site that is his browser (lessons-teacher, as live.js decides; ?as=student shows her side); a page off the site
@@ -829,9 +838,13 @@ const Clips = (() => {
   addEventListener('resize', layout);
   if (window.ResizeObserver) new ResizeObserver(layout).observe(document.querySelector('.stage'));
   // A clip page says when it is laid out: the grey shapes give way to it.
+  // Words he saved in edit mode while this page is open (Dec 16): GitHub Pages serves the old file for a minute or so,
+  // so a clip page that loads now gets the new one from here.
+  const latest = {};
+  const wordTo = (f, k) => { if (latest[k] && f.words && f.words.some((x) => clipSlug(x) === k)) try { f.contentWindow.postMessage({clipsWord: {slug: k, data: latest[k]}}, '*'); } catch (e) {} };
   addEventListener('message', (e) => {
     if (!e.data || !e.data.clipsReady) return;
-    frames.forEach((f) => { if (f.contentWindow === e.source){ f.ready = true; marksTo(f); if (f === shown) reveal(); } });
+    frames.forEach((f) => { if (f.contentWindow === e.source){ f.ready = true; marksTo(f); Object.keys(latest).forEach((k) => wordTo(f, k)); if (f === shown) reveal(); } });
     if (shown && shown.contentWindow === e.source && pending){ const c = pending; pending = null; tell(c); }
   });
   // The live helper hears what she does in the clips on show (a clip changed, ▶ / ❚❚) as a 'lesson-clip' event, and can
@@ -859,7 +872,8 @@ const Clips = (() => {
     if (shown.ready) tell(c); else pending = {...(pending || {}), ...c};
     return true;
   }
-  return {render, clipCmd, mark, marks: () => frames.forEach((f) => { if (f.ready) marksTo(f); })};
+  function word(w, data){ const k = clipSlug(w); latest[k] = data; frames.forEach((f) => wordTo(f, k)); }
+  return {render, clipCmd, mark, word, marks: () => frames.forEach((f) => { if (f.ready) marksTo(f); })};
 })();
 function clipTap(d){
   if (ansRO() || !d.ws || d.ln == null) return;
@@ -890,6 +904,9 @@ window.Lesson = Object.assign(window.Lesson || {}, {
   at: () => [sec, idx],
   // the clips on show (a clips screen on the student site): go to clip k, play or pause, light up a button
   clipCmd: (c) => (Clips.clipCmd ? Clips.clipCmd(c) : false),
+  // a clip word he saved in edit mode (live.js, Dec 16): the clips on this page take it at once, and a clips screen with
+  // no clip left goes (or comes back)
+  clipWord(w, data){ if (!w || !data || !Array.isArray(data.clips)) return; ClipWords.take(w, data); if (Clips.word) Clips.word(w, data); },
   jump(s, i){ if ((s === sec && i === idx) || !SECTIONS[s] || !SECTIONS[s].slides[i]) return; sec = s; idx = i; render(); },
   // parts kept in reserve that are open now; setExtras makes these the open ones (the part on show stays open)
   extras: () => [...opened].filter((n) => SECTIONS[n] && SECTIONS[n].extra).sort((a, b) => a - b),

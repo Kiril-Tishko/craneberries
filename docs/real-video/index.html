@@ -299,6 +299,14 @@ body.editing .capbar [contenteditable]{display:inline-block;padding:0 4px}
 .etools .msg{flex:1 1 100%;color:var(--muted);font-size:13px;min-height:0}
 .etools .msg:empty{display:none}
 .etools .msg.bad{color:var(--accent);font-weight:600}
+/* In a lesson (Dec 16, his words: "the video jumps a bit when I change the length"): the bar's message shows over the
+   bottom of the video for a few seconds (a problem stays), so a message coming or going never resizes the video. */
+body.embed .etools{position:relative}
+body.embed #e-msg{position:absolute;left:10px;right:10px;bottom:calc(100% + 8px);z-index:6;margin:0;padding:7px 12px;border-radius:10px;
+  background:var(--surface);border:1px solid var(--line);box-shadow:0 3px 14px rgb(0 0 0 / .18);color:var(--ink);font-size:13px;line-height:1.35;
+  animation:emsg 7s forwards}
+body.embed #e-msg.bad{animation:none;border-color:var(--accent)}
+@keyframes emsg{0%,85%{opacity:1}100%{opacity:0;visibility:hidden}}
 /* No GitHub key on this site yet: its box comes first in the bar (edit.js keyRow). */
 .ekey{flex:1 1 100%;display:flex;flex-wrap:wrap;align-items:flex-end;gap:6px 8px;padding-bottom:8px;border-bottom:1px solid var(--line)}
 .ekey label{display:grid;gap:4px;flex:1 1 220px;font-weight:700;color:var(--ink)}
@@ -417,6 +425,6 @@ body.editing .capbar .tw{cursor:text}
   <footer class="foot"><button id="about" aria-expanded="false" aria-label="About these clips" title="About these clips">ⓘ</button>
     <span id="credits" hidden>Clips found with <a href="https://captionsearch.app" target="_blank" rel="noopener">Caption Search</a> and <a href="https://youglish.com" target="_blank" rel="noopener">YouGlish.com</a>, song lyrics from <a href="https://lrclib.net" target="_blank" rel="noopener">lrclib.net</a>, played from YouTube (<a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener">YouTube Terms</a> · <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google Privacy Policy</a>).</span></footer>
 </div>
-<script src="app.js?v=27"></script>
+<script src="app.js?v=28"></script>
 </body>
 </html>
