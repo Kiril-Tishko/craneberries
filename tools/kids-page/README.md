@@ -46,3 +46,4 @@ a new word keeps one form on the whole page ("I can skate" … "Let's skate!", n
 Dec 14, his wishes: a reserve tab (`optional: true` in TABS) that only he sees, as "➕ <label>" ("different" waited there);
 his 👁 Show her the answers stays after he has answered on his page; when two look alike (Zib and his twin), put their
 names under them and highlight the one the sentence is about, so nothing needs asking; no drawing card at the end.
+Dec 16 (read through as the student): never more than two look-and-read cards in a row (a tap after each new sentence, or she skips them); when a picture gives the answer away (grandpa vs boy for "older"), add pairs where only the words or numbers tell (two dogs, 3 and 13); no unknown word on the first card ("age"). Reserve parts (➕, `optional: true`) on every page: more of the same drill, plus open questions with writing boxes.
