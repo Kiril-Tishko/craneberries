@@ -266,6 +266,20 @@ huggingface.co, about 15 min per hour of audio).
     her page, `Lesson.clipWord`, pages built from Dec 16 on; his page stays on it). The video keeps its size while he
     edits (the bar's messages float over its bottom for a few seconds) and comes back to full size when he leaves edit
     mode; her clip presses never move his clip while he edits.
+    **Save is safe** (Dec 16): a word is written only over the copy his page started from; if it was changed somewhere
+    else meanwhile (his phone, another tab, Claude adding clips or glosses) nothing is written, his edits stay, and it says
+    "changed somewhere else: reload to get it, then edit again". One save at a time (a double tap saves once); a word
+    list (index.json) that failed to save goes with the next Save; leaving edit mode by ✕ or by the 5-tap corner asks
+    about unsaved changes, and undo / redo start fresh each time. A line typed in the caption with his own ↔ context goes
+    to that line (it used to overwrite the clip's own line). A refused time's red note goes once a time is accepted.
+    **The player, Dec 16**: a clip stops for good when its video ends (YouTube's end) or doesn't load (the message
+    stays, nothing reloads by itself); a word with no clip left (all hidden by a save, or none) stops the clip that was
+    playing; times with decimals on either end count as exact (16 clips with a whole-second start used to play into the
+    next line); a press on ▶ / Space / the timeline before the players are ready counts (the button pulses until it
+    plays); a first load gets 6 s before any nudge, and the nudges start fresh for each clip; ← ← ← quickly counts every
+    step; her With context switches his range too; Follow finds her clip by its video and start (then by place); the
+    word bubble goes under the word when there is no room above; the caption bar is as tall as the longest line of the
+    clips shown (not hidden ones); in a lesson, ⋯ in edit mode no longer shrinks the video.
     Never test edit mode in a tab he might use: a test tab with unsaved changes can end up saved with his key. So `git pull --rebase` before touching the library, and
     never overwrite his edits.
   - **In lessons**: when a lesson page teaches words that have clips (or should), add a `{t:'clips', words:[…]}`

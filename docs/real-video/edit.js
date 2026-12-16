@@ -30,7 +30,7 @@ const undo = [], redo = [];
 const SILENT = 'rv-edit-mute';
 let silent = false;
 try { silent = localStorage.getItem(SILENT) === '1'; } catch (e) {}
-let msg = '', bad = false, sureT = 0, more = false, leaving = false;
+let msg = '', bad = false, sureT = 0, more = false, leaving = false, timeWhy = '';   // timeWhy: the last refused time's warning
 
 /* ---------- GitHub ---------- */
 const b64 = (s) => { let bin = ''; new TextEncoder().encode(s).forEach((b) => { bin += String.fromCharCode(b); }); return btoa(bin); };
@@ -46,15 +46,62 @@ async function readJSON(path){
   if (!r.ok) throw r.status;
   return JSON.parse(unb64((await r.json()).content));
 }
-async function put(path, text, message){
+const sleep = (ms) => new Promise((res) => setTimeout(res, ms));
+// A file as it is on GitHub now (null: there is none). Anything but "there" or "not there" stops the save.
+async function getFile(path){
   const g = await api(path);
   if (g.status === 401 || g.status === 403) throw new Error('the GitHub key doesn’t work (check it and its permissions)');
-  const old = g.ok ? await g.json() : null;
-  if (old && unb64(old.content) === text) return false; // nothing changed
-  const r = await api(path, {method: 'PUT', body: JSON.stringify({message, content: b64(text), branch: BRANCH, ...(old ? {sha: old.sha} : {})})});
-  if (r.status === 409) throw new Error('it was changed somewhere else a moment ago; reload the page and try again');
-  if (!r.ok) throw new Error(`GitHub answered ${r.status}`);
-  return true;
+  if (g.status === 404) return null;
+  if (!g.ok) throw new Error(`GitHub answered ${g.status}`);
+  const j = await g.json();
+  return {sha: j.sha, text: unb64(j.content)};
+}
+const putFile = (path, text, message, old) => api(path, {method: 'PUT',
+  body: JSON.stringify({message, content: b64(text), branch: BRANCH, ...(old ? {sha: old.sha} : {})})});
+// A word as this page writes it, from any copy of it: two copies are the same word when these match.
+function asText(slug, raw){ try { return wordText(App.norm(JSON.parse(raw), slug)); } catch (e) { return raw; } }
+// Every copy of a word this page has had (loaded, saved, or taken from another tab's save). GitHub can still show the copy
+// from before a save of a moment ago: such a copy is no one else's change (and GitHub's own check, the sha sent with the
+// write, refuses it if it is out of date; then it is read again).
+const seen = {};
+const sawText = (slug, text) => { if (text) (seen[slug] = seen[slug] || new Set()).add(text); };
+// A word is written only over the copy this page started from (Dec 16: a save used to write over whatever was there, so
+// a clip added from the phone or by Claude meanwhile was lost without a word). Changed somewhere else: nothing is
+// written, the edits stay here, and it says so.
+const changedElsewhere = (slug) => Object.assign(new Error(`“${(App.WORDS[slug] && App.WORDS[slug].en) || slug}” was changed somewhere else: reload to get it, then edit again.`), {conflict: true});
+async function putWord(slug, text, message){
+  const path = `${DIR}/${slug}.json`, was = base[slug] || '';
+  for (let k = 0; ; k++) {
+    const old = await getFile(path), now = old ? asText(slug, old.text) : '';
+    if (now === text) return false;   // already there
+    if (now !== was && !(seen[slug] && seen[slug].has(now))) throw changedElsewhere(slug);
+    const r = await putFile(path, text, message, old);
+    if (r.status === 409) { if (k < 3) { await sleep(1200); continue; } throw changedElsewhere(slug); }   // look again
+    if (!r.ok) throw new Error(`GitHub answered ${r.status}`);
+    return true;
+  }
+}
+// Words saved whose line in the word list (index.json) isn't written yet: the next Save writes it (Dec 16: when a save
+// stopped halfway, a new word never got into the list). slug → its line.
+const unindexed = new Map();
+async function putIndex(){
+  const path = `${DIR}/index.json`;
+  for (let k = 0; ; k++) {
+    const old = await getFile(path);
+    let index;
+    try { index = old ? JSON.parse(old.text) : []; } catch (e) { index = null; }
+    if (!Array.isArray(index)) throw new Error('the word list on GitHub can’t be read');
+    for (const [slug, entry] of unindexed) { const i = index.findIndex((x) => x.slug === slug); if (i < 0) index.push(entry); else index[i] = entry; }
+    index.sort((a, b) => String(a.en).localeCompare(String(b.en)));
+    const text = indexText(index);
+    if (!old || text !== old.text) {
+      const r = await putFile(path, text, 'Real video clips: word list (edited on the page)', old);
+      if (r.status === 409 && k < 3) { await sleep(1200); continue; }
+      if (!r.ok) throw new Error(`GitHub answered ${r.status}`);
+    }
+    App.INDEX.splice(0, App.INDEX.length, ...index); unindexed.clear();
+    return;
+  }
 }
 // The files stay easy to read: one clip per line.
 function wordText(w){
@@ -88,34 +135,40 @@ function wordText(w){
 }
 const indexText = (list) => `[\n${list.map((x) => `  ${JSON.stringify(x)}`).join(',\n')}\n]\n`;
 
-async function save(){
+// One save at a time (Dec 16: a double tap on Save sent everything twice, and the second one said "changed somewhere
+// else"): pressed again meanwhile, it waits for the one going on.
+let saving = null, busy = false;
+function save(){
+  if (!saving) saving = doSave().finally(() => { saving = null; busy = false; render(); });
+  return saving;
+}
+// Something not saved yet: changed words, or the word list a save didn't get to.
+const pending = () => changed().length > 0 || unindexed.size > 0;
+async function doSave(){
   if (document.activeElement && document.activeElement.isContentEditable) document.activeElement.blur();
-  if (!token) { say('Add the GitHub key first, in the box above (it’s asked only once).', true); render(); return; }
+  if (!token) { say('Add the GitHub key first, in the box above (it’s asked only once).', true); return false; }
   const todo = changed();
-  if (!todo.length) { say('Nothing to save: nothing has changed.'); return; }
-  say('Saving…');
-  try {
-    const index = await readJSON(`${DIR}/index.json`).catch(() => App.INDEX.slice());
-    const done = [];
-    try {
-      for (const slug of todo) {
-        const w = App.WORDS[slug], text = wordText(w);
-        await put(`${DIR}/${slug}.json`, text, `Real video clips: ${w.en || slug} (edited on the page)`);
-        const entry = {slug, en: w.en || slug, ua: w.ua || '', pic: w.pic || '', n: w.clips.filter((c) => !c.hidden).length};
-        const i = index.findIndex((x) => x.slug === slug);
-        if (i < 0) index.push(entry); else index[i] = entry;
-        base[slug] = text; done.push({slug, data: JSON.parse(text)});
-      }
-    } finally { tellSaved(done); }
-    index.sort((a, b) => a.en.localeCompare(b.en));
-    await put(`${DIR}/index.json`, indexText(index), 'Real video clips: word list (edited on the page)');
-    App.INDEX.splice(0, App.INDEX.length, ...index);
-    // In a lesson her page takes it at once (live.js); the library's own page (GitHub Pages) a minute or two later.
-    say(parent !== window ? 'Saved ✓ Her page has it now.' : 'Saved ✓ The live page shows it within a minute or two.');
-  } catch (e) {
-    say(`Not saved: ${e.message || e}`, true);
+  if (!todo.length && !unindexed.size) { say('Nothing to save: nothing has changed.'); return true; }
+  busy = true; say('Saving…'); render();
+  const done = []; let err = null;
+  for (const slug of todo) {
+    const w = App.WORDS[slug], text = wordText(w);
+    try { await putWord(slug, text, `Real video clips: ${w.en || slug} (edited on the page)`); }
+    catch (e) { err = err || e; if (e.conflict) continue; break; }   // the other words still go; a GitHub problem stops it
+    base[slug] = text; sawText(slug, text);
+    unindexed.set(slug, {slug, en: w.en || slug, ua: w.ua || '', pic: w.pic || '', n: w.clips.filter((c) => !c.hidden).length});
+    done.push({slug, data: JSON.parse(text)});
   }
-  render();
+  tellSaved(done);
+  if (unindexed.size && !(err && !err.conflict)) {
+    try { await putIndex(); } catch (e) {
+      if (!err) { err = new Error(String(e.message || e)); err.say = `Saved ✓, but not the word list yet (${err.message}): press Save again.`; }
+    }
+  }
+  if (err) say(err.say || `Not saved: ${err.message || err}${err.conflict && done.length ? ' The other words are saved.' : ''}`, true);
+  // In a lesson her page takes it at once (live.js); the library's own page (GitHub Pages) a minute or two later.
+  else say(parent !== window ? 'Saved ✓ Her page has it now.' : 'Saved ✓ The live page shows it within a minute or two.');
+  return !err;
 }
 
 // What was saved goes at once to the lesson this page is in (Dec 16, his words: "whenever I delete a clip … it takes
@@ -173,11 +226,14 @@ function setEditable(on){
 }
 App.toggleEdit = async () => {
   const keep = App.clip();
-  App.editing = !App.editing; more = false;
+  App.editing = !App.editing; more = false; leaving = false;
   document.body.classList.toggle('editing', App.editing);
   $('etools').hidden = !App.editing; $('edit').hidden = true;
   setEditable(App.editing);
   App.setSilent(App.editing && silent);
+  // The undo steps end with edit mode (Dec 16: a Ctrl+Z after coming back put an old copy over the newest one, and it
+  // didn't even count as a change to save).
+  if (!App.editing) { undo.length = 0; redo.length = 0; before = null; }
   if (App.editing && token) {
     // Edit the newest version (the live page can be a minute behind), unless there are unsaved changes.
     App.getJSON = (path) => readJSON(`${DIR}/${path}`);
@@ -185,6 +241,7 @@ App.toggleEdit = async () => {
     if (w && !changed().includes(w.slug)) {
       try {
         App.WORDS[w.slug] = App.norm(await readJSON(`${DIR}/${w.slug}.json`), w.slug); delete base[w.slug];
+        sawText(w.slug, wordText(App.WORDS[w.slug]));
         await App.pick(w.slug, false);
         // Stay on the clip that was open (picking the word again starts at its first clip).
         const L = App.list(), i = keep ? L.findIndex((c) => c.v === keep.v && Math.abs(c.s - keep.s) < 0.05) : -1;
@@ -196,11 +253,19 @@ App.toggleEdit = async () => {
   if (App.word) {
     const i = App.list().indexOf(keep);
     App.clipN = i < 0 ? 0 : i;
-    App.renderCard(); App.showClip(false);
+    App.renderCard(); App.sizeCaption(); App.showClip(false);   // (edit mode shows every clip, students the ones they see)
   }
   render();
 };
-window.addEventListener('beforeunload', (e) => { if (changed().length) { e.preventDefault(); e.returnValue = ''; } });
+// ✕ and the 5 taps in the corner: with something not saved yet, ask first (save, throw it away, or keep editing).
+App.leaveEdit = () => { if (pending()) { leaving = true; render(); } else App.toggleEdit(); };
+// A newer copy of a word came from a save in another tab or frame while this page isn't editing (app.js takeWord): edits
+// here start from it now (Dec 16: else "Save (1 word)" and "Leave site?" for changes nobody made here).
+App.onTake = (slug, w) => {
+  if (App.editing || !(slug in base)) return;
+  const t = wordText(w); base[slug] = t; sawText(slug, t);
+};
+window.addEventListener('beforeunload', (e) => { if (pending()) { e.preventDefault(); e.returnValue = ''; } });
 
 /* ---------- undo and redo ---------- */
 // Called just before a change. Quick repeats of the same thing (typing in one field, several + taps) are one step.
@@ -211,7 +276,7 @@ function remember(key){
   keep({slug: w.slug, text: wordText(w), clipN: App.clipN, key, t: now});
 }
 function keep(s){
-  if (!(s.slug in base)) base[s.slug] = s.text;
+  if (!(s.slug in base)) { base[s.slug] = s.text; sawText(s.slug, s.text); }
   undo.push(s); if (undo.length > 300) undo.shift();
   redo.length = 0;
 }
@@ -262,7 +327,7 @@ function say(text, isBad){
 const saveLabel = (n) => (n ? `Save (${n} word${n > 1 ? 's' : ''})` : 'Save');
 function touch(){
   const b = $('e-save'), n = changed();
-  if (b) { b.textContent = saveLabel(n.length); b.title = n.length ? `Not saved yet: ${n.map((s) => App.WORDS[s].en || s).join(', ')}` : 'Nothing to save'; }
+  if (b && !busy) { b.textContent = saveLabel(n.length); b.title = n.length ? `Not saved yet: ${n.map((s) => App.WORDS[s].en || s).join(', ')}` : 'Nothing to save'; }
 }
 const r2 = (x) => Math.round(x * 100) / 100;
 const aroundText = (a) => (a || []).map((l) => `${l[0]} | ${l[1]} | ${l[2]}`).join('\n');
@@ -320,7 +385,7 @@ function render(){
       ? '<button class="btn" data-act="ctx0" title="Back to the lines around it">↺</button>' : ''}</span>` : ''}` : ''}
     <span class="right">
       <button class="btn" id="e-mute" aria-pressed="${silent}" aria-label="${silent ? 'Sound off while editing' : 'Sound on'}" title="${silent ? 'Sound off while editing' : 'Sound on'}">${silent ? '🔇' : '🔊'}</button>
-      <button class="btn primary" id="e-save">${saveLabel(changed().length)}</button>
+      <button class="btn primary" id="e-save"${busy ? ' disabled' : ''}>${busy ? 'Saving…' : saveLabel(changed().length)}</button>
       <button class="btn" id="e-more" aria-expanded="${more}" aria-label="More" title="More">⋯</button>
       <button class="btn" id="e-exit" aria-label="Leave edit mode" title="Leave edit mode">✕</button>
     </span>
@@ -451,9 +516,9 @@ document.addEventListener('click', (e) => {
   const w = App.word, c = App.clip();
   if (b.id === 'e-save') save();
   // Leaving with changes that aren't saved asks first: save them, throw them away, or stay.
-  else if (b.id === 'e-exit') { if (changed().length) { leaving = true; render(); } else App.toggleEdit(); }
+  else if (b.id === 'e-exit') App.leaveEdit();
   else if (b.id === 'e-leave-stay') { leaving = false; render(); }
-  else if (b.id === 'e-leave-save') { leaving = false; save().then(() => { if (!changed().length) App.toggleEdit(); else render(); }); }
+  else if (b.id === 'e-leave-save') { leaving = false; save().then(() => { if (App.editing && !pending()) App.toggleEdit(); else render(); }); }
   else if (b.id === 'e-leave-drop') {
     leaving = false; discard(); say('');
     if (App.word && !App.WORDS[App.word.slug] && App.INDEX[0]) App.pick(App.INDEX[0].slug, false);
@@ -513,13 +578,15 @@ document.addEventListener('click', (e) => {
     }
   } else if (b.dataset.now && c) {
     const f = b.dataset.now, v = r2(App.now()), why = badTime(c, f, v);
-    if (why) { say(why, true); return; }
+    if (why) { say(why, true); timeWhy = why; return; }
     remember(null);
+    if (bad && msg === timeWhy) say('');   // the time is right now: its warning goes (Dec 16: it stayed over the video)
     tset(c, f, v); touch(); App.refresh(); render();
   } else if (b.dataset.nudge && c) {
     const [f, d] = b.dataset.nudge.split(':'), v = r2(tget(c, f) + parseFloat(d)), why = badTime(c, f, v);
-    if (why) { say(why, true); return; }
+    if (why) { say(why, true); timeWhy = why; return; }
     remember(`nudge-${f}`);
+    if (bad && msg === timeWhy) say('');   // (as above)
     const had = !!c.ctx;
     tset(c, f, v); touch(); App.refresh();
     const inp = $('etools').querySelector(`[data-t="${f}"]`); if (inp) inp.value = fmt(tget(c, f));

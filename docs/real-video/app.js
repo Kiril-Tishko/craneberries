@@ -34,8 +34,11 @@ function fitEmbed(){
   B.toggle('short', short);
   // The clip arrows: beside the video when there is room, otherwise on its edges ('ovl').
   B.toggle('ovl', short || W < 560);
+  // Edit mode's ⋯ panel doesn't take the video's room: the page scrolls down to it (Dec 16: with ⋯ open the video shrank
+  // to its smallest size).
+  const ed = document.getElementById('edit'), skip = B.contains('editing') && ed && !ed.hidden ? ed.getBoundingClientRect().height + 8 : 0;
   for (let k = 0; k < 3; k++) {
-    const others = app.getBoundingClientRect().height - video.getBoundingClientRect().height;
+    const others = app.getBoundingClientRect().height - video.getBoundingClientRect().height - skip;
     const side = !B.contains('ovl') && !B.contains('single') ? 2 * (46 + 8) : 0;
     const w = Math.max(160, Math.min(short ? Math.floor(W * 0.58) : W - side, 1100, Math.floor((H - others - 4) * 16 / 9)));
     if (app.style.getPropertyValue('--vw') === `${w}px`) break;
@@ -71,7 +74,8 @@ const LIB = new URL('words/', document.baseURI);
 
 // Exact times (with decimals, from Caption Search or set in edit mode): start just before the line and stop when it
 // ends, before the next line. Whole-second times (YouGlish): start a bit early, stop about a second later (or at the
-// next line).
+// next line). A clip counts as exact when either of its times has decimals (Dec 16: 752 → 752.48 is exact; 21 clips like
+// it ran a second into the next line).
 const EXACT_BEFORE = 0.1, EXACT_AFTER = 0.12, PAD_BEFORE = 0.4, PAD_AFTER = 1.2, LONGER_BEFORE = 6, LONGER_AFTER = 4;
 const STEP = 1; // ← → and double-tap move this many seconds
 
@@ -260,7 +264,11 @@ let single = false;
 function showClip(play, at){
   const L = list();
   drawCount(L.length, clipN);
-  started = false; ended = false; intent = false;
+  // A clip still playing stops first (Dec 16: a word with every clip hidden, or his save hiding the clip she was playing,
+  // left it playing on to the end of the video, with nothing on the page able to stop it).
+  if (S().ready && started && !ended) P().pauseVideo();
+  started = false; ended = false; intent = false; stallSince = 0; nudges = 0;
+  if (!play) wantPlay = null;
   if (!L.length) {
     range = null; showLine('', 'No clips for this word yet.'); setNote(''); drawTimeline(0); setCover();
     if (App.onClip) App.onClip();
@@ -424,6 +432,9 @@ function takeWord(slug, data){
   if (old && old.src === src) return;   // the same copy again (it can come two ways)
   const nw = norm(JSON.parse(src), slug); nw.src = src;
   WORDS[slug] = nw;
+  if (App.onTake) App.onTake(slug, nw);   // edit mode's "as last saved" copy of it follows (edit.js)
+  // The word on show wasn't in the library yet when this page opened ("isn't in the library yet"): it shows now.
+  if (!old && cur === slug && !word) { pick(slug, false); tellLesson('time'); return; }
   if (!old || word !== old) return;
   const was = clip();
   word = nw;
@@ -448,8 +459,9 @@ function tellLesson(kind, more){
   if (!EMBED || parent === window || remote) return;
   const c = clip();
   try {
+    // (s = where the clip starts: with v it finds the same clip on his page even when the two list them differently.)
     parent.postMessage({clipsEv: kind, k: clipN, n: list().length, playing: isPlaying(), ctx: longerMode, held: contextHeld,
-      t: curT(), run: running(), rate, v: c ? c.v : '', ...more}, '*');
+      t: curT(), run: running(), rate, v: c ? c.v : '', s: c ? c.s : null, ...more}, '*');
   } catch (e) {}
   if (kind !== 'word') timeSent = performance.now();
 }
@@ -504,6 +516,18 @@ function syncTime(c){
     ended = false; jumped(t); shown = null; P().seekTo(t, true); drawTimeline(t); setCover();
   }
 }
+// Her clip on this page: the one with her video and start (Dec 16: for a moment after a save, or on an older page, the two
+// pages can list a word's clips differently, and her clip's place then pointed at another clip here), else her place.
+function herClip(c){
+  const L = list();
+  if (c.v) {
+    const same = L.map((x, i) => (x.v === c.v ? i : -1)).filter((i) => i >= 0);
+    const at = typeof c.s === 'number' ? same.find((i) => Math.abs(L[i].s - c.s) < 0.6) : undefined;
+    if (at !== undefined) return at;
+    if (same.length && !same.includes(c.k)) return same[0];
+  }
+  return c.k >= 0 && c.k < L.length ? c.k : -1;
+}
 function lessonCmd(c){
   // In edit mode her clips never move his (Dec 16): his clip stays where he is editing; her presses only light up.
   if (App.editing) {
@@ -511,17 +535,24 @@ function lessonCmd(c){
     if (c.flash) flashCtl(c.flash);
     return;
   }
-  const n = list().length, ctx = typeof c.ctx === 'boolean';
+  const ctx = typeof c.ctx === 'boolean';
   // Her "With context" (Nov 27, his wish): his clips take it too; with 👀 Follow her press plays his clip again that way.
-  if (ctx && (c.ctx !== longerMode || (c.ctx && !!c.held !== contextHeld))) { remoteSet('ctx', longerMode); contextHeld = c.ctx && !!c.held; setMode(c.ctx); }
+  // His clip takes the new range at once (Dec 16: a clip paused mid-way went on the old way, and with Follow it was
+  // pulled back and forth between the two).
+  if (ctx && (c.ctx !== longerMode || (c.ctx && !!c.held !== contextHeld))) {
+    remoteSet('ctx', longerMode); contextHeld = c.ctx && !!c.held; setMode(c.ctx);
+    const cl = clip();
+    if (cl) { range = rangeOf(cl, longerMode); shown = null; drawTimeline(curT() ?? range.from); }
+  }
   if (Array.isArray(c.marks) && c.marks.length) {
     c.marks.forEach((m) => { if (m && m.ln != null) tapped.add(m.ln + '|' + m.o); });
     if (clip() && !$('capbar').querySelector('[contenteditable]')) redrawLine();
   }
   if (typeof c.rate === 'number' && c.rate !== rate) setRate(c.rate);
-  if (typeof c.k === 'number' && c.k >= 0 && c.k < n && c.k !== clipN) {
+  const k = typeof c.k === 'number' ? herClip(c) : -1;
+  if (k >= 0 && k !== clipN) {
     remoteSet('clip', clipN); remoteSet('play', isPlaying());
-    clipN = c.k; if (!ctx) resetContext();
+    clipN = k; if (!ctx) resetContext();
     const cl = clip(), at = c.playing ? atOf(c) : undefined;
     showClip(!!c.playing, at);
     if (!c.playing && cl) syncTime(c);
@@ -553,7 +584,10 @@ function showPop(el){
   p.classList.toggle('long', why); p.hidden = false;
   const half = p.offsetWidth / 2 + 8;
   p.style.left = `${Math.min(innerWidth - half, Math.max(half, r.left + r.width / 2))}px`;
-  p.style.top = `${r.top - 8}px`;
+  // Over the word, or under it when there is no room over it (Dec 16: a long one went off the top of a low screen).
+  const below = r.top - 8 - p.offsetHeight < 4 && innerHeight - r.bottom > r.top;
+  p.classList.toggle('below', below);
+  p.style.top = `${below ? r.bottom + 8 : r.top - 8}px`;
   g.box.classList.add('on');
 }
 // The bubble is solid: a click (or selecting its text) inside it keeps it open; tapping the same word again closes it.
@@ -570,12 +604,17 @@ document.addEventListener('keydown', (e) => {
   if (e.key === 'Enter' && capHidden && e.target.closest && e.target.closest('#capbar')) showCaption();
 });
 // Edit mode: what is typed in the caption bar goes to the line that is shown there.
+// (With his own context range the lines shown are copies: `src` is the line itself. Dec 16: a line around it went into
+// the clip's own line.)
 App.setShownLine = (text) => {
   const c = clip(); if (!c) return;
-  if (lineRef && (c.around || []).includes(lineRef)) lineRef[2] = text; else c.line = text;
+  const ref = lineRef && (lineRef.src || lineRef);
+  if (ref && (c.around || []).includes(ref)) ref[2] = text; else c.line = text;
 };
 const capFocus = () => $('capbar').contains(document.activeElement);
-// The caption bar keeps the height of this word's longest line, so nothing below it moves from clip to clip.
+// The caption bar keeps the height of this word's longest line, so nothing below it moves from clip to clip. Only the
+// clips this page shows count (Dec 16: hidden clips and the ones a lesson leaves out made the bar, and so the video,
+// lose room for lines nobody sees); in edit mode that is all of them.
 function sizeCaption(){
   if (!word) return;
   const bar = $('capbar'), probe = bar.cloneNode(false);
@@ -583,7 +622,7 @@ function sizeCaption(){
   probe.style.cssText = `position:absolute;visibility:hidden;left:-9999px;top:0;width:${bar.clientWidth}px;min-height:0`;
   document.body.appendChild(probe);
   let h = 0;
-  for (const c of word.clips) for (const t of [c.line || '', ...(c.around || []).map((l) => l[2]), ...(c.near || []).map((l) => l[2])]) {
+  for (const c of list()) for (const t of [c.line || '', ...(c.around || []).map((l) => l[2]), ...(c.near || []).map((l) => l[2])]) {
     probe.innerHTML = `<span>${esc(t).replace(word.re, (m) => `<mark>${m}</mark>`)}</span>`;
     h = Math.max(h, probe.getBoundingClientRect().height);
   }
@@ -649,7 +688,8 @@ function rangeOf(c, longer){
     const [from, to] = ctxOf(c);   // never shorter than the clip itself
     const src = c.sung && c.sung.length && !App.editing ? c.allSung
       : [...(c.around || []).filter((l) => l[0] < c.s), [c.s, c.e, c.line], ...(c.around || []).filter((l) => l[0] > c.s)];
-    const lines = src.filter((l) => l[1] > from + 0.05 && l[0] < to - 0.05).map((l) => [l[0], l[1], l[2]]);
+    // (copies, so the edges can stretch; each keeps its own line as `src`, where edit mode's typing goes)
+    const lines = src.filter((l) => l[1] > from + 0.05 && l[0] < to - 0.05).map((l) => Object.assign([l[0], l[1], l[2]], {src: l}));
     if (lines.length) { lines[0][0] = Math.min(lines[0][0], from); lines[lines.length - 1][1] = Math.max(lines[lines.length - 1][1], to); }
     return {from: Math.max(0, from), to, lines: lines.length > 1 ? lines : null, c, longer};
   }
@@ -658,7 +698,7 @@ function rangeOf(c, longer){
     const lines = c.allSung.filter((l) => l[1] > from + 0.2 && l[0] < to - 0.2).map((l) => [Math.max(l[0], from), l[1], l[2]]);
     return {from: Math.max(0, from - EXACT_BEFORE), to: to + 0.1, lines: lines.length ? lines : null, c, longer};
   }
-  const around = c.around || [], exact = !Number.isInteger(c.s);
+  const around = c.around || [], exact = !Number.isInteger(c.s) || !Number.isInteger(c.e);
   const before = around.filter((l) => l[0] < c.s), after = around.filter((l) => l[0] > c.s);
   if (longer && around.length) {
     const lines = [...before, [c.s, c.e, c.line], ...after];
@@ -688,7 +728,7 @@ function warm(s, c, from){
     else if (s !== S() || !started) s.p.seekTo(from, true);
     return;
   }
-  s.vid = c.v; s.loaded = false; s.warming = true; s.warmFrom = from;
+  s.vid = c.v; s.loaded = false; s.warming = true; s.warmFrom = from; s.frac = 0;
   s.p.mute(); s.p.loadVideoById({videoId: c.v, startSeconds: from});
 }
 // Play the clip from its start (or from `at`). If its video is already loaded, it just jumps there: no reload.
@@ -696,8 +736,10 @@ function playClip(at){
   const c = clip(), s = S();
   if (!c) return;
   range = rangeOf(c, longerMode); shown = null;
-  if (!s.ready) { wantPlay = {at}; return; }
+  // The players are still loading: the press counts, the clip starts the moment they are ready (the cover says so).
+  if (!s.ready) { wantPlay = {at}; setCover(); return; }
   started = true; ended = false; intent = true; loadedAt = pressAt = performance.now(); waitSent = false;
+  stallSince = 0; nudges = 0;   // a stall of the clip before is not this one's
   showLine(lineOf(c));
   const from = at ?? range.from;
   jumped(from);
@@ -708,13 +750,20 @@ function playClip(at){
   // Still loading ahead (muted) from this very second: it just plays on, with sound, instead of loading again (Dec 8:
   // a press on ▶ while the clip was still loading started the load over, so she waited longer).
   else if (s.vid === c.v && warming && Math.abs(from - s.warmFrom) < 0.3) s.p.playVideo();
-  else { s.vid = c.v; s.loaded = false; s.p.loadVideoById({videoId: c.v, startSeconds: from}); }
+  else { s.vid = c.v; s.loaded = false; s.frac = 0; s.p.loadVideoById({videoId: c.v, startSeconds: from}); }
   s.p.setPlaybackRate(rate);
   setCover();
 }
 App.playClip = playClip;
 const isPlaying = () => started && !ended && intent;
-App.pause = () => { wantPlay = null; waitSent = true; if (isPlaying()) { intent = false; P().pauseVideo(); setCover(); } };
+// Stop: the clip on show, or a press still waiting for the players. A player that plays with no clip started stops too
+// (Dec 16: the lesson's "pause" missed one that was left playing).
+App.pause = () => {
+  const had = !!wantPlay; wantPlay = null; waitSent = true;
+  if (isPlaying()) { intent = false; P().pauseVideo(); setCover(); return; }
+  if (had) setCover();
+  if (ready() && !S().warming && P().getPlayerState() === YT.PlayerState.PLAYING) P().pauseVideo();
+};
 // Edit mode's 🔇: no sound while she edits (students always have sound).
 App.silent = false;
 App.setSilent = (on) => {
@@ -724,7 +773,15 @@ App.setSilent = (on) => {
 // Play/pause: a paused clip goes on from where it stopped; a finished one plays again.
 // A press that comes just as the clip ends was meant as "pause": it stays stopped instead of starting over.
 function toggle(){
-  if (!ready() || !range) return;
+  if (!range) return;
+  // The players are still loading (Dec 16: a tap on ▶ then did nothing): the press counts and the clip starts as soon as
+  // they are ready; a second press takes it back.
+  if (!ready()) {
+    if (!clip()) return;
+    wantPlay = wantPlay ? null : {at: undefined};
+    setCover(); tellLesson(wantPlay ? 'play' : 'pause');
+    return;
+  }
   // His press crossed hers on the way (his 👀 Follow): she just did what he meant, so it stays that way.
   if (raced('play') && rx.play.was !== isPlaying()) { setCover(); return; }
   if (isPlaying()) { intent = false; waitSent = true; P().pauseVideo(); }
@@ -733,10 +790,16 @@ function toggle(){
   setCover();
   tellLesson(isPlaying() ? 'play' : 'pause');
 }
+// Where the clip is. Right after a jump the player still says the second it was at before for a moment, so for half a
+// second it is counted from the jump (Dec 16: quick ← ← lost a step, and ← just as a clip ended could end it).
+function estT(playing){
+  const dt = performance.now() - tFromAt;
+  return dt < 500 ? tFrom + (playing ? dt / 1000 * rate : 0) : P().getCurrentTime();
+}
 // 1 second back or forward, inside the clip. A paused clip stays paused.
 function seekBy(d){
   if (!ready() || !started || performance.now() - loadedAt < 400) return;
-  const t = Math.min(range.to - 0.05, Math.max(range.from, P().getCurrentTime() + d));
+  const t = Math.min(range.to - 0.05, Math.max(range.from, estT(running()) + d));
   if (t < range.to - 0.1) ended = false;
   jumped(t); shown = null; P().seekTo(t, true); drawTimeline(t); setCover();
   flash(d < 0 ? 'flashl' : 'flashr');
@@ -745,33 +808,45 @@ function seekBy(d){
 function flash(id){
   const f = $(id); f.classList.add('on'); clearTimeout(f.t); f.t = setTimeout(() => f.classList.remove('on'), 350);
 }
-// A clip that should be playing but hangs while loading (YouTube sometimes stalls after a jump, mostly with context):
-// after 2.5 s it gets the nudge a ← → gives (a jump to where it is), and after two nudges it loads again from there.
+// A clip that should be playing but hangs (YouTube sometimes stalls after a jump, mostly with context): after 2.5 s it
+// gets the nudge a ← → gives (a jump to where it is), and after two nudges it loads again from there. A video that has
+// not started yet is given longer (6 s) and only asked to play, no jump (a jump while it loads can make YouTube start at
+// 0:00), and it is loaded again only when nothing more has come in since the last look (Dec 16: on a slow line it is
+// still on its way, and loading it again starts over).
 let stallSince = 0, nudges = 0;
 function nudge(t){
   const s = S(), c = range.c, from = Math.min(range.to - 0.2, Math.max(range.from, t || range.from));
-  if (++nudges <= 2) { s.p.seekTo(from, true); s.p.playVideo(); }
-  else { nudges = 0; s.vid = c.v; s.loaded = false; s.p.loadVideoById({videoId: c.v, startSeconds: from}); }
+  const frac = typeof s.p.getVideoLoadedFraction === 'function' ? +s.p.getVideoLoadedFraction() || 0 : -1;
+  const coming = frac > (s.frac || 0); s.frac = frac;
+  if (++nudges <= 2 || coming) { if (s.loaded) s.p.seekTo(from, true); s.p.playVideo(); }
+  else { nudges = 0; s.vid = c.v; s.loaded = false; s.frac = 0; s.p.loadVideoById({videoId: c.v, startSeconds: from}); }
   s.p.setPlaybackRate(rate);
 }
+// The clip has ended: at its line's end, or at the end of the video itself (Dec 16: a clip set to stop after its video
+// ends went round and round). It stops there, ↻ shows, and the lesson hears it.
+function endClip(){
+  P().pauseVideo(); ended = true; intent = false; endedAt = performance.now(); stallSince = 0; nudges = 0;
+  // Listen first: the caption stays hidden at the end too; only a tap on it shows it (his rule, Nov 21).
+  if (range.lines) { showLine(lineOf(range.c)); shown = null; }
+  drawTimeline(range.to); setCover(); tellLesson('end');
+}
+// The video's own end counts only when no jump or start came in the last moment (the player can still say "ended"
+// right after ↻).
+const videoEnded = (st) => st === YT.PlayerState.ENDED && started && !ended && !!range && performance.now() - tFromAt > 700;
 // One clock for everything: stop at the end, move the timeline, and with context follow the lines.
 setInterval(() => {
   // Right after a load the player can still report the old clip's time for a moment: wait for the new one.
   if (!ready() || !range || !started || performance.now() - loadedAt < 300) return;
-  const playing = P().getPlayerState() === YT.PlayerState.PLAYING, t = P().getCurrentTime();
+  const st = P().getPlayerState(), playing = st === YT.PlayerState.PLAYING, t = estT(playing);
+  if (videoEnded(st)) { endClip(); return; }
   if (intent && !ended && !playing && !dragging) {
     const now = performance.now();
     if (!stallSince) stallSince = now;
-    else if (now - stallSince > 2500) { stallSince = now; nudge(t); return; }
+    else if (now - stallSince > (S().loaded ? 2500 : 6000)) { stallSince = now; nudge(t); return; }
   } else { stallSince = 0; if (playing) nudges = 0; }
   // Safety net: if the video ever plays outside the clip (YouTube started it somewhere else), bring it back.
   if (playing && (t < range.from - 0.5 || t > range.to + 0.5)) { P().seekTo(range.from, true); return; }
-  if (playing && t >= range.to - 0.06) {
-    P().pauseVideo(); ended = true; intent = false; endedAt = performance.now();
-    // Listen first: the caption stays hidden at the end too; only a tap on it shows it (his rule, Nov 21).
-    if (range.lines) { showLine(lineOf(range.c)); shown = null; }
-    drawTimeline(range.to); setCover(); tellLesson('end'); return;
-  }
+  if (playing && t >= range.to - 0.06) { endClip(); return; }
   if (playing && EMBED && performance.now() - timeSent > 2000) tellLesson('time');
   if (!ended && !dragging) drawTimeline(t);
   if (range.lines && !ended && !capFocus()) {
@@ -790,15 +865,17 @@ function drawTimeline(t){
   $('tlword').style.left = `${ws * 100}%`; $('tlword').style.width = `${Math.max(0, we - ws) * 100}%`;
   $('tltime').textContent = `${(f * len).toFixed(1)} / ${len.toFixed(1)} s`;
 }
-// ▶ before it starts or while paused, ❚❚ while playing, ↻ when it has ended.
+// ▶ before it starts or while paused, ❚❚ while playing, ↻ when it has ended. A press waiting for the players to load
+// ('wait'): the big ▶ breathes softly and the small button shows ❚❚ (a second press takes it back).
 function setCover(){
-  const playing = isPlaying(), icon = playing ? 'pause' : ended ? 'again' : 'play';
+  const playing = isPlaying(), wait = !!wantPlay && !started, on = playing || wait, icon = on ? 'pause' : ended ? 'again' : 'play';
   $('cover').classList.toggle('playing', playing);
   $('cover').classList.toggle('dim', !playing && started);
-  $('cover').setAttribute('aria-label', playing ? 'Pause' : ended ? 'Play again' : 'Play');
+  $('cover').classList.toggle('wait', wait);
+  $('cover').setAttribute('aria-label', on ? 'Pause' : ended ? 'Play again' : 'Play');
   $('bigicon').setAttribute('href', `#i-${ended ? 'again' : 'play'}`);
   $('ppicon').setAttribute('href', `#i-${icon}`);
-  $('pp').setAttribute('aria-label', playing ? 'Pause' : ended ? 'Play again' : 'Play');
+  $('pp').setAttribute('aria-label', on ? 'Pause' : ended ? 'Play again' : 'Play');
 }
 function setMode(longer){
   longerMode = longer; if (!longer) contextHeld = false;
@@ -847,6 +924,8 @@ window.onYouTubeIframeAPIReady = () => {
           }
           if (e.data === YT.PlayerState.PLAYING) s.loaded = true;
           if (s !== S()) return;
+          // The video itself has ended (the clip was set to stop after it): the clip ends there.
+          if (videoEnded(e.data)) { endClip(); return; }
           // It started although you pressed pause while it was loading: pause it now.
           if (e.data === YT.PlayerState.PLAYING && !isPlaying()) s.p.pauseVideo();
           // It really plays now: the lesson page hears where (and, after ▶, how long it took to start).
@@ -861,7 +940,15 @@ window.onYouTubeIframeAPIReady = () => {
         },
         onError: () => {
           if (s !== S()) { s.vid = null; s.warming = false; return; }
+          // The clip on show didn't load (gone, private, not allowed outside YouTube): nothing waits for it or tries
+          // again by itself (Dec 16: it showed as playing over YouTube's error and was loaded again every few seconds);
+          // the cover stays dark with ▶, and a press tries once more.
+          s.vid = null; s.warming = false; s.loaded = false; s.frac = 0;
+          const was = started || !!wantPlay;
+          wantPlay = null; stallSince = 0; nudges = 0; started = false; ended = false; intent = false;
+          setCover(); if (range) drawTimeline(range.from);
           showLine('', 'This clip didn’t load. Try the next one →');
+          if (was) tellLesson('time');
         }
       }
     });
@@ -879,6 +966,8 @@ $('cover').onclick = (e) => {
     if (tapWas === 'playing') { intent = true; P().playVideo(); } else if (tapWas === 'paused') { intent = false; P().pauseVideo(); }
     tapWas = null; lastTap = 0; seeking = now; seekBy(dir * STEP); return;
   }
+  // (While the players load, a quick second tap is part of a double tap: it doesn't take the press back.)
+  if (!started && wantPlay && now - lastTap < 300) return;
   lastTap = now;
   tapWas = isPlaying() ? 'playing' : started && !ended ? 'paused' : null;
   toggle();
@@ -889,8 +978,9 @@ const pointT = (e) => {
   const box = $('tl').getBoundingClientRect();
   return range.from + Math.min(1, Math.max(0, (e.clientX - box.left) / box.width)) * (range.to - range.from);
 };
+// (Before the players are ready a press on it counts too: the clip starts from there once they are.)
 $('tlhit').onpointerdown = (e) => {
-  if (!ready() || !range) return;
+  if (!range || !clip()) return;
   dragging = true; $('tlhit').setPointerCapture(e.pointerId); drawTimeline(pointT(e));
 };
 $('tlhit').onpointermove = (e) => { if (dragging) drawTimeline(pointT(e)); };
@@ -938,7 +1028,8 @@ $('prev').onclick = () => { step(-1); tellLesson('prev'); };
 const goClip = (k) => { const n = list().length; if (k < 0 || k >= n || k === clipN) return; clipN = k; resetContext(); showClip(true); };
 $('snext').onclick = () => { goClip(baseClip() + 1); tellLesson('next'); };
 $('sprev').onclick = () => { goClip(baseClip() - 1); tellLesson('prev'); };
-$('cdots').onclick = (e) => { const d = e.target.closest('[data-k]'); if (d) { const k = clipN; goClip(+d.dataset.k); tellLesson(clipN > k ? 'next' : 'prev'); } };
+// (A tap on the dot of the clip that is on changes nothing, so the lesson hears nothing: Dec 16, it said "prev".)
+$('cdots').onclick = (e) => { const d = e.target.closest('[data-k]'); if (d) { const k = clipN; goClip(+d.dataset.k); if (clipN !== k) tellLesson(clipN > k ? 'next' : 'prev'); } };
 function setRate(r){
   const b = $('speed').querySelector(`[data-r="${r}"]`); if (!b) return;
   rate = r;
@@ -995,8 +1086,9 @@ document.addEventListener('pointerdown', (e) => { if (!e.target.closest('.search
 
 /* ---------- keys and edit mode ---------- */
 // Keys work wherever the focus is (except while typing): Space = play/pause (never "clicks" the last button),
-// ← → = 1 second.
-const typing = (e) => e.target.closest && e.target.closest('input, textarea, select, [contenteditable]');
+// ← → = 1 second. The volume slider isn't typing (Dec 16: after it was dragged, Space did nothing and ← → changed the
+// volume); ↑ ↓ still change it.
+const typing = (e) => e.target.closest && e.target.closest('input:not([type="range"]), textarea, select, [contenteditable]');
 document.addEventListener('keydown', (e) => {
   if (e.ctrlKey || e.metaKey || e.altKey || typing(e)) return;
   if (e.code === 'Space' || e.key === ' ') { e.preventDefault(); if (!e.repeat) toggle(); }
@@ -1012,8 +1104,9 @@ $('corner').onclick = () => {
   const now = Date.now(); corner = corner.filter((t) => now - t < 3000); corner.push(now);
   if (corner.length < 5) return;
   corner = [];
-  if (App.toggleEdit) { App.toggleEdit(); return; }
-  const s = document.createElement('script'); s.src = 'edit.js?v=9'; s.onload = () => App.toggleEdit(); document.head.appendChild(s);
+  // Leaving goes through the same question as ✕ when something isn't saved (Dec 16: the corner left without asking).
+  if (App.toggleEdit) { if (App.editing && App.leaveEdit) App.leaveEdit(); else App.toggleEdit(); return; }
+  const s = document.createElement('script'); s.src = 'edit.js?v=10'; s.onload = () => App.toggleEdit(); document.head.appendChild(s);
 };
 let resizeT = null;
 window.addEventListener('resize', () => { hidePop(); clearTimeout(resizeT); resizeT = setTimeout(sizeCaption, 150); });
