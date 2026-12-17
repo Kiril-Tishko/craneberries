@@ -283,6 +283,8 @@ huggingface.co, about 15 min per hour of audio).
     (Dec 16, his choice; her trail: the clip itself started 0.1 s after ▶, With context about 1 s and up to 2.3 s later):
     every clip loads ahead from where its context starts (`loadFrom` in app.js), so ▶ and With context both only jump
     inside what is loaded; a ▶ while it is still loading plays on silently and jumps to the clip the moment it plays.
+    Tests for the clip player and the lesson engine live in the lessons repo (`node tests/run.js`, its `tests/README.md`):
+    run the ones that cover a change before pushing it.
     Never test edit mode in a tab he might use: a test tab with unsaved changes can end up saved with his key. So `git pull --rebase` before touching the library, and
     never overwrite his edits.
   - **In lessons**: when a lesson page teaches words that have clips (or should), add a `{t:'clips', words:[…]}`

@@ -169,7 +169,8 @@ async function init(){
   // Everything the first clip needs is asked for at once (it waited for each file in turn: slower, Nov 24).
   const want = Q.get('words');
   const firstSlug = want ? slugify(want.split(',')[0]) : '';
-  if (firstSlug) PRE[firstSlug] = App.getJSON(`${firstSlug}.json`);
+  // (a word that isn't in the library fails here and is handled where it's read: no "uncaught" error meanwhile, Dec 17)
+  if (firstSlug) { PRE[firstSlug] = App.getJSON(`${firstSlug}.json`); PRE[firstSlug].catch(() => {}); }
   const [idx, gr, tg] = await Promise.all([App.getJSON('index.json').catch(() => []),
     SHELF ? App.getJSON('groups.json').catch(() => []) : Promise.resolve([]), App.getJSON('tags.json').catch(() => null)]);
   INDEX = Array.isArray(idx) ? idx : [];
