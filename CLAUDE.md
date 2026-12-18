@@ -752,6 +752,8 @@ huggingface.co, about 15 min per hour of audio).
   - **Never put personal data on a page**: no student names (sign emails with a made-up name), no real
     details of their work or life (company deals, customers, places, dates of birth). Use made-up, general examples.
   - **No role-play** for now: he didn't like how it worked. Leave it out unless he asks for it.
+  - **Open questions about her** (`{t:'turn', them, hint, ans}`: "What were you doing at 9 this morning?"): only the English
+    question, `cue: ''` (Dec 18, his words: "Do not do these explanations in Ukrainian. Just leave the main question").
   - Explain a word only in the meaning the topic needs (treat = лікувати at the dentist; no list of meanings).
   - **Never draw faces, mouths or body diagrams**: he found the drawn mouth creepy.
   - **Every picture must match its words** (Nov 30, his rule: Vaselina's Nov 23 page said "My hat is red" next to 🧢, a
