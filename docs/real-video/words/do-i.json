@@ -1,0 +1,41 @@
+{
+  "en": "Do I?",
+  "ua": "Справді? (Я?)",
+  "pic": "🤔",
+  "hl": "\\b(?:do|does|did|is|was|are|were|have|has|am)\\s+(?:i|you|he|she|it|we|they)\\?",
+  "together": {"out sick":"на лікарняному (захворів)","right away":"негайно","in a bad mood":"у поганому настрої","or anything":"чи щось таке","look like the type":"схожий на такого (на такий типаж)","come up with":"придумати","as to why":"щодо того, чому","hangs out with":"проводить час з","all the time":"весь час","sketch artist":"художник (малює портрет підозрюваного)"},
+  "gloss": {
+    "the": "the — артикль (той самий, відомий)",
+    "is": {"*": "is — форма be (the artist is out sick = художник захворів)", "that is ridiculous": "є (that is = це)"},
+    "and": "і, а",
+    "captain": "капітан",
+    "wants": "хоче",
+    "this": {"*": "це", "this woman": "ця (this woman = ця жінка)"},
+    "done": "зроблене (wants this done = хоче, щоб це зробили)",
+    "he’s": "він (he’s = he is)",
+    "oh": "о (вигук)",
+    "do": "do — допоміжне слово для питання (do you ever…? = ти колись…?)",
+    "you": "ти",
+    "ever": "колись, взагалі",
+    "go": "ходиш",
+    "to": "на (go to raves = ходити на рейви)",
+    "raves": "рейви (великі танцювальні вечірки)",
+    "just": "просто",
+    "cause": "бо (’cause = because)",
+    "i’m": "я (I’m = I am)",
+    "asian": "азіат (з Азії)",
+    "that": "це",
+    "ridiculous": "безглуздо, смішно",
+    "let’s": "давай (let’s see = ну, подивимось)",
+    "see": "побачимо (let’s see you… = подивимось, як ти…)",
+    "an": "an — артикль перед голосним звуком (одне, якесь)",
+    "explanation": "пояснення",
+    "woman": "жінка",
+    "us": "нами"
+  },
+  "clips": [
+    {"v":"2Rk0bzH0-rs","s":3421.44,"e":3422.24,"line":"Is he?","note":"A detective asks Terry to draw a criminal right away: the captain wants it now. “He’s in a bad mood.” The answer: “Is he?” (= Really?). He’s… → Is he?","noteUa":"Детективка просить Террі терміново намалювати злочинця: капітан хоче це негайно. «He’s in a bad mood» — Він у поганому настрої. Відповідь: «Is he?» — Справді? He’s… → Is he?","around":[[3417.28,3420.32,"The sketch artist is out sick, and the captain wants this done right away."],[3420.32,3421.4,"He’s in a bad mood."]]},
+    {"v":"IPMgc_xJ7FU","s":265,"e":267,"line":"Oh, do I? ’Cause I’m Asian?","note":"A man hears: “You just look like the type” (a person who goes to raves). He answers: “Oh, do I?” (= Really? I do?) and jokes: “Because I’m Asian?” You look… → Do I?","noteUa":"Чоловікові кажуть: «Ти просто схожий на такого» (хто ходить на рейви). Він перепитує: «Oh, do I?» — Справді? Я? І жартує: «Бо я азіат?» You look… → Do I?","around":[[262,264,"Do you ever go to raves or anything?"],[264,265,"You just look like the type."]]},
+    {"v":"6ILRfVgSLDM","s":886.4,"e":887.12,"line":"Oh, is it?","note":"Sheldon says Penny is their friend only to steal their ideas. His friend says: “That is ridiculous.” Sheldon answers: “Oh, is it?” (= Really?) and wants a better explanation. That is… → Is it?","noteUa":"Шелдон каже, що Пенні дружить із ними, щоб красти їхні ідеї. Друг: «That is ridiculous» — це безглуздя. Шелдон: «Oh, is it?» — Невже? That is… → Is it?","around":[[885.12,886.4,"That is ridiculous."],[887.12,891.36,"Let’s see you come up with an explanation as to why this woman hangs out with us all the time."]]}
+  ]
+}
