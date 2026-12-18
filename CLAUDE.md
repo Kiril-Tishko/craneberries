@@ -567,7 +567,10 @@ huggingface.co, about 15 min per hour of audio).
     his browser, `lessons-teacher`; the student never sees a reserve until he opens it, and has no ✕); a tap
     opens it ("＋ more" then, in place), ✕ puts it away again, as often as he likes; his ➕ / ✕ change the student's page
     too, with or without 📡 Lead, and her Next goes into a part he opened like any other (Dec 16, his words: "it should
-    just act like a normal section once I open it"). So every lesson page gets reserve drills without being asked: a spare set or two at the end of
+    just act like a normal section once I open it"). Once opened it **stays open on that page for good**, on both sides
+    (after a reload, on his other device, her page alone later), until his ✕ (Dec 18, his words: "I should be able to
+    open the +sections for this page forever"; the site's live.js keeps it by the part's label, so keep a reserve's label
+    when rebuilding a page). So every lesson page gets reserve drills without being asked: a spare set or two at the end of
     the main drill part (same drill, new sentences, its own "All together") and, where it fits, a "More drills" part
     before "Before you go" (e.g. a mix of the lesson's structures); qa.js opens and checks them too.
   - **Homework on the same page** (Nov 23, his wish: clips can't be played in their lessons, so the student does them
