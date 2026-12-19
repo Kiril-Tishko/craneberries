@@ -264,6 +264,9 @@ s.no{text-decoration:line-through;text-decoration-thickness:2px;text-decoration-
 .gcol .word{width:100%;justify-content:flex-start;text-align:left;font-size:clamp(19px,2.9vh,25px);padding:8px 14px}
 .gcol .ge{min-width:1.9em;text-align:center;white-space:nowrap}
 .recall-ua .sit,.when .sit{display:block}
+.uw{position:relative;display:inline-block}
+.uwh{position:absolute;left:50%;top:100%;transform:translateX(-50%);white-space:nowrap;font-style:italic;font-weight:500;font-size:.5em;line-height:1.1;opacity:.7}
+.recall-ua:has(.uw),.from:has(.uw){padding-bottom:.6em}
 .vlist{list-style:none;margin:0;padding:0;display:grid;gap:6px;width:100%;max-width:560px;text-align:left}
 .vlist li{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:14px;font-size:clamp(15px,min(2.8vh,5vw),24px)}
 .vw{display:flex;flex-direction:column;min-width:0}
@@ -475,7 +478,9 @@ const pick = {};            // which option each change-one-thing screen shows
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const card = document.getElementById('card');
 const xs = (t) => esc(t).replace(/~~(.+?)~~/g, '<s class="no">$1</s>')   // ~~wrong form~~ is shown crossed out
-  .replace(/\(([^)]+)\)/g, '<i class="sit">($1)</i>');                    // (a situation) in italics: a setting, not part of the line
+  .replace(/\(([^)]+)\)/g, '<i class="sit">($1)</i>')                     // (a situation) in italics: a setting, not part of the line
+  // {{трохи|типу}}: a small gray word right under the word it explains (Dec 19, his wish: «(типу)» under «трохи»)
+  .replace(/\{\{([^|{}]+)\|([^{}]+)\}\}/g, '<span class="uw">$1<i class="uwh">($2)</i></span>');
 
 /* ---------- voice: recorded clips (Kokoro neural voice), browser voice only as a fallback ---------- */
 const AUDIO = /*AUDIO*/{};

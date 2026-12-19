@@ -615,8 +615,11 @@ huggingface.co, about 15 min per hour of audio).
     A Ukrainian word that takes translating skill rather than English (задоволені → happy) gets a small gray hint in
     brackets after the prompt: `R('Вони були задоволені? (щасливі)', '[Were they] happy?')` shows «(щасливі)» under the line (Dec 3).
     **A prompt that isn't a word-for-word translation gets that gray word too** (Dec 18, his words: "when you are showing
-    sentences that are not literal translation put a little gray word under the ukr translation"): «Я трохи втомилася.
-    (типу)» for "I'm [kinda] tired.", so it is obvious how to translate it.
+    sentences that are not literal translation put a little gray word under the ukr translation"): «Я трохи втомилася.»
+    with «(типу)» for "I'm [kinda] tired.", so it is obvious how to translate it. Right under the word it explains (Dec 19,
+    his wish): write `'Я {{трохи|типу}} втомилася.'` (engine `.uw`; pages built from Dec 19 on). Word order too: put
+    the words where the English has them («Ти за головного сьогодні.» for "You're in charge today."), and keep prompts
+    plain (Dec 19: «в маленькому місті» was hard to put into English; «Я раніше тут жила.» is not).
     **The sentence never moves between the steps** (Nov 24, his wish): it is one line, the same size from the blanks to
     the answer; the hidden words are their own letters in clear ink, each over a short line, so the first letters and
     then the words appear right where their blanks were (`.gapline` in engine.html, `data-step` 1 → 3).
