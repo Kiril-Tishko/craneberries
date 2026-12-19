@@ -100,7 +100,7 @@ once("""    case 'end':""", """    case 'pen': {
       const k = AK(c), a = ansMem[k] || {}, rest = TEACHER ? (a.rest || '') : (c.txt || '');
       return cue('write') + (c.v ? vis(c.v, 'small') : '') + (c.q ? '<div class="q sm">' + c.q + '</div>' : '') +
         '<div class="penbox"><span class="penstart">' + c.start + '</span>' +
-        '<textarea class="pen" id="pen" data-typed="' + k + '" rows="2" maxlength="400" autocomplete="off" autocapitalize="off" spellcheck="false"' +
+        '<textarea class="pen" id="pen" data-typed="' + k + '" rows="2" maxlength="400" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"' +
         (TEACHER ? ' readonly placeholder="(she hasn’t written yet)"' : ' placeholder="…"') + '>' + esc(rest) + '</textarea></div>' +
         (TEACHER ? '' : '<button class="dice did' + (c.done ? ' on' : '') + '" data-pendone>' + (c.done ? '⭐ Great!' : '✓ Done') + '</button>');
     }
@@ -132,7 +132,7 @@ let ansT = 0;
 function herAns(c, ch){
   if (TEACHER) return;
   const k = AK(c); if (!k) return;
-  const r = ansMem[k] = Object.assign(ansMem[k] || {q: plain(c.q || c.text || c.start || TAB[cur].label)}, ch, {at: Date.now()});
+  const r = ansMem[k] = Object.assign(ansMem[k] || {q: plain(c.q || c.text || c.start || TAB[cur].label).slice(0, 40)}, ch, {at: Date.now()});
   try { document.dispatchEvent(new CustomEvent('lesson-typed', {detail: {k, e: r}})); } catch (e) {}
   clearTimeout(ansT);
   ansT = setTimeout(() => { if (window.LessonStore && !window.LessonStore.readOnly) window.LessonStore.set({a: ansMem, at: Date.now()}).catch(() => {}); }, 600);
@@ -221,7 +221,7 @@ once("""  const c = DECKS[cur][pos[cur]]; if (c.t !== 'pen') return;
   herAns(c, {rest: c.txt, t: rest ? (c.start ? c.start + ' ' : '') + rest : '', ok: true, pen: 1});""")
 once("""function drawHer(){""", """function openBox(c){
   const k = AK(c), a = ansMem[k] || {}, txt = TEACHER ? (a.rest || '') : (c.txt || '');
-  return '<div class="penbox open"><textarea class="pen" id="pen" data-typed="' + k + '" rows="2" maxlength="400" autocomplete="off" autocapitalize="off" spellcheck="false"' +
+  return '<div class="penbox open"><textarea class="pen" id="pen" data-typed="' + k + '" rows="2" maxlength="400" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"' +
     (TEACHER ? ' readonly placeholder="(she hasn’t written yet)"' : ' placeholder="✍️ …"') + '>' + esc(txt) + '</textarea></div>';
 }
 function drawHer(){""")
@@ -283,6 +283,133 @@ once('.fxbox{display:flex;justify-content:center}', """.fxbox{display:flex;justi
 .emo .who{display:inline-flex;flex-direction:column;align-items:center;border-radius:.12em;padding:.02em .04em}
 .emo .who.hi{background:rgba(250,204,21,.45);box-shadow:0 0 0 .03em rgba(202,138,4,.6)}
 .emo .who small{font:800 max(15px,.16em)/1.1 system-ui,sans-serif;color:var(--ink);margin-top:.04em}""")
+
+# Dec 20, his words ("the amount of bugs is astonishing … check how it should work on Julia's page and implement the
+# solutions from there, but as for a child"): the page moves the way the lesson engine's pages do.
+# - The tab row: his page shows every part from the start; the row keeps where it was scrolled and moves only when the
+#   open part is out of view; the mouse wheel and a drag scroll it on a computer (a drag is not a tap); faded edges show
+#   there is more. Her page still shows the parts as she gets to them.
+# - Parts kept in reserve (`optional: true`) work like the engine's: ➕ on his tabs opens one (on her page too, with or
+#   without Lead, and her Next goes into it like any other part), ✕ puts it away, and it stays open on that page for
+#   good (live.js keeps it in his --fix row: Lesson.extras / setExtras / onExtras).
+# - ← → move the lesson, but not while typing in a box or with Ctrl / Alt / ⌘; a clicked Next / Back / tab doesn't keep
+#   the focus; a swipe doesn't start in a box, with two fingers, zoomed in or from the screen's edge.
+# - Writing boxes have autocorrect off; a low screen (a phone on its side) gets a slimmer tab row.
+once("""    if (TAB[n].optional) continue;""", """    if (TAB[n].optional && !openX.has(n)) continue;""")
+once("""function drawTabs(){
+  tabsEl.innerHTML = ORDER.filter(id => shown.has(id) || (TEACHER && TAB[id].optional)).map(id =>
+    '<button class="tab" role="tab" data-tab="' + id + '"' + (TAB[id].optional ? ' data-plus="1"' : '') + ' aria-selected="' + (id === cur) + '">' + (TAB[id].optional ? '➕ ' : '') + TAB[id].label + '</button>').join('');
+  const b = tabsEl.querySelector('[aria-selected="true"]');
+  if (b) tabsEl.scrollLeft = b.offsetLeft - (tabsEl.clientWidth - b.offsetWidth) / 2;
+}""", """const openX = new Set();   // parts kept in reserve that are open now
+function tabFades(){
+  const max = tabsEl.scrollWidth - tabsEl.clientWidth;
+  tabsEl.classList.toggle('more-l', tabsEl.scrollLeft > 2);
+  tabsEl.classList.toggle('more-r', tabsEl.scrollLeft < max - 2);
+}
+function openPart(id){
+  if (!TAB[id] || !TAB[id].optional || openX.has(id)) return;
+  openX.add(id); save();
+  if (TEACHER && window.Lesson && window.Lesson.onExtras) window.Lesson.onExtras();
+}
+function closePart(id){
+  if (!openX.has(id)) return;
+  openX.delete(id);
+  if (cur === id){
+    let p = ORDER[0];
+    for (let j = ORDER.indexOf(id) - 1; j >= 0; j--){ const x = ORDER[j]; if (!TAB[x].optional || openX.has(x)){ p = x; break; } }
+    cur = p;
+  }
+  save(); render(0);
+  if (TEACHER && window.Lesson && window.Lesson.onExtras) window.Lesson.onExtras();
+}
+(() => {
+  const L = window.Lesson = window.Lesson || {};
+  L.extras = () => ORDER.map((id, n) => TAB[id].optional && openX.has(id) ? n : -1).filter(n => n >= 0);
+  L.setExtras = (list) => {
+    const want = new Set((list || []).map(n => ORDER[n]).filter(id => id && TAB[id].optional));
+    if (TAB[cur].optional) want.add(cur);
+    if (want.size === openX.size && [...want].every(x => openX.has(x))) return;
+    openX.clear(); want.forEach(x => openX.add(x));
+    save(); render(0);
+  };
+})();
+function drawTabs(){
+  const keepX = tabsEl.scrollLeft;   // the row keeps where it was scrolled
+  const open = id => !TAB[id].optional || openX.has(id);
+  const on = id => id === cur || (open(id) ? (TEACHER || shown.has(id)) : TEACHER);
+  tabsEl.innerHTML = ORDER.filter(on).map(id => {
+    const x = TAB[id].optional, op = open(id);
+    return '<button class="tab" role="tab" data-tab="' + id + '"' + (!op ? ' data-plus="1"' : '') + ' aria-selected="' + (id === cur) + '">' +
+      (!op ? '➕ ' : '') + TAB[id].label + (x && op && TEACHER ? '<span class="shut" data-shut="' + id + '" title="Put this part away">✕</span>' : '') + '</button>';
+  }).join('');
+  tabsEl.scrollLeft = keepX;
+  const b = tabsEl.querySelector('[aria-selected="true"]');   // and always shows the part that is open
+  if (b && (b.offsetLeft < tabsEl.scrollLeft + 28 || b.offsetLeft + b.offsetWidth > tabsEl.scrollLeft + tabsEl.clientWidth - 28))
+    tabsEl.scrollLeft = b.offsetLeft - (tabsEl.clientWidth - b.offsetWidth) / 2;
+  tabFades();
+}""")
+once("""function render(dir, pop){""", """function render(dir, pop){
+  if (TAB[cur].optional && !openX.has(cur)){ if (TEACHER) openPart(cur); else openX.add(cur); }""")
+once("""    localStorage.setItem(KEY, JSON.stringify({cur, pos, shown: [...shown], s}));""",
+     """    localStorage.setItem(KEY, JSON.stringify({cur, pos, shown: [...shown], ox: [...openX], s}));""")
+once("""    (d.shown || []).forEach(id => { if (TAB[id]) shown.add(id); });""",
+     """    (d.shown || []).forEach(id => { if (TAB[id]) shown.add(id); });
+    (d.ox || []).forEach(id => { if (TAB[id] && TAB[id].optional) openX.add(id); });""")
+once("""back.addEventListener('click', () => go(-1));
+next.addEventListener('click', () => go(1));""", """back.addEventListener('click', e => { if (e.detail > 0) back.blur(); go(-1); });
+next.addEventListener('click', e => { if (e.detail > 0) next.blur(); go(1); });""")
+once("""  if (e.target.tagName === 'INPUT'){ if (e.key === 'Enter') checkTyped(); return; }
+  if (e.key === 'ArrowRight') go(1);""", """  if (e.target.tagName === 'INPUT'){ if (e.key === 'Enter') checkTyped(); return; }
+  if (e.target.closest && e.target.closest('textarea, select, [contenteditable]')) return;
+  if (e.ctrlKey || e.metaKey || e.altKey || e.defaultPrevented) return;
+  if (e.key === 'ArrowRight') go(1);""")
+once("""stage.addEventListener('touchstart', e => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, {passive:true});""",
+     """stage.addEventListener('touchstart', e => {
+  const t = e.target, x = e.touches[0].clientX;
+  if (e.touches.length !== 1 || (t.closest && t.closest('input, textarea')) || (window.visualViewport && visualViewport.scale > 1.05) ||
+      x < 20 || x > innerWidth - 20){ sx = null; return; }
+  sx = x; sy = e.touches[0].clientY;
+}, {passive:true});
+stage.addEventListener('touchmove', e => { if (e.touches.length > 1) sx = null; }, {passive:true});
+/* the tab row: the wheel and a mouse drag scroll it, a drag is not a tap, ✕ puts a reserve part away, a tap leaves no focus */
+tabsEl.addEventListener('scroll', tabFades, {passive:true});
+addEventListener('resize', tabFades);
+tabsEl.addEventListener('wheel', e => {
+  if (tabsEl.scrollWidth <= tabsEl.clientWidth || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+  tabsEl.scrollLeft += e.deltaY; e.preventDefault();
+}, {passive:false});
+let tabDrag = null, tabDragged = false;
+tabsEl.addEventListener('pointerdown', e => {
+  if (e.pointerType !== 'mouse' || e.button !== 0) return;
+  tabDrag = {x: e.clientX, left: tabsEl.scrollLeft, id: e.pointerId}; tabDragged = false;
+});
+tabsEl.addEventListener('pointermove', e => {
+  if (!tabDrag || e.pointerId !== tabDrag.id) return;
+  const dx = e.clientX - tabDrag.x;
+  if (!tabDragged && Math.abs(dx) > 5){ tabDragged = true; tabsEl.classList.add('drag'); tabsEl.setPointerCapture(e.pointerId); }
+  if (tabDragged) tabsEl.scrollLeft = tabDrag.left - dx;
+});
+const tabDragEnd = () => { tabDrag = null; tabsEl.classList.remove('drag'); };
+tabsEl.addEventListener('pointerup', tabDragEnd);
+tabsEl.addEventListener('pointercancel', tabDragEnd);
+tabsEl.addEventListener('click', e => {
+  if (tabDragged){ tabDragged = false; e.stopImmediatePropagation(); e.preventDefault(); return; }
+  const x = e.target.closest('[data-shut]');
+  if (x){ e.stopImmediatePropagation(); e.preventDefault(); closePart(x.dataset.shut); return; }
+  const b = e.target.closest('.tab');
+  if (b && e.detail > 0) setTimeout(() => b.blur(), 0);
+}, true);""")
+once('.fxbox{display:flex;justify-content:center}', """.fxbox{display:flex;justify-content:center}
+.tabs{cursor:grab;user-select:none;-webkit-user-select:none}
+.tabs.drag{cursor:grabbing}
+.tabs.more-r{-webkit-mask-image:linear-gradient(to right,#000 85%,transparent);mask-image:linear-gradient(to right,#000 85%,transparent)}
+.tabs.more-l{-webkit-mask-image:linear-gradient(to left,#000 85%,transparent);mask-image:linear-gradient(to left,#000 85%,transparent)}
+.tabs.more-l.more-r{-webkit-mask-image:linear-gradient(to right,transparent,#000 12%,#000 88%,transparent);mask-image:linear-gradient(to right,transparent,#000 12%,#000 88%,transparent)}
+.tab .shut{margin-left:7px;font-size:.8em;opacity:.55;padding:0 2px}
+.tab .shut:hover{opacity:1}
+@media (hover:none){.tab:hover{color:var(--muted)}.tab[aria-selected="true"]:hover{color:var(--card)}}
+@media (max-height:450px){.tabs{padding:2px}.tab{padding:4px 10px;font-size:14px}}""")
 
 a = s.index('const TABS = ['); b = s.index('if (!SOUND) Object.keys(DECKS)')
 s = s[:a] + (work / 'decks.js').read_text() + '\n' + s[b:]
