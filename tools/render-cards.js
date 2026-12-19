@@ -25,7 +25,7 @@ const esc = (s = '') => String(s)
 // [text] in a string marks a highlighted span.
 // A highlight inside a word (Do[es], know[s], [DE]sert) has no side padding, so the word doesn't split.
 // {{@}} = a symbol shown big and red in its own column (an email's @ . -; Dec 3, his wish); {{!LL}} = same column, plain.
-const mark = (s = '') => esc(s).replace(/\{\{(!?)([^}]+)\}\}/g, (m, plain, x) => `<span class="sym${plain ? ' plain' : ''}">${x}</span>`).replace(/\[([^\]]+)\]/g, (m, x, i, all) => `<span class="hl${
+const mark = (s = '') => esc(s).replace(/~~(.+?)~~/g, '<s class="no">$1</s>').replace(/\{\{(!?)([^}]+)\}\}/g, (m, plain, x) => `<span class="sym${plain ? ' plain' : ''}">${x}</span>`).replace(/\[([^\]]+)\]/g, (m, x, i, all) => `<span class="hl${
   /\p{L}/u.test(all[i - 1] || '') || /\p{L}/u.test(all[i + m.length] || '') ? ' in' : ''}">${x}</span>`);
 // A word card's `en` may hold "\n": the rest starts on a new line ("It takes me …\nIt took me …").
 const brk = (s = '') => esc(s).replace(/\n/g, '<br>');
@@ -167,6 +167,7 @@ const html = `<!doctype html>
   h1{font-size:31px;line-height:1.1;font-weight:800;letter-spacing:-.02em;margin-top:6px;text-wrap:balance}
   .sub{font-size:16.5px;line-height:1.4;color:var(--muted);margin-top:8px}
   .hl.in{padding:0}
+  s.no{opacity:.5;font-weight:500;text-decoration-thickness:2px}
   .hl{background:linear-gradient(transparent 52%, var(--hl) 52%, var(--hl) 92%, transparent 92%);padding:0 2px;
       -webkit-box-decoration-break:clone;box-decoration-break:clone}
   ol{list-style:none}
