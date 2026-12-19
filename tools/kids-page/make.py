@@ -411,6 +411,13 @@ once('.fxbox{display:flex;justify-content:center}', """.fxbox{display:flex;justi
 @media (hover:none){.tab:hover{color:var(--muted)}.tab[aria-selected="true"]:hover{color:var(--card)}}
 @media (max-height:450px){.tabs{padding:2px}.tab{padding:4px 10px;font-size:14px}}""")
 
+# Dec 20: her typed "o'clock" (a straight apostrophe, from her keyboard) didn't match "o’clock" and counted as wrong
+# twice in Dec 19's lesson; a capital in the answer ("Here") never matched either. Both are the same answer now.
+once("""  const v = inp.value.trim().toLowerCase().replace(/[.!?]+$/, '');""",
+     """  const _n = x => String(x).toLowerCase().replace(/[‘’ʼ`´]/g, "'").replace(/\\s+/g, ' ').trim();
+  const _v = inp.value.trim().toLowerCase().replace(/[.!?]+$/, '');
+  const v = c.ans.find(a => _n(a) === _n(_v)) || _v;""")
+
 a = s.index('const TABS = ['); b = s.index('if (!SOUND) Object.keys(DECKS)')
 s = s[:a] + (work / 'decks.js').read_text() + '\n' + s[b:]
 a = s.index('const AUDIO = {'); b = s.index('\n};', a) + 3
