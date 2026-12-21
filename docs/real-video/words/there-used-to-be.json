@@ -5,11 +5,12 @@
   "hl": "\\bthere used to be\\b",
   "together": {"hot sauce williams":"«Хот Сос Вільямс» (назва ресторану)","old school":"старого зразка, олдскульний","hot wings":"гострі курячі крильця","around the corner":"за рогом, зовсім поруч","came on":"виходила в ефір, починалася (come – came – come)","at night":"вечора, вночі","had it the best":"мали найкраще життя, жили найкраще","i mean":"тобто, я маю на увазі","makes sense":"має сенс, логічно","over here":"ось тут","walk across":"перейти (на той бік)","ice cream":"морозиво","go for a bite to eat":"піти перекусити"},
   "gloss": {
+    "10": "десять",
     "uh": "е-е (пауза)",
     "um": "е-е (пауза)",
     "a": "a — артикль (один, якийсь)",
     "place": "місце, заклад",
-    "it’s": {"*": "it’s = it is: це, він", "it’s 10": "it’s = it is: зараз (It’s 10 PM = Зараз 10 вечора)", "it’s closed": "it’s = it is: він (заклад) (it’s closed = він закритий)"},
+    "it’s": {"*":"it’s = it is: це, він","it’s 10":"it’s = it is: зараз (It’s 10 PM = Зараз 10 вечора)","it’s closed":"it’s = it is: він (заклад) (it’s closed = він закритий)"},
     "closed": "закритий",
     "now": "зараз, тепер",
     "in": "у, в",
@@ -28,15 +29,14 @@
     "i": "я",
     "younger": "молодша (young – younger)",
     "commercial": "реклама (на телебаченні)",
-    "that": {"*": "яка (that came on = яка виходила; that said = яка казала)", "that just": "це (that makes sense = це логічно)"},
+    "that": {"*":"яка (that came on = яка виходила; that said = яка казала)","that just":"це (that makes sense = це логічно)"},
     "at": "о (at 10 o’clock = о 10-й)",
-    "10": "десять",
     "o’clock": "година (10 o’clock = 10-та година)",
     "said": "казала (say – said – said)",
     "pm": "вечора (PM = після полудня)",
     "do": "do — допоміжне слово в питанні (do you know…? = ви знаєте…?)",
-    "you": {"*": "ви, ти", "uh, you know": "(you know = ну, знаєте — слово-заповнювач)", "you could": "ви (тут: будь-хто, люди)"},
-    "know": {"*": "знаєте (do you know…? = ви знаєте…?)", "uh, you know": "(you know = ну, знаєте — слово-заповнювач)"},
+    "you": {"*":"ви, ти","uh, you know":"(you know = ну, знаєте — слово-заповнювач)","you could":"ви (тут: будь-хто, люди)"},
+    "know": {"*":"знаєте (do you know…? = ви знаєте…?)","uh, you know":"(you know = ну, знаєте — слово-заповнювач)"},
     "where": "де",
     "your": "ваші",
     "children": "діти",
@@ -54,7 +54,7 @@
     "sloths": "лінивці (тварини)",
     "huge": "величезний",
     "but": "але",
-    "just": {"*": "просто", "just over here": "якраз (just over here = якраз ось тут)"},
+    "just": {"*":"просто","just over here":"якраз (just over here = якраз ось тут)"},
     "the": "the — артикль (той самий, відомий)",
     "idea": "ідея, думка",
     "of": "(the idea of = думка про)",
@@ -71,10 +71,10 @@
     "some": "трохи"
   },
   "clips": [
+    {"v":"5KasKGzXy-o","s":863.76,"e":866.4,"line":"There used to be a store just over here,","note":"Someone who lives there shows a street. Before, there was a store right here: you could walk across and buy beer and ice cream. Now it’s gone.","noteUa":"Хтось із місцевих показує вулицю. Раніше якраз тут був магазин: можна було перейти дорогу й купити пиво чи морозиво. Тепер його нема.","around":[[866.4,870.8,"and you could walk across and buy beer and get some ice cream,"],[870.8,871.92,"go for a bite to eat,"]]},
     {"v":"gUoYzT--vBo","s":1151.2,"e":1157.52,"line":"Uh, you know, um, there used to be a place, it’s closed now, in Cleveland called Hot Sauce Williams.","note":"Chef Michael Symon remembers a barbecue restaurant in Cleveland. It was there before, but it’s closed now: “there used to be a place.”","noteUa":"Шеф-кухар Майкл Саймон згадує барбекю-ресторан у Клівленді. Колись він там був, але тепер закритий: «there used to be a place» — раніше там був заклад.","around":[[1157.52,1159.52,"It was an old school barbecue joint,"]]},
     {"v":"j9Qm6_lEdcQ","s":556,"e":563,"line":"There used to be a hot wings restaurant around the corner from my apartment when I was younger.","note":"The actress Dakota Johnson eats very hot chicken wings on the show Hot Ones. She remembers: when she was younger, there was a hot wings restaurant near her home. Used to be = it was there before, not now.","noteUa":"Акторка Дакота Джонсон їсть дуже гострі курячі крильця в шоу Hot Ones. Вона згадує: коли вона була молодшою, біля її квартири був ресторан гострих крилець. There used to be = колись був, а тепер уже нема."},
     {"v":"jXrF0sznDFY","s":5,"e":13,"line":"There used to be a commercial that came on at 10 o’clock at night that said, “It’s 10 PM. Do you know where your children are?”","note":"A comedian talks about moms in the 1980s. Back then, a TV ad came on at 10 at night: “It’s 10 PM. Do you know where your children are?” That ad is gone now.","noteUa":"У стендапі згадують мам 1980-х. Тоді о 10-й вечора по телевізору крутили рекламу: «Зараз 10 вечора. Ви знаєте, де ваші діти?» Тепер такої реклами вже нема.","around":[[0,3,"I wanna be an ’80s mom, an ’80s mom."],[3,5,"Oh, they had it the best, didn’t they?"]]},
-    {"v":"qrKuqmJmz0Q","s":2794.72,"e":2799.119,"line":"I mean, there used to be giant woolly mammoths. There used to be giant sloths.","note":"Joe Rogan talks about very big animals. Long ago, there were giant mammoths and giant sloths. Now they are gone.","noteUa":"Джо Роґан говорить про величезних тварин. Колись давно жили гігантські мамонти й гігантські лінивці. Тепер їх уже нема.","around":[[2792.56,2794.72,"It’s huge, but that just makes sense."],[2799.119,2802.8,"The, the idea of a giant primate is not inconceivable."]]},
-    {"v":"5KasKGzXy-o","s":863.76,"e":866.4,"line":"There used to be a store just over here,","note":"Someone who lives there shows a street. Before, there was a store right here: you could walk across and buy beer and ice cream. Now it’s gone.","noteUa":"Хтось із місцевих показує вулицю. Раніше якраз тут був магазин: можна було перейти дорогу й купити пиво чи морозиво. Тепер його нема.","around":[[866.4,870.8,"and you could walk across and buy beer and get some ice cream,"],[870.8,871.92,"go for a bite to eat,"]]}
+    {"v":"qrKuqmJmz0Q","s":2794.72,"e":2799.119,"line":"I mean, there used to be giant woolly mammoths. There used to be giant sloths.","note":"Joe Rogan talks about very big animals. Long ago, there were giant mammoths and giant sloths. Now they are gone.","noteUa":"Джо Роґан говорить про величезних тварин. Колись давно жили гігантські мамонти й гігантські лінивці. Тепер їх уже нема.","around":[[2792.56,2794.72,"It’s huge, but that just makes sense."],[2799.119,2802.8,"The, the idea of a giant primate is not inconceivable."]]}
   ]
 }
