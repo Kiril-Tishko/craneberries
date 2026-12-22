@@ -347,7 +347,14 @@ huggingface.co, about 15 min per hour of audio).
     Clips he has watched (played a second, or most of a shorter line) turn a little gray in the lists (`seen` table).
     More results keeps the list where it is and adds the clips to the open player; the address keeps the clip
     he is on (`clip`, `list`, `pages`), so a reload comes back to it. 30 results a load, and the next 30 load by
-    themselves when the list's end comes into view (his wish: less paging). **Any forms** (a switch by the search box,
+    themselves when the list's end comes into view (his wish: less paging).
+    **Typing and keys** (his wish): the search box has the cursor the moment the page opens (a small script right after
+    it in site.html); nothing at the start may wait for `/api/status` or `/api/kept` (0.7-3 s), and the filter lists come
+    from the last visit (`ci-filters` in his browser: names only) until the index answers. After Enter: Space = play /
+    pause (pressed while it still searches, the clip starts as soon as it is there), Ctrl+→ / Ctrl+← (or ↓ ↑) = next /
+    previous clip, ← → = 1 second, a letter typed anywhere = a new phrase (`keys` in site.html; also from inside the
+    player). **The filters stay small** (his wish): one row with the search box, each list only as wide as what is
+    picked in it; a student's `about` shows only as a tooltip. **Any forms** (a switch by the search box,
     remembered in his browser; `search.pl --forms`, `WordForms.pm`): shake = shakes, shook, shaken, shaking (irregular verbs, -s / -ed / -ing, plurals),
     didn't = did not = didnt (I'm, can't, gonna…), and up to 2 words between two words that carry meaning ("shake his
     hand"; never next to I, am, to, the…); only forms that really occur in the index. Order: ★ / ♥ first as always,

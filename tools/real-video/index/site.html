@@ -50,8 +50,12 @@ th { color: var(--faint); font-weight: 500; }
 form { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 8px; }
 input[type=search] { flex: 1 1 240px; min-width: 0; font: inherit; padding: 8px 11px; border-radius: 9px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
 select { font: inherit; padding: 7px 8px; border-radius: 9px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); max-width: 100%; }
-label.check { font-size: 13px; color: var(--soft); display: flex; gap: 5px; align-items: center; }
-button.go { padding: 8px 15px; border-radius: 9px; border: 0; background: var(--accent); color: var(--accent-ink); cursor: pointer; }
+label.check { font-size: 12.5px; color: var(--soft); display: flex; gap: 4px; align-items: center; white-space: nowrap; }
+/* The filters (his wish, Dec 22: smaller): small type, and a list is only as wide as what is picked in it, not as its
+   longest line ("For anyone" was 670 px wide, so the row broke in two). */
+form select { font-size: 12.5px; padding: 4px 4px; border-radius: 7px; color: var(--soft); field-sizing: content; max-width: 132px; text-overflow: ellipsis; }
+label.check input { margin: 0; width: 13px; height: 13px; }
+button.go { padding: 7px 13px; border-radius: 9px; border: 0; background: var(--accent); color: var(--accent-ink); cursor: pointer; }
 .help { color: var(--faint); font-size: 12px; margin-top: 4px; }
 .help code { background: var(--chip); padding: 0 4px; border-radius: 4px; color: var(--soft); }
 
@@ -123,6 +127,7 @@ button.more { display: block; margin: 6px auto 16px; padding: 8px 16px; border-r
   header.open .top { display: flex; } header.open select, header.open label.check { display: block; } header.open label.check { display: flex; }
   form { margin-top: 0; gap: 6px; }
   input[type=search] { flex: 1 1 120px; }
+  form select { font-size: 15px; padding: 7px 8px; max-width: 100%; } label.check { font-size: 13.5px; } label.check input { width: 17px; height: 17px; }
   #gear { display: block; border: 1px solid var(--line); background: var(--bg); border-radius: 9px; padding: 7px 10px; cursor: pointer; }
   .app { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr); }
   .stage { padding: 6px 8px 2px; }
@@ -148,17 +153,22 @@ button.more { display: block; margin: 6px auto 16px; padding: 8px 16px; border-r
   </div>
   <form id="f" autocomplete="off">
     <input type="search" id="q" name="q" placeholder="Search a phrase, e.g. it depends" aria-label="Phrase to find">
+    <script>
+    // Ready to type the moment the page opens (his wish, Dec 22): before the rest of the page, its script and the index's
+    // numbers (0.7-3 s, which it used to wait for). The last search comes back selected, so typing replaces it.
+    { const q = document.getElementById('q'); q.value = new URLSearchParams(location.search).get('q') || ''; q.focus(); q.select(); }
+    </script>
     <select id="for" aria-label="Who the clips are for" title="Who you are looking for clips for: their shows, songs or level come first"><option value="">For anyone</option></select>
-    <select id="show" aria-label="Show"><option value="">All shows and channels</option></select>
+    <select id="show" aria-label="Show"><option value="">All shows</option></select>
     <select id="nums" aria-label="Number talk" title="People saying numbers: prices, ages, times, years… (or type #numbers)">
-      <option value="">🔢 Numbers…</option><option value="numbers">🔢 All number talk</option><option value="many" title="clips where numbers keep coming, long ones count more">🔢 Lots of numbers</option>
+      <option value="">🔢 Numbers</option><option value="numbers">🔢 All number talk</option><option value="many" title="clips where numbers keep coming, long ones count more">🔢 Lots of numbers</option>
       <option value="long" title="1,250 · $12.99 · 1998 · 555-1234, the longest first">🔢 Long numbers</option><option value="prices">💲 Prices, money</option>
       <option value="age">🎂 Ages</option><option value="time">🕒 Time, how long</option><option value="years">📅 Years, dates</option>
       <option value="big">📈 Big numbers, %</option><option value="count">❓ How many, how often</option><option value="phone">📞 Phone numbers</option>
     </select>
     <label class="check" title="Only clips where someone is on the phone; with the search box empty, every phone call (#calls)"><input type="checkbox" id="calls"> 📞 Phone calls</label>
     <label class="check" title="shake also finds shakes, shook, shaken, shaking, shake his hand; didn’t = did not"><input type="checkbox" id="forms"> Any forms</label>
-    <label class="check"><input type="checkbox" id="human"> Exact captions only</label>
+    <label class="check" title="Only captions people wrote, no automatic ones"><input type="checkbox" id="human"> Exact captions</label>
     <button class="go" type="submit">Search</button>
     <button type="button" id="gear" aria-label="Show, exact captions, how far it has got" title="More">⚙</button>
   </form>
@@ -256,6 +266,30 @@ addEventListener('online', () => { if (outbox.length) flush(); });
 addEventListener('beforeunload', e => { if (outbox.length) { e.preventDefault(); e.returnValue = ''; } });
 
 // ---- the top line: how far the collector has got; shows, channels and the phone address under "Shows…" ----
+// The show and "For" lists: at once from the last visit (their names are kept in this browser), then as the index has
+// them. A list that didn't change is left alone, so one he has open doesn't close.
+const FILTERS = 'ci-filters';
+let wantShow = new URLSearchParams(location.search).get('show') || '';
+function drawFilters(shows, profiles, fresh) {
+  const opt = (v, t, about) => `<option value="${esc(v)}"${about ? ` title="${esc(about)}"` : ''}>${esc(t)}</option>`;
+  const fill = (sel, html, want, label) => {
+    if (sel.drawn !== html) { sel.innerHTML = html; sel.drawn = html; }
+    sel.value = want;
+    if (sel.value === want) return;
+    if (fresh) { sel.value = ''; return; }
+    sel.insertAdjacentHTML('beforeend', opt(want, label)); sel.drawn = ''; sel.value = want;   // not known here yet: the search needs it now
+  };
+  const show = $('#show'), who = $('#for');
+  fill(show, opt('', 'All shows') + shows.map(x => opt(x, x)).join(''), show.value || wantShow, wantShow);
+  wantShow = '';
+  // "For:" a student (profiles.json on this PC): their shows, songs or level come first.
+  fill(who, opt('', 'For anyone') + profiles.map(x => opt(x.name, 'For ' + x.name, x.about)).join(''), who.value || wantFor, 'For ' + wantFor);
+}
+function savedFilters() {
+  let d = null;
+  try { d = JSON.parse(localStorage.getItem(FILTERS) || 'null'); } catch (e) {}
+  return d && Array.isArray(d.shows) && Array.isArray(d.who) ? d : {shows: [], who: []};
+}
 async function loadStatus() {
   try {
     const s = await api('/api/status');
@@ -267,13 +301,9 @@ async function loadStatus() {
     $('#info').innerHTML = `<div class="shows">${s.shows.map(x => `<button type="button" class="chip${$('#show').value === x.show ? ' on' : ''}" data-show="${esc(x.show)}">${esc(x.show)}<small>${fmt(x.videos)}${x.todo ? ' / ' + fmt(x.videos + x.todo) : ''}</small></button>`).join('')}</div>
       ${s.phone ? `<div class="phone">📱 On your phone (same Wi-Fi): <code>${esc(s.phone)}</code>${s.anywhere ? ` · anywhere (Tailscale): <code>${esc(s.anywhere)}</code>` : ''} · PIN <code>${esc(s.pin)}</code> · your picks online: <a href="https://kiril-tishko.github.io/craneberries/real-video/picks/" target="_blank" rel="noopener">picks page</a></div>` : ''}
       <table><tr><th>Channel</th><th>Searchable</th><th>To fetch</th></tr>${s.channel_list.map(c => `<tr><td>${esc(c.name)}</td><td>${fmt(c.videos)}</td><td>${fmt(c.todo)}</td></tr>`).join('')}</table>`;
-    const sel = $('#show'), keep = sel.value;
-    sel.innerHTML = '<option value="">All shows and channels</option>' + s.shows.map(x => `<option value="${esc(x.show)}">${esc(x.show)}</option>`).join('');
-    sel.value = keep;
-    // "For:" a student (profiles.json on this PC): their shows, songs or level come first.
-    const fs = $('#for'), fkeep = fs.value || wantFor;
-    fs.innerHTML = '<option value="">For anyone</option>' + (s.profiles || []).map(x => `<option value="${esc(x.name)}" title="${esc(x.about)}">For ${esc(x.name)}${x.about ? ' · ' + esc(x.about) : ''}</option>`).join('');
-    fs.value = fkeep; if (fs.value !== fkeep) fs.value = '';
+    const shows = s.shows.map(x => x.show), who = s.profiles || [];
+    drawFilters(shows, who, true);
+    try { localStorage.setItem(FILTERS, JSON.stringify({shows, who: who.map(x => x.name)})); } catch (e) {}
   } catch (e) { if (e.message !== 'PIN') $('#stat').textContent = 'Can’t reach the index. Is site.pl running?'; }
 }
 $('#info').addEventListener('click', e => {
@@ -360,11 +390,14 @@ function loadMore() {
 // The next pages are always of the search on screen (not of what is typed in the box since), and a page that comes
 // back after a new search started is dropped.
 let searchGen = 0, lastSearch = '';
+// searching / opening: the results, or the player with them, are on their way. A Space pressed meanwhile isn't lost:
+// playSoon starts the clip the moment it is there.
+let searching = false, opening = false, restoring = false, playSoon = false;
 async function go(more, quiet) {
   let p;
   if (more && lastSearch) p = new URLSearchParams(lastSearch);
   else { p = params(); if (!p.get('q')) return; }
-  if (!more) { searchGen++; lastSearch = p.toString(); page = 1; items = []; history.replaceState(null, '', '?' + p.toString()); setTab('results'); }
+  if (!more) { searching = true; playSoon = false; searchGen++; lastSearch = p.toString(); page = 1; items = []; history.replaceState(null, '', '?' + p.toString()); setTab('results'); }
   const gen = searchGen;
   p.set('page', page); p.set('n', 30);
   // "More results" stays where it is while the next ones load (it only says so), so nothing in the list moves
@@ -377,6 +410,7 @@ async function go(more, quiet) {
   catch (e) { d = {error: 'Can’t reach the index. Is site.pl running?'}; }
   if (more) { loadingMore = false; btn.disabled = false; btn.textContent = 'More results'; }
   if (gen !== searchGen) return;
+  if (!more) searching = false;
   if (d.error) { if (more) page--; $('#summary').innerHTML = '<span class="error">' + esc(d.error) + '</span>'; return; }
   // A next page that came back empty (its videos were gone from YouTube): nothing more, so no button.
   if (more && !d.results.length) d.more = false;
@@ -406,7 +440,8 @@ async function addToPlayer(rows) {
   P.slug = slugOf('results');
 }
 $('#more').addEventListener('click', () => loadMore());
-$('#f').addEventListener('submit', e => { e.preventDefault(); go(); });
+// Enter: the keys go to the clip (Space plays it); the next letter he types starts a new phrase (see the keys below).
+$('#f').addEventListener('submit', e => { e.preventDefault(); if ($('#q').value.trim()) $('#q').blur(); go(); });
 // 🔢 Number talk (his wish, Dec 3): the list fills the search box with #numbers, #prices … (search.pl knows them).
 const numsOf = () => { const m = $('#q').value.trim().match(/^#\s*([a-z]+)$/i); const v = m ? m[1].toLowerCase() : ''; return [...$('#nums').options].some(o => o.value === v) ? v : ''; };
 $('#nums').addEventListener('change', () => { if (!$('#nums').value) return; $('#q').value = '#' + $('#nums').value; go(); });
@@ -511,6 +546,7 @@ function play(list, i, at, ready, refreshed) {
   $('#empty').hidden = true; $('#player').hidden = false; $('#under').hidden = false;
   P.i = i;
   remember(list, rows[i]);
+  opening = true;
   const gen = ++playGen;   // a newer tap wins: an older one still waiting for the player gives up
   const start = () => {
     if (gen !== playGen) return true;
@@ -519,7 +555,9 @@ function play(list, i, at, ready, refreshed) {
     if (!A || !A.word || A.word.clips.length !== rows.length || A.word.clips[i].lid !== rows[i].lid) return false;
     A.onClip = () => { showTimes(); if (tab === 'caps') showCaps(); };
     A.clipN = i;
-    if (ready) A.showClip(false);
+    const wait = ready && !playSoon;
+    opening = false; playSoon = false;
+    if (wait) A.showClip(false);
     else if (at !== undefined) { A.showClip(false); A.playClip(at); }
     else A.showClip(true);
     drawNow();
@@ -544,7 +582,7 @@ function play(list, i, at, ready, refreshed) {
       P.slug = null;
       return play('liked', n >= 0 ? n : Math.min(i, picks.length - 1), at, ready, true);
     }
-    if (++tries < 100) setTimeout(wait, 100);
+    if (++tries < 100) setTimeout(wait, 100); else if (gen === playGen) opening = false;
   };
   f.onload = wait;
   f.src = '/player/?words=' + encodeURIComponent(slug) + '&embed';
@@ -572,6 +610,7 @@ function drawNow() {
 window.CI = {
   prev() { if (P.i > 0) play(P.list, P.i - 1); },
   async next() {
+    if (searching) return;   // the list on screen is about to change
     const rows = rowsOf(P.list);
     if (P.i < rows.length - 1) return play(P.list, P.i + 1);
     if (P.list === 'results' && current && current.more) { const n = P.i + 1; await loadMore(); play('results', n); }
@@ -591,6 +630,46 @@ window.CI = {
     await afterMark(r);
   },
 };
+// ---- keys (his wish, Dec 22): after Enter, Space plays or pauses the clip and Ctrl+→ goes to the next one (Ctrl+← back;
+// Ctrl+↓ ↑ the same, as the list runs down); ← → = 1 second, as in the player. A letter typed anywhere starts a new
+// phrase in the search box. They work from the page and from inside the player. In the search box Space and Ctrl+arrows
+// belong to the text, except while the whole phrase is selected (as after a reload) or the box is empty.
+function toPlayer(e) {
+  const w = $('#player').contentWindow;
+  if (!P.list || !w || !w.CI_App) return;
+  w.document.dispatchEvent(new w.KeyboardEvent('keydown', {key: e.key, code: e.code, repeat: e.repeat, bubbles: true, cancelable: true}));
+}
+function keys(e) {
+  if (e.isComposing || e.metaKey || e.altKey) return;
+  const q = $('#q'), here = e.view === window, at = e.target.closest ? e.target : document.body, box = at === q;
+  const idle = box && q.selectionStart === 0 && q.selectionEnd === q.value.length;
+  if (!idle && at.closest('input:not([type=checkbox]):not([type=range]), textarea, select, [contenteditable]')) return;
+  const took = () => { e.preventDefault(); e.stopImmediatePropagation(); };
+  if (e.ctrlKey) {
+    const step = {ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1}[e.key];
+    if (!step || e.shiftKey || !P.list) return;
+    took(); if (!e.repeat) step > 0 ? CI.next() : CI.prev();
+    return;
+  }
+  if (e.key === ' ') {
+    // The player answers its own Space; a button, a tick box or a link reached with Tab keeps it too.
+    if (!here || (!box && at.closest('button, input, summary, a'))) return;
+    const soon = searching || opening || restoring;
+    if (!soon && !P.list) return;
+    took(); if (e.repeat) return;
+    if (box) q.blur();
+    if (soon) playSoon = !playSoon; else toPlayer(e);
+  } else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+    if (here && !box && P.list) { took(); toPlayer(e); }
+  } else if (!box && e.key.length === 1 && tab !== 'caps') {
+    took(); q.focus(); q.value = e.key; q.dispatchEvent(new Event('input'));
+  }
+}
+addEventListener('keydown', keys, true);
+$('#player').addEventListener('load', () => { try { $('#player').contentWindow.addEventListener('keydown', keys, true); } catch (e) {} });
+// A click or a changed filter doesn't keep the focus, so the next Space plays the clip instead of pressing it again.
+document.addEventListener('click', e => { const b = e.target.closest('button, summary'); if (b && e.detail > 0) b.blur(); });
+$('#f').addEventListener('change', e => { if (e.target !== $('#q')) e.target.blur(); });
 async function setMark(r, kind) {
   const kept = kind !== 'none', sup = kind === 'super';
   for (const x of [...items, ...picks]) if (x.lid === r.lid) { x.kept = kept; x.super = sup; }
@@ -754,36 +833,46 @@ setInterval(() => {
 
 // ---- start: the address can carry a search (?q=it+depends&show=Breaking+Bad) ----
 (async () => {
-  const u = new URLSearchParams(location.search);
-  $('#q').value = u.get('q') || ''; $('#human').checked = u.get('human') === '1';
+  const u = new URLSearchParams(location.search), q0 = u.get('q') || '';
+  const typed = $('#q').value !== q0;   // he was already typing a new phrase when this ran: the old search stays away
+  if (q0 && !typed && matchMedia('(hover: none)').matches) $('#q').blur();   // his phone: no keyboard over his clip
+  $('#human').checked = u.get('human') === '1';
   $('#nums').value = numsOf();
   $('#calls').checked = u.get('calls') === '1' || isCalls($('#q').value);
   $('#forms').checked = u.has('forms') ? u.get('forms') === '1' : savedForms();
   $('#examples').innerHTML = ['what do you mean', 'it depends', 'are you kidding me', 'I’m tired', 'can I call you back'].map(x => `<button type="button" class="chip">${esc(x)}</button>`).join('');
   if (outbox.length) flush(); else showSave('idle');   // not saved last time (a closed tab, the PC off): sent now
-  await loadStatus();
-  const liked = loadPicked();
-  if (u.get('show')) { $('#show').value = u.get('show'); }
+  const names = savedFilters();
+  drawFilters(names.shows, names.who.map(name => ({name})), false);
+  setInterval(loadStatus, 60000);
   // After a reload: back to the clip he was on (ready, not playing), with as many result pages as were open.
   const back = Number(u.get('clip')) || 0, fromLiked = u.get('list') === 'liked';
   let found = false;
-  if ($('#q').value) {
-    await go(false, !!back);
+  restoring = !!back && !typed;
+  const first = q0 && !typed ? go(false, !!back) : null, mine = searchGen;   // the search first, then the rest beside it
+  const liked = loadPicked();
+  loadStatus();
+  if (typed) return;
+  if (first) {
+    await first;
+    if (mine !== searchGen) { restoring = false; return; }   // he has searched for something else meanwhile
     if (back && !fromLiked) {
       const n = Math.min(Number(u.get('pages')) || 1, 10);
       while (page < n && current && current.more && !items.some(r => r.lid === back)) await loadMore();
+      if (mine !== searchGen) { restoring = false; return; }
       const i = items.findIndex(r => r.lid === back);
       if (i >= 0) { play('results', i, undefined, true); found = true; }
     }
-  } else $('#q').focus();
+  }
   if (back && fromLiked) {
     await liked;
+    if (mine !== searchGen) { restoring = false; return; }
     const i = picks.findIndex(r => r.lid === back);
     if (i >= 0) { setTab('liked'); play('liked', i, undefined, true); found = true; }
   }
   // That clip isn't there any more (unliked, hidden): the first result, as usual.
   if (back && !found && items.length) play('results', 0, undefined, true);
-  setInterval(loadStatus, 60000);
+  restoring = false;
 })();
 $('#gear').addEventListener('click', () => $('header').classList.toggle('open'));
 $('#examples').addEventListener('click', e => { const b = e.target.closest('.chip'); if (b) { $('#q').value = b.textContent; go(); } });
