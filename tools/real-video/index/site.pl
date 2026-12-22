@@ -71,6 +71,7 @@ sub lan_ip {
 # The home network, and Tailscale (100.64-127.x.x: his own devices, from anywhere, after the PIN).
 sub private { (shift // '') =~ /^(?:10\.\d+\.\d+\.\d+|192\.168\.\d+\.\d+|172\.(?:1[6-9]|2\d|3[01])\.\d+\.\d+|100\.(?:6[4-9]|[7-9]\d|1[01]\d|12[0-7])\.\d+\.\d+)$/ }
 
+our @STALE;   # see player_file
 while (1) {
   my $c = $srv->accept or next;
   my $pid = fork;
@@ -83,6 +84,7 @@ while (1) {
   alarm 90;
   eval { handle($c) };
   close $c;
+  eval { fetch_player($_) } for @STALE;   # the player's files are due again: after the answer, so nobody waits for it
   _exit(0);
 }
 
@@ -279,22 +281,28 @@ sub json { my ($c, $d) = @_; reply($c, 200, 'application/json; charset=utf-8', J
 # never saved; there is no edit.js here, so nothing can be edited or committed from this page.
 # collect.pl --install copies the player next to this script (player/); run from the repo, it uses docs/real-video.
 # The player's two files come from the live clip library (GitHub Pages), so it is always the one he uses there; they
-# are kept for 6 hours, and the installed copy is used when there is no internet.
+# are kept for 6 hours (then the next time a clip opens, new ones are fetched behind it), and the installed copy is used
+# when there is no internet. (Dec 22: their age was counted from the server's start, -M, so they never got old.)
 sub player_file {
   my $f = shift;
   my $cache = "$DIR/player/$f";
-  if (!-e $cache || -M $cache > 0.25) {
-    mkdir "$DIR/player";
-    # Why a fetch failed goes to player/fetch.log (the page then uses the installed copy).
-    open my $keep, '>&', \*STDERR; open STDERR, '>>', "$DIR/player/fetch.log";
-    my $curl = first { -x $_ } map({ "$_/curl.exe" } split /;/, $ENV{PATH} // ''), 'C:/Windows/System32/curl.exe', '/mingw64/bin/curl', '/usr/bin/curl';
-    system($curl // 'curl', '-sS', '-f', '--max-time', '8', '-o', "$cache.tmp", "$LIVE$f");
-    my $rc = $?;
-    open STDERR, '>&', $keep;
-    if ($rc == 0 && (-s "$cache.tmp" // 0) > 1000) { rename "$cache.tmp", $cache } else { unlink "$cache.tmp" }
-  }
+  if (!-s $cache) { fetch_player($f) }
+  elsif (time - (stat $cache)[9] > 6 * 3600) { push @STALE, $f }
   my $t = -s $cache ? slurp($cache) : '';
   length $t ? $t : slurp("$PLAYER/$f");
+}
+sub fetch_player {
+  my $f = shift;
+  my ($cache, $tmp) = ("$DIR/player/$f", "$DIR/player/$f.$$.tmp");
+  mkdir "$DIR/player";
+  # Why a fetch failed goes to player/fetch.log (the page then uses the copy it has).
+  open my $keep, '>&', \*STDERR; open STDERR, '>>', "$DIR/player/fetch.log";
+  my $curl = first { -x $_ } map({ "$_/curl.exe" } split /;/, $ENV{PATH} // ''), 'C:/Windows/System32/curl.exe', '/mingw64/bin/curl', '/usr/bin/curl';
+  system($curl // 'curl', '-sS', '-f', '--max-time', '8', '-o', $tmp, "$LIVE$f");
+  my $rc = $?;
+  open STDERR, '>&', $keep;
+  rename $tmp, $cache if $rc == 0 && (-s $tmp // 0) > 1000;
+  unlink $tmp if -e $tmp;
 }
 sub player {
   my ($c, $p) = @_;
@@ -325,9 +333,15 @@ sub player {
 // The caption editor's line times: a line outside the clip plays with "With context" on (the clip and its lines).
 App.playAt = (at) => {
   const c = App.clip(); if (!c) return;
-  if ((at < c.s - 0.05 || at > c.e) && typeof window.setMode === 'function') window.setMode(true);
+  if ((at < c.s - 0.05 || at > c.e) && !App.longer) window.setMode(true);
   App.playClip(at);
 };
+// "With context" is for one clip; pressed and held, it stays on for the next ones (Dec 22, his words: "it's only for that
+// specific video … unless I press and hold the button"). The results page says when another clip comes, and remembers
+// a held one, because a new search loads this player again.
+App.held = () => longerMode && contextHeld;
+App.anotherClip = (hold) => { if (hold && !App.held()) { contextHeld = true; window.setMode(true); } else window.resetContext(); };
+App.isStarted = () => started;   // before that the video waits at its context's start: not a time to go by
 (function () {
   const draw = window.drawCount;
   if (typeof draw !== 'function') return;
@@ -422,6 +436,7 @@ sub search {
   my $n = ($q->{n} // '') =~ /^\d+$/ ? min(50, max(1, $q->{n})) : 10;
   my @args = ($text, $n, '--json');
   push @args, '--page', $q->{page} if ($q->{page} // '') =~ /^\d+$/;
+  push @args, '--skip', $q->{skip} if ($q->{skip} // '') =~ /^\d+(?:,\d+)*$/;   # the lines the page already shows
   push @args, '--show', $q->{show} if length($q->{show} // '');
   push @args, '--channel', $q->{channel} if length($q->{channel} // '');
   push @args, '--human' if $q->{human};

@@ -43,6 +43,7 @@ details.more[open] { flex-basis: 100%; }
 .chip small { color: var(--soft); margin-left: 4px; font-variant-numeric: tabular-nums; }
 .chip.on { background: var(--accent); color: var(--accent-ink); }
 .chip.on small { color: var(--accent-ink); opacity: .8; }
+#info { max-height: 60dvh; overflow: auto; }   /* the channels' table is longer than the screen: it scrolls */
 .phone code { background: var(--chip); padding: 1px 6px; border-radius: 6px; color: var(--ink); }
 table { border-collapse: collapse; font-size: 12.5px; margin-top: 6px; }
 td, th { text-align: left; padding: 2px 14px 2px 0; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
@@ -230,9 +231,10 @@ let page = 1, current = null, items = [], picks = [], tab = 'results';
 const OUTBOX = 'ci-outbox';
 let outbox = (() => { try { const o = JSON.parse(localStorage.getItem(OUTBOX) || '[]'); return Array.isArray(o) ? o : []; } catch (e) { return []; } })();
 const keepOutbox = () => { try { localStorage.setItem(OUTBOX, JSON.stringify(outbox)); } catch (e) {} };
-let flushing = null, retryT = 0;
-function save(path, label) {
-  outbox.push({path, label, t: Date.now()}); keepOutbox();
+let flushing = null, retryT = 0, failed = false;
+// done(answer): called once the index has it, or has refused it (only while this page is open).
+function save(path, label, done) {
+  outbox.push({path, label, t: Date.now(), done}); keepOutbox();
   showSave('wait');
   return flush();
 }
@@ -243,10 +245,12 @@ function flush() {
       const job = outbox[0];
       let d;
       try { d = await api(job.path); } catch (e) { d = {error: 'can’t reach the index', retry: true}; }
-      if (d && d.ok) { outbox.shift(); keepOutbox(); showSave('ok', job.label); continue; }
-      if (d && d.retry) { showSave('fail', d.error); retryT = setTimeout(flush, 5000); return false; }
+      if (d && d.ok) { outbox.shift(); keepOutbox(); showSave('ok', job.label); if (job.done) job.done(d); continue; }
+      if (d && d.retry) { failed = true; showSave('fail', d.error); retryT = setTimeout(flush, 5000); return false; }
       outbox.shift(); keepOutbox(); showSave('bad', (job.label || 'Change') + ': ' + ((d && d.error) || '?'));   // the index refused it: no use trying again
+      if (job.done) job.done(d || {});
     }
+    if (failed) { failed = false; loadPicked(); }   // the index is back: the Liked list as it has it now
     return true;
   })().finally(() => { flushing = null; });
   return flushing;
@@ -263,7 +267,10 @@ function showSave(state, what) {
 }
 document.addEventListener('click', e => { if (e.target.closest('#savenow')) flush(); });
 addEventListener('online', () => { if (outbox.length) flush(); });
-addEventListener('beforeunload', e => { if (outbox.length) { e.preventDefault(); e.returnValue = ''; } });
+// A change made less than a second ago (new times, caption lines) goes with the rest before the page closes.
+const sendWaiting = () => { sendTimes(); if (capsPending) sendCaps(capsPending); };
+addEventListener('pagehide', sendWaiting);
+addEventListener('beforeunload', e => { sendWaiting(); if (outbox.length) { e.preventDefault(); e.returnValue = ''; } });
 
 // ---- the top line: how far the collector has got; shows, channels and the phone address under "Shows…" ----
 // The show and "For" lists: at once from the last visit (their names are kept in this browser), then as the index has
@@ -379,16 +386,17 @@ const forKey = 'ci-for';
 function rememberFor() { try { localStorage.setItem(forKey, $('#for').value); } catch (e) {} }
 function savedFor() { try { return localStorage.getItem(forKey) || ''; } catch (e) { return ''; } }
 let wantFor = (() => { const u = new URLSearchParams(location.search); return u.has('for') ? u.get('for') : savedFor(); })();
-let loadingMore = false, morePromise = null;
+let morePromise = null;
 // The next page, once: the button, the end of the list coming into view, ▶ Next and a reload all ask here, so two of
 // them at once still load one page.
 function loadMore() {
-  if (!morePromise) { page++; morePromise = go(true).finally(() => { morePromise = null; }); }
+  if (!morePromise) { page++; const p = morePromise = go(true).finally(() => { if (morePromise === p) morePromise = null; }); }
   return morePromise;
 }
 // more: the next page of the same search. quiet: no clip is made ready (the page is coming back to his clip).
 // The next pages are always of the search on screen (not of what is typed in the box since), and a page that comes
-// back after a new search started is dropped.
+// back after a new search started is dropped. Each next page is asked for as "30 more, without the ones shown here": by
+// number, a 🙈 or a like in between made it skip clips or show some twice (Dec 22).
 let searchGen = 0, lastSearch = '';
 // searching / opening: the results, or the player with them, are on their way. A Space pressed meanwhile isn't lost:
 // playSoon starts the clip the moment it is there.
@@ -396,22 +404,32 @@ let searching = false, opening = false, restoring = false, playSoon = false;
 async function go(more, quiet) {
   let p;
   if (more && lastSearch) p = new URLSearchParams(lastSearch);
-  else { p = params(); if (!p.get('q')) return; }
-  if (!more) { searching = true; playSoon = false; searchGen++; lastSearch = p.toString(); page = 1; items = []; history.replaceState(null, '', '?' + p.toString()); setTab('results'); }
+  else {
+    if (!$('#q').value.trim() && $('#calls').checked) $('#q').value = '#calls';   // 📞 on with the box empty: every phone call
+    p = params(); if (!p.get('q')) return;
+  }
+  if (!more) {
+    searching = true; playSoon = false; searchGen++; lastSearch = p.toString(); page = 1; items = []; morePromise = null;
+    history.replaceState(null, '', '?' + p.toString()); setTab('results');
+  }
   const gen = searchGen;
-  p.set('page', page); p.set('n', 30);
+  p.set('page', 1); p.set('n', 30);
+  if (more) p.set('skip', items.map(r => r.lid).join(','));
   // "More results" stays where it is while the next ones load (it only says so), so nothing in the list moves
   // (his bug, Nov 24: the list jumped).
   const btn = $('#more');
-  if (more) { loadingMore = true; btn.disabled = true; btn.textContent = 'Loading…'; }
-  else { $('#summary').textContent = 'Searching…'; btn.hidden = true; }
+  btn.disabled = !!more; btn.textContent = more ? 'Loading…' : 'More results';
+  if (!more) { $('#summary').textContent = 'Searching…'; $('#nres').textContent = ''; btn.hidden = true; }
   let d;
   try { d = await api('/api/search?' + p.toString()); }
   catch (e) { d = {error: 'Can’t reach the index. Is site.pl running?'}; }
-  if (more) { loadingMore = false; btn.disabled = false; btn.textContent = 'More results'; }
   if (gen !== searchGen) return;
-  if (!more) searching = false;
-  if (d.error) { if (more) page--; $('#summary').innerHTML = '<span class="error">' + esc(d.error) + '</span>'; return; }
+  if (more) { btn.disabled = false; btn.textContent = 'More results'; }
+  else searching = false;
+  if (d.error) {
+    if (more) page--; else { current = null; if (P.list === 'results') closePlayer(); }
+    $('#summary').innerHTML = '<span class="error">' + esc(d.error) + '</span>'; return;
+  }
   // A next page that came back empty (its videos were gone from YouTube): nothing more, so no button.
   if (more && !d.results.length) d.more = false;
   current = d;
@@ -423,28 +441,28 @@ async function go(more, quiet) {
   $('#nres').textContent = items.length ? `(${items.length}${d.more ? '+' : ''})` : '';
   drawList();
   $('#more').hidden = !d.more;
-  if (more) { await addToPlayer(d.results); if (P.list === 'results') drawNow(); }
+  if (more) { await fillPlayer(); if (P.list === 'results') drawNow(); }
+  // Nothing found: the clip of the search before doesn't stay in the video, as if it were an answer.
+  if (!more && !items.length && P.list === 'results') closePlayer();
   // The first clip is ready in the video (not playing) as soon as the results come.
   if (!more && !quiet && items.length) play('results', 0, undefined, true);
 }
 // More results: the new clips join the player that is open, so the clip he watches goes on and the next one opens
 // without loading the player again (his wish, Nov 24: no jump away from the video he was watching).
-async function addToPlayer(rows) {
-  const A = playerApp();
-  if (!A || !A.word || P.list !== 'results' || !rows.length || A.word.clips.length !== items.length - rows.length) return;
+async function fillPlayer() {
+  const A = loadedApp('results'); if (!A) return;
+  const missing = () => { const have = new Set(A.word.clips.map(c => c.lid)); return x => !have.has(x.lid); };
+  const rows = items.filter(missing()); if (!rows.length) return;
   let w;
   try { w = await fetch('/player/words/' + rows.map(r => `c-${r.lid}-${r.last}`).join('-') + '.json').then(r => r.json()); } catch (e) { return; }
-  // Only when every new clip came (else the next one loads the player with the whole list, as before).
-  if (!w || !Array.isArray(w.clips) || w.clips.length !== rows.length || A.word.clips.length !== items.length - rows.length) return;
-  A.word.clips.push(...w.clips);
-  P.slug = slugOf('results');
+  if (w && Array.isArray(w.clips) && loadedApp('results') === A) A.word.clips.push(...w.clips.filter(missing()));
 }
 $('#more').addEventListener('click', () => loadMore());
 // Enter: the keys go to the clip (Space plays it); the next letter he types starts a new phrase (see the keys below).
 $('#f').addEventListener('submit', e => { e.preventDefault(); if ($('#q').value.trim()) $('#q').blur(); go(); });
 // 🔢 Number talk (his wish, Dec 3): the list fills the search box with #numbers, #prices … (search.pl knows them).
 const numsOf = () => { const m = $('#q').value.trim().match(/^#\s*([a-z]+)$/i); const v = m ? m[1].toLowerCase() : ''; return [...$('#nums').options].some(o => o.value === v) ? v : ''; };
-$('#nums').addEventListener('change', () => { if (!$('#nums').value) return; $('#q').value = '#' + $('#nums').value; go(); });
+$('#nums').addEventListener('change', () => { if (!$('#nums').value) { if (numsOf()) $('#q').value = ''; return; } $('#q').value = '#' + $('#nums').value; go(); });
 $('#q').addEventListener('input', () => { $('#nums').value = numsOf(); });
 $('#show').addEventListener('change', () => { loadStatus(); if ($('#q').value.trim()) go(); });
 $('#human').addEventListener('change', () => { if ($('#q').value.trim()) go(); });
@@ -461,7 +479,7 @@ $('#for').addEventListener('change', () => { wantFor = $('#for').value; remember
 // "More results" stays as the button for it. Nothing in the list moves: the new ones are added under it.
 $('#side').addEventListener('scroll', () => {
   const s = $('#side');
-  if (s.scrollTop + s.clientHeight >= s.scrollHeight - 300 && !loadingMore && tab === 'results' && current && current.more && !$('#more').hidden) loadMore();
+  if (s.scrollTop + s.clientHeight >= s.scrollHeight - 300 && !morePromise && tab === 'results' && current && current.more && !$('#more').hidden) loadMore();
 }, {passive: true});
 
 // ---- the list on the side: a small picture of the video, the channel and title, the captions under them ----
@@ -519,12 +537,16 @@ $('#list').addEventListener('click', e => {
   if (e.target.closest('.cp')) return copyText(JSON.stringify(entry(r.clip)));
   if (e.target.closest('.hd, .undo')) return hide(r, li, !r.hidden);
   if (r.hidden) return;
-  const p = e.target.closest('p[data-at]');
-  play(tab, i, p ? Number(p.dataset.at) : undefined);
+  // A caption line plays from that line (one around the clip with "With context" on, for this clip); the clip's own line
+  // from the clip's start, his own one too.
+  const p = e.target.closest('p[data-at]'), at = p ? Number(p.dataset.at) : undefined;
+  play(tab, i, p && p.classList.contains('hit') && (at <= r.clip.s + 0.05 || at >= r.clip.e) ? undefined : at);
 });
 
 // ---- the video: the clip library's own player (site.pl /player) holding the whole list ----
-const P = {list: null, slug: null, i: -1};
+// list, i: where the clip on show is; row: its row (it stays when the list changes under it: a new search, an unlike);
+// key: which list the player holds; shown: the clip it opened last; held: "With context" pressed and held.
+const P = {list: null, key: null, i: -1, row: null, shown: null, held: false, old: null};
 function wordsOf(q) {
   return (q || '').split(/\s*\|\s*|\s*~\d*\s*/).map(a => (a.toLowerCase().normalize('NFD').replace(/\p{Mn}/gu, '').match(/[a-z0-9]+/g) || []).join('-')).filter(Boolean);
 }
@@ -540,52 +562,74 @@ function slugOf(list) {
   return rowsOf(list).map(r => `c-${r.lid}-${r.last}`).join('-') + (alts.length ? '-q-' + alts.join('-qq-') : '');
 }
 function playerApp() { try { return $('#player').contentWindow.CI_App || null; } catch (e) { return null; } }
+// The player, once it has loaded this list (one search's results, or the Liked list); a page of it that is just being
+// replaced doesn't count.
+const keyOf = list => list === 'liked' ? 'liked' : 'results ' + searchGen;
+function loadedApp(list) { const A = playerApp(); return A && A !== P.old && A.word && P.key === keyOf(list) ? A : null; }
 let playGen = 0;
-function play(list, i, at, ready, refreshed) {
-  const rows = rowsOf(list); if (!rows[i]) return;
+function play(list, i, at, ready) {
+  const row = rowsOf(list)[i]; if (!row) return;
   $('#empty').hidden = true; $('#player').hidden = false; $('#under').hidden = false;
-  P.i = i;
-  remember(list, rows[i]);
+  P.i = i; P.row = row; P.list = list;
+  remember(list, row);
   opening = true;
   const gen = ++playGen;   // a newer tap wins: an older one still waiting for the player gives up
   const start = () => {
     if (gen !== playGen) return true;
-    const A = playerApp();
-    // The player must hold this very list (the same clips in the same order), or it would play another clip.
-    if (!A || !A.word || A.word.clips.length !== rows.length || A.word.clips[i].lid !== rows[i].lid) return false;
+    const A = loadedApp(list); if (!A) return false;
+    // The Liked list as this page has it now (one more, one less, another order), without loading the player again.
+    if (list === 'liked' && (A.word.clips.length !== picks.length || picks.some((r, k) => r.lid !== A.word.clips[k].lid))) {
+      const have = new Map(A.word.clips.map(c => [c.lid, c]));
+      A.word.clips = picks.map(r => have.get(r.lid) || r.clip);
+    }
+    const k = A.word.clips.findIndex(c => c.lid === row.lid); if (k < 0) return false;
     A.onClip = () => { showTimes(); if (tab === 'caps') showCaps(); };
-    A.clipN = i;
+    A.onMode = () => { P.held = A.held(); };
+    // The words marked in the list are marked in the caption too ("Any forms": shook hands; the numbers).
+    const res = list === 'results' ? searchRes() : [];
+    if (res.length) A.word.re = new RegExp(res.map(r => r.source).join('|'), 'giu');
+    A.clipN = k;
+    if (P.shown !== row.lid) { P.shown = row.lid; A.anotherClip(P.held); }
     const wait = ready && !playSoon;
     opening = false; playSoon = false;
     if (wait) A.showClip(false);
-    else if (at !== undefined) { A.showClip(false); A.playClip(at); }
+    else if (at !== undefined) { A.showClip(false); A.playAt(at); }
     else A.showClip(true);
     drawNow();
+    if (list === 'results') fillPlayer();   // results that came while the player was loading
     return true;
   };
-  const slug = slugOf(list), same = P.slug === slug && P.list === list;
-  P.list = list;   // before marking it in the list (a first clip, or one a reload came back to, is marked too)
   markNow(); drawNow();
-  if (same && start()) return;
-  P.slug = slug;
-  const f = $('#player'); let tries = 0;
-  const wait = async () => {
-    if (start()) return;
-    // The Liked list changed elsewhere (his phone, the picks page online, a 🙈): the player has the index's list and
-    // this page an older one. Take the new list and play the same clip in it.
-    const A = playerApp();
-    if (list === 'liked' && !refreshed && A && A.word && tries >= 10) {
-      const lid = rows[i].lid;
-      await loadPicked();
-      if (gen !== playGen) return;
-      const n = picks.findIndex(x => x.lid === lid);
-      P.slug = null;
-      return play('liked', n >= 0 ? n : Math.min(i, picks.length - 1), at, ready, true);
-    }
-    if (++tries < 100) setTimeout(wait, 100); else if (gen === playGen) opening = false;
+  const f = $('#player'); let tries = 0, loads = 0;
+  const load = () => {
+    loads++; P.key = keyOf(list); P.old = playerApp(); P.shown = null;
+    f.onload = wait;
+    // (replace: the browser's Back never brings back the player of an older search)
+    f.contentWindow.location.replace(new URL('/player/?words=' + encodeURIComponent(slugOf(list)) + '&embed', location.href).href);
   };
-  f.onload = wait;
-  f.src = '/player/?words=' + encodeURIComponent(slug) + '&embed';
+  const wait = () => {
+    if (start()) return;
+    if (loadedApp(list) && !loads) return load();   // it was still loading when he tapped, without this clip
+    if (++tries < 100) setTimeout(wait, 100);
+    else { opening = false; if (!loadedApp(list)) P.key = null; }   // it never came: the next tap loads it again
+  };
+  if (start()) return;
+  if (P.key === keyOf(list) && !loadedApp(list)) { f.onload = wait; wait(); }   // this list is loading already
+  else load();
+}
+// No clip on show (nothing found, the last like taken away).
+function closePlayer() {
+  playGen++; opening = false; playSoon = false;
+  Object.assign(P, {list: null, key: null, i: -1, row: null, shown: null, old: playerApp()});
+  try { $('#player').contentWindow.location.replace('about:blank'); } catch (e) {}
+  $('#player').hidden = true; $('#under').hidden = true; $('#empty').hidden = false;
+}
+// The next (1) or previous (-1) clip of the list, past the ones he hid (🙈); -1 = none.
+function near(d) {
+  const rows = rowsOf(P.list);
+  let k = d > 0 ? Math.floor(P.i) + 1 : Math.ceil(P.i) - 1;
+  while (rows[k] && rows[k].hidden) k += d;
+  return rows[k] ? k : -1;
 }
 // The address keeps the clip he is on (clip = its line, list = liked, pages = how many result pages were open), so a
 // reload comes back to it instead of the first result.
@@ -599,35 +643,43 @@ function remember(list, r) {
 }
 // What plays (under the video) and the buttons in the player's row: Previous, Like, Next.
 function drawNow() {
-  const rows = rowsOf(P.list), r = rows[P.i]; if (!r) return;
-  $('#what').innerHTML = `<b>${esc(r.channel)}</b> · <a href="https://youtu.be/${esc(r.id)}?t=${Math.floor(r.s)}" target="_blank" rel="noopener">${esc(r.title || r.id)}</a> · ${P.i + 1} of ${rows.length}`;
+  const rows = rowsOf(P.list), r = P.row; if (!r) return;
+  $('#what').innerHTML = `<b>${esc(r.channel)}</b> · <a href="https://youtu.be/${esc(r.id)}?t=${Math.floor(r.s)}" target="_blank" rel="noopener">${esc(r.title || r.id)}</a>${rows[P.i] === r ? ` · ${P.i + 1} of ${rows.length}` : ''}`;
   const B = (() => { try { return $('#player').contentWindow.CI_Buttons; } catch (e) { return null; } })();
-  if (B) B.set({prev: P.i > 0, next: P.i < rows.length - 1 || (P.list === 'results' && current && current.more), liked: P.list === 'liked' || !!r.kept, super: !!r.super});
+  if (B) B.set({prev: near(-1) >= 0, next: near(1) >= 0 || (P.list === 'results' && current && current.more), liked: !!r.kept, super: !!r.super});
   showTimes();
   if (tab === 'caps') showCaps();
 }
 // The player's row calls these (parent.CI).
 window.CI = {
-  prev() { if (P.i > 0) play(P.list, P.i - 1); },
+  prev() { const n = near(-1); if (n >= 0) play(P.list, n); },
   async next() {
     if (searching) return;   // the list on screen is about to change
-    const rows = rowsOf(P.list);
-    if (P.i < rows.length - 1) return play(P.list, P.i + 1);
-    if (P.list === 'results' && current && current.more) { const n = P.i + 1; await loadMore(); play('results', n); }
+    const n = near(1);
+    if (n >= 0) return play(P.list, n);
+    if (P.list !== 'results' || !current || !current.more) return;
+    const was = playGen, search = searchGen;
+    await loadMore();
+    if (was === playGen && search === searchGen && near(1) >= 0) play('results', near(1));   // (unless he picked a clip or searched meanwhile)
   },
   // ♥ Like / Liked: a tap on a liked (or super-liked) clip takes the like away.
   async like() {
-    const r = rowsOf(P.list)[P.i]; if (!r) return;
-    const on = P.list === 'liked' ? false : !r.kept;
-    await setMark(r, on ? 'keep' : 'none');
-    await afterMark(r);
+    const r = P.row; if (!r) return;
+    const saved = setMark(r, r.kept ? 'none' : 'keep');
+    if (!r.kept && P.list === 'liked') {   // off the Liked list: the next one plays in its place, at once
+      picks = picks.filter(x => x.lid !== r.lid); countPicks();
+      if (tab === 'liked') drawList();
+      if (picks.length) play('liked', Math.min(Math.ceil(P.i), picks.length - 1)); else closePlayer();
+    }
+    await saved;
+    await afterMark();
   },
   // ★ Super like (his wish, Nov 24): a like that comes before the others in its searches; a second tap makes it a
   // plain like again.
   async superLike() {
-    const r = rowsOf(P.list)[P.i]; if (!r) return;
+    const r = P.row; if (!r) return;
     await setMark(r, r.super ? 'keep' : 'super');
-    await afterMark(r);
+    await afterMark();
   },
 };
 // ---- keys (his wish, Dec 22): after Enter, Space plays or pauses the clip and Ctrl+→ goes to the next one (Ctrl+← back;
@@ -677,31 +729,31 @@ async function setMark(r, kind) {
   drawNow();   // the heart changes at once; "✓ Saved" under the video once the index has it
   await mark(r, kind);
 }
-async function afterMark(r) {
-    const on = r.kept;
-    await loadPicked();
-    if (P.list === 'liked' && !on) {   // took one off the Liked list: the next one plays in its place
-      P.slug = null;
-      if (picks.length) play('liked', Math.min(P.i, picks.length - 1)); else { drawList(); }
-      return;
-    }
-    if (P.list === 'liked') { const n = picks.findIndex(x => x.lid === r.lid); if (n >= 0 && n !== P.i) { P.slug = null; return play('liked', n); } }
-    drawNow(); if (tab === 'results') drawList();
+async function afterMark() {
+  if (tab === 'results') drawList();
+  await loadPicked();
 }
 // 🙈 Hide (or Undo): this line and the same scene in the other videos; the row turns thin in place, nothing moves.
 async function hide(r, li, on) {
+  // A hidden clip is no longer liked (the index keeps one mark a clip); Undo gives it its ♥ or ★ back, with its phrase.
+  if (on) {
+    const p = picks.find(x => x.lid === r.lid);
+    r.was = r.super ? 'super' : r.kept ? 'keep' : ''; if (p) r.query = p.query;
+    for (const x of [...items, ...picks]) if (x.lid === r.lid) x.kept = x.super = false;
+  }
   r.hidden = on;
   const res = current ? searchRes() : [];
   li.outerHTML = item(r, Number(li.dataset.i), res);
-  markNow(false);
-  await save('/api/mark?' + new URLSearchParams({lid: r.lid, last: r.last, kind: on ? 'hide' : 'none',
+  markNow(false); drawNow();
+  const saved = save('/api/mark?' + new URLSearchParams({lid: r.lid, last: r.last, kind: on ? 'hide' : 'none',
     q: (current && current.query) || '', scene: (r.scene || []).join(',')}).toString(), on ? '🙈 hidden' : 'shown again');
-  // A hidden clip is no longer liked (the index keeps one mark a clip): the Liked list as it is now.
-  if (r.kept || r.super) { if (on) for (const x of [...items, ...picks]) if (x.lid === r.lid) { x.kept = false; x.super = false; } await loadPicked(); }
+  if (!on && r.was) await setMark(r, r.was); else await saved;
+  if (r.was) await afterMark();
 }
 const MARKED = {keep: '♥ liked', super: '★ super liked', none: 'like taken away'};
 function mark(r, kind) {
-  const p = new URLSearchParams({lid: r.lid, last: r.last, kind, q: (current && current.query) || r.query || ''});
+  // (a liked clip keeps the phrase it was found with, whatever he has searched for since)
+  const p = new URLSearchParams({lid: r.lid, last: r.last, kind, q: r.query !== undefined ? r.query : (current && current.query) || ''});
   return save('/api/mark?' + p.toString(), MARKED[kind] || kind);
 }
 
@@ -718,18 +770,23 @@ function setTime(which, v) {
   v = Math.max(0, Math.round(v * 10) / 10);
   if (which === 's') c.s = Math.min(v, Math.round((c.e - 0.2) * 10) / 10); else c.e = Math.max(v, Math.round((c.s + 0.2) * 10) / 10);
   A.refresh();
-  if (which === 's') A.playClip(); else A.playClip(Math.max(c.s, c.e - 1.5));
+  if (which === 's') A.playClip(A.longer ? c.s : undefined); else A.playClip(Math.max(c.s, c.e - 1.5));
   showTimes(); saveTimes(c);
 }
-let saveT = 0;
+let saveT = 0, timesWaiting = null;
 function saveTimes(c, reset) {
-  clearTimeout(saveT); $('#tsaved').textContent = '…';
-  saveT = setTimeout(async () => {
-    for (const r of [...items, ...picks]) if (r.lid === c.lid) { r.clip.s = c.s; r.clip.e = c.e; r.timed = !reset; }
-    const ok = await save(`/api/times?lid=${c.lid}&last=${c.last || c.lid}` + (reset ? '&reset=1' : `&s=${c.s}&e=${c.e}`), reset ? 'original times' : 'start / end');
-    $('#tsaved').textContent = ok ? 'Saved ✓' : '';
-    if (ok) setTimeout(() => $('#tsaved').textContent = '', 1500);
-  }, reset ? 0 : 700);
+  if (timesWaiting && timesWaiting.c !== c) sendTimes();   // another clip's new times, still waiting: sent now, not lost
+  clearTimeout(saveT); timesWaiting = {c, reset}; $('#tsaved').textContent = '…';
+  capsFor = null; if (tab === 'caps') showCaps();   // the captions editor goes on from the new times
+  saveT = setTimeout(sendTimes, reset ? 0 : 700);
+}
+async function sendTimes() {
+  clearTimeout(saveT); if (!timesWaiting) return;
+  const {c, reset} = timesWaiting; timesWaiting = null;
+  for (const r of [...items, ...picks]) if (r.lid === c.lid) { r.clip.s = c.s; r.clip.e = c.e; r.timed = !reset; }
+  const ok = await save(`/api/times?lid=${c.lid}&last=${c.last || c.lid}` + (reset ? '&reset=1' : `&s=${c.s}&e=${c.e}`), reset ? 'original times' : 'start / end');
+  $('#tsaved').textContent = ok ? 'Saved ✓' : '';
+  if (ok) setTimeout(() => $('#tsaved').textContent = '', 1500);
 }
 $('#under').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
@@ -737,10 +794,10 @@ $('#under').addEventListener('click', e => {
   switch (b.dataset.c) {
     case 's-': return c && setTime('s', c.s - 0.1);
     case 's+': return c && setTime('s', c.s + 0.1);
-    case 's=': return A && setTime('s', A.now());
+    case 's=': return A && A.isStarted() && setTime('s', A.now());
     case 'e-': return c && setTime('e', c.e - 0.1);
     case 'e+': return c && setTime('e', c.e + 0.1);
-    case 'e=': return A && setTime('e', A.now());
+    case 'e=': return A && A.isStarted() && setTime('e', A.now());
     case 'reset': if (c) { c.s = c.start0; c.e = c.end0; A.refresh(); A.playClip(); showTimes(); saveTimes(c, true); } return;
     case 'copy': if (c) copyText(JSON.stringify(entry(c))); return;
   }
@@ -751,16 +808,17 @@ let capsFor = null, capsSaveT = 0, capsPending = null;
 const editor = CapsEdit.create($('#caps'), {
   onChange(r) {
     const A = playerApp(), c = curClip(); if (!A || !c) return;
+    if (timesWaiting && timesWaiting.c === c) { clearTimeout(saveT); timesWaiting = null; $('#tsaved').textContent = ''; }   // they are in these lines
     Object.assign(c, {line: r.line, around: r.around, s: r.s, e: r.e, start0: r.s, end0: r.e, screens: r.screens, star: r.clip, edited: true, timed: false});
     A.refresh(); showTimes();
     saveCaps(c, {clip: r.clip, lines: r.screens.map(x => [x.s, x.e, x.t, x.w])});
   },
-  onPlay(at) { const A = playerApp(); if (!A) return; if (A.playAt) A.playAt(at); else A.playClip(at); },
+  onPlay(at) { const A = playerApp(); if (A) A.playAt(at); },
   onReset() { const c = curClip(); if (c) saveCaps(c, null); },
   edited: () => { const c = curClip(); return !!(c && c.edited); },
 });
 function showCaps() {
-  const c = curClip(), rows = rowsOf(P.list), r = rows[P.i];
+  const c = curClip(), r = P.row;
   if (!c || !r) { capsFor = null; $('#capswhat').textContent = 'Pick a clip first: its lines show here.'; $('#caps').innerHTML = ''; return; }
   $('#capswhat').innerHTML = `<b>${esc(r.channel)}</b> · ${esc(r.title || r.id)}`;
   const key = c.lid + ':' + c.v;
@@ -770,23 +828,25 @@ function showCaps() {
   const screens = (c.screens || [{s: c.s, e: c.e, t: c.line}]).map((x, k) => k === c.star ? {...x, s: c.s, e: c.e} : x);
   editor.set(screens, c.star || 0, P.list === 'results' && current ? searchRes() : []);
 }
-// Saved a moment after the last change (at once when another clip's lines are waiting); null = back to the original.
+// Saved a moment after the last change (at once when another clip's lines are waiting), in the same list as ♥ and the
+// times: not saved = red under the video, and tried again. null = back to the original.
 function saveCaps(c, data) {
   const job = {lid: c.lid, last: c.last || c.lid, data};
-  if (capsPending && capsPending.lid !== job.lid) { clearTimeout(capsSaveT); sendCaps(capsPending); }
+  if (capsPending && capsPending.lid !== job.lid) sendCaps(capsPending);
   capsPending = job; clearTimeout(capsSaveT); $('#capssaved').textContent = 'Saving…';
   capsSaveT = setTimeout(() => sendCaps(job), data ? 600 : 0);
 }
-async function sendCaps(job) {
-  if (capsPending === job) capsPending = null;
+function sendCaps(job) {
+  if (capsPending === job) { capsPending = null; clearTimeout(capsSaveT); }
   const p = new URLSearchParams({lid: job.lid, last: job.last});
   if (job.data) p.set('data', JSON.stringify(job.data)); else p.set('reset', '1');
-  let d;
-  try { d = await api('/api/caps?' + p.toString()); } catch (e) { d = {error: 'Can’t reach the index.'}; }
+  return save('/api/caps?' + p.toString(), job.data ? 'captions' : 'original captions', d => capsSaved(job, d));
+}
+function capsSaved(job, d) {
   if (d.error || !d.clip) { $('#capssaved').innerHTML = '<span class="error">Not saved: ' + esc(d.error || '?') + '</span>'; return; }
   const v = d.clip, lines = v.screens.map((x, k) => ({s: x.s, e: x.e, text: x.t, hit: k === v.star}));
   for (const r of [...items, ...picks]) if (r.lid === job.lid) {
-    r.clip = {v: v.v, s: v.s, e: v.e, line: v.line, note: '', around: v.around}; r.lines = lines; r.line = v.line;
+    r.clip = {...v}; r.lines = lines; r.line = v.line;
     r.edited = !!v.edited; r.timed = !!v.timed; r.s = v.s;
   }
   // Back to the original: the player and the editor take the index's lines again.
@@ -800,24 +860,47 @@ async function sendCaps(job) {
 }
 
 // ---- ♥ Liked ----
-async function loadPicked() {
-  const cur = P.list === 'liked' && picks[P.i] ? picks[P.i].lid : 0;
-  let d;
-  try { d = (await api('/api/kept')).kept; } catch (e) { return; }
-  if (!Array.isArray(d)) return;
+let picking = null;
+function loadPicked() {
+  const mine = (async () => {
+    let d;
+    try { d = (await api('/api/kept')).kept; } catch (e) { return; }
+    if (picking !== mine) return picking;   // asked again since: only the newest answer counts
+    // (with a like still on its way, this answer is older than the list here)
+    if (Array.isArray(d) && !(outbox.length && picks.length)) takePicks(d);
+  })();
+  return picking = mine;
+}
+const countPicks = () => { $('#nlik').textContent = picks.length ? `(${picks.length})` : ''; };
+function takePicks(d) {
+  const old = new Map(picks.map((r, k) => [r.lid, k]));
+  // While he goes through the Liked list it keeps its order (new likes on top), so a ★ doesn't throw him back to its
+  // start; the ★ ones come first again after a reload.
+  if (P.list === 'liked' && picks.length) d = [...d.filter(r => !old.has(r.lid)), ...d.filter(r => old.has(r.lid)).sort((a, b) => old.get(a.lid) - old.get(b.lid))];
   picks = d;
-  if (cur) { const n = picks.findIndex(x => x.lid === cur); if (n >= 0) P.i = n; }   // the same clip stays marked
-  $('#nlik').textContent = picks.length ? `(${picks.length})` : '';
-  if (tab === 'liked') drawList();
+  if (P.list === 'liked' && P.row) {
+    const n = picks.findIndex(x => x.lid === P.row.lid);
+    if (n >= 0) { P.i = n; P.row = picks[n]; }   // the same clip stays marked
+    else { const k = picks.findIndex(x => old.get(x.lid) > P.i); P.i = (k < 0 ? picks.length : k) - 0.5; }   // unliked elsewhere: between its neighbours
+  }
+  // The hearts in the results as the index has them (liked or unliked on his phone).
+  const now = new Map(picks.map(r => [r.lid, r])); let changed = false;
+  if (!outbox.length) for (const r of items) {
+    const k = now.get(r.lid), kept = !!k, sup = !!(k && k.super);
+    if (!!r.kept !== kept || !!r.super !== sup) { r.kept = kept; r.super = sup; changed = true; }
+  }
+  countPicks();
+  if (tab === 'liked' || (changed && tab === 'results')) drawList();
+  drawNow();
 }
 // Back on this page (after his phone or the picks page online): the Liked list as the index has it now.
-document.addEventListener('visibilitychange', () => { if (!document.hidden && !outbox.length) loadPicked(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) sendWaiting(); else if (!outbox.length) loadPicked(); });
 
 // ---- watched clips: once the video has really played a second of a clip (most of a shorter one), it counts as watched (kept on the PC,
 // so his phone sees it too) and turns a little gray in the lists ----
 let seenTick = {lid: 0, t: null, played: 0};
 setInterval(() => {
-  const A = playerApp(), r = rowsOf(P.list)[P.i], c = A && A.word ? A.clip() : null;
+  const A = playerApp(), r = P.row, c = A && A.word ? A.clip() : null;
   // Only the clip the list says is playing (not a player still loading another list).
   if (!c || !r || r.seen || c.lid !== r.lid) { seenTick = {lid: 0, t: null, played: 0}; return; }
   const t = A.now();

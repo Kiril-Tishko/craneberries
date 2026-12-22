@@ -220,7 +220,7 @@
         else if (e.key === 'Escape') { e.preventDefault(); commitTyping(false); }
         e.stopPropagation(); return;
       }
-      const k = e.key.toLowerCase();
+      const k = e.code === 'KeyZ' ? 'z' : e.code === 'KeyY' ? 'y' : '';   // the key, not the letter: with the Ukrainian layout on, Ctrl+Z gives "я"
       if ((e.ctrlKey || e.metaKey) && k === 'z' && !e.shiftKey) { e.preventDefault(); box.querySelector('[data-a="undo"]')?.click(); }
       else if ((e.ctrlKey || e.metaKey) && (k === 'y' || (k === 'z' && e.shiftKey))) { e.preventDefault(); box.querySelector('[data-a="redo"]')?.click(); }
       else if (e.key === 'Escape' && sel) { sel = null; draw(); }

@@ -13,6 +13,7 @@
 #   "tire*"                             a word starting with this (tired, tiring)
 # Options:
 #   --page 2        the next results (as many as asked for, default 10; no limit)
+#   --skip 123,456  leave these lines out (the page's next results: everything it doesn't show yet)
 #   --forms         any forms (the page's "Any forms"): shake also finds shakes, shook, shaken, shaking; hand, hands;
 #                   didn't = did not = didnt; and the words in order with up to 2 words between ("shake his hand").
 #                   Order: the phrase as typed, then with words between, then other forms (WordForms.pm)
@@ -47,8 +48,8 @@ my (%opt, @args);
 @ARGV = map { my $x = $_; utf8::decode($x); $x } @ARGV;
 while (@ARGV) {
   my $arg = shift @ARGV;
-  if ($arg =~ /^--(page|channel|not|show|for)$/) { push @{$opt{$1}}, shift @ARGV }
-  elsif ($arg =~ /^--(page|channel|not|show|for)=(.*)$/) { push @{$opt{$1}}, $2 }
+  if ($arg =~ /^--(page|channel|not|show|for|skip)$/) { push @{$opt{$1}}, shift @ARGV }
+  elsif ($arg =~ /^--(page|channel|not|show|for|skip)=(.*)$/) { push @{$opt{$1}}, $2 }
   elsif ($arg =~ /^--(human|all|no-check|channels|shows|clip|json|forms|calls|help)$/) { $opt{$1} = 1 }
   elsif ($arg =~ /^--/) { die "unknown option $arg (see the top of $0)\n" }
   else { push @args, $arg }
@@ -639,6 +640,10 @@ while (grep { @{$by{$_}} } @order) { for (@order) { push @list, shift @{$by{$_}}
 my $low = sub { my $v = $list[shift]; mark_rank($v->{best}{lid}) == 2 && crank($v->{ckey}) == 2 ? 1 : 0 };
 my @ix = sort { mark_rank($list[$a]{best}{lid}) <=> mark_rank($list[$b]{best}{lid}) || $low->($a) <=> $low->($b) || $list[$a]{best}{tier} <=> $list[$b]{best}{tier} || $a <=> $b } 0 .. $#list;
 @list = @list[@ix];
+my $count = @list;
+# --skip: the lines the page already shows. The order moves while he goes through the results (a 🙈, a like, clips
+# watched, new videos), so "--page 2" skipped clips he never saw and showed others twice (Dec 22).
+if ($opt{skip}) { my %skip = map { $_ => 1 } map { split /,/ } @{$opt{skip}}; @list = grep { !$skip{$_->{best}{lid}} } @list }
 
 my $from = ($page - 1) * $limit;
 my @pagev = @list[$from .. min($from + $limit, scalar @list) - 1];
@@ -745,7 +750,7 @@ sub json_out {
   print JSON::PP->new->canonical->encode({indexed => 0 + $indexed, query => $shown, total => $total,
     ($opt{forms} ? (forms => JSON::PP::true) : ()), (($opt{forms} || $NUM || $CALL == 2) ? (hl => [($DENSE ? () : highlights()), ($NUM ? @NUM_HL : ())]) : ()),
     videos => $nvideos, scenes => scalar @videos, channels => scalar keys %by, from => $from, page => $page,
-    limit => $limit, count => scalar @list, more => (@list > $from + @pagev ? JSON::PP::true : JSON::PP::false),
+    limit => $limit, count => $count, more => (@list > $from + @pagev ? JSON::PP::true : JSON::PP::false),
     paused_until => ($st->{paused_until} // 0) > time ? $st->{paused_until} : undef,
     pause_reason => ($st->{paused_until} // 0) > time ? $st->{pause_reason} : undef, results => \@res}), "\n";
   exit;

@@ -347,7 +347,11 @@ huggingface.co, about 15 min per hour of audio).
     Clips he has watched (played a second, or most of a shorter line) turn a little gray in the lists (`seen` table).
     More results keeps the list where it is and adds the clips to the open player; the address keeps the clip
     he is on (`clip`, `list`, `pages`), so a reload comes back to it. 30 results a load, and the next 30 load by
-    themselves when the list's end comes into view (his wish: less paging).
+    themselves when the list's end comes into view (his wish: less paging); each load asks for "30 more without the ones
+    shown" (`search.pl --skip`), so a 🙈 or a like in between never skips or repeats clips. ◀ ▶ go past hidden clips.
+    **With context** (his wish): a tap = this clip only, the next one plays without it; press and hold = it stays on
+    for the next clips, through a new search too, until tapped off (`P.held` in site.html). The picks page does the same.
+    In ♥ Liked a ★ keeps his place in the list (★ first again after a reload).
     **Typing and keys** (his wish): the search box has the cursor the moment the page opens (a small script right after
     it in site.html); nothing at the start may wait for `/api/status` or `/api/kept` (0.7-3 s), and the filter lists come
     from the last visit (`ci-filters` in his browser: names only) until the index answers. After Enter: Space = play /
@@ -378,7 +382,7 @@ huggingface.co, about 15 min per hour of audio).
     reservations, live cold calls; `calls: true`), TV phone scenes and American teachers' phone role-plays. A chosen
     video already listed under its show (The Office, Friends) stays under it: collect.pl fetches the "first" entries'
     chosen videos first, wherever they are listed.
-    **Saved ✓** (his wish: to know for a fact they are saved): every ♥, ★, 🙈 and new start / end
+    **Saved ✓** (his wish: to know for a fact they are saved): every ♥, ★, 🙈, new start / end and caption line
     waits in a list in his browser (`ci-outbox`) until site.pl answers that the index has it (written, then read back);
     under the video "✓ Saved: … · time", or in red how many are not saved yet (tried every 5 s, and after a reload).
     site.pl also writes every change to `changes.jsonl` in the data folder (a second copy; backup.pl copies it).
