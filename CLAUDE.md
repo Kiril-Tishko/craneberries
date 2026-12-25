@@ -561,6 +561,14 @@ huggingface.co, about 15 min per hour of audio).
     The tab bar puts a "🏠 At home" divider before them and shows their tabs in a warm color, their screens say
     "🏠 At home" beside the dots, and Next at the end of the lesson says "🏠 <part> →". Clips screens and extra tense
     drills go there; qa.js checks them like any other part.
+  - **Make a sentence** (Dec 25, his wish; `{t:'make', w: 'take care of', ua: 'доглядати', ex: 'I take care of my little
+    brother.'}`): 🏠 homework only (his choice), 3–4 a homework (the lesson's key words and its structure, offered in the
+    "ask him first" question), never on kids' pages. She sees the word and its meaning (`ua`), 💡 one example if she is
+    stuck (`ex`: a short everyday sentence with the word in it), writes her own sentence and taps Check: the student site's
+    AI check (lessons repo `CLAUDE.md`, "AI sentence check") answers at once, in her language: hint first, the corrected
+    sentence when her next try is still wrong, ✅ = Next →. A grammar structure works too (`w: 'If I were you, I would …'`,
+    `ua` its meaning). Her mistakes there are offered for the next lesson's opening like her wrong typed answers (he
+    decides which go in). Off the student site (qa, a local copy) the screen can't check; review.js flags one outside 🏠.
   - No "change one word" drills that only swap numbers or days: he finds them pointless. Use **change the time**
     instead (`flip`: every day → now / yesterday / tomorrow) with the tenses the student has had.
   - When the student knows a rule but forgets it in speech (he/she + s), don't explain it: use

@@ -159,6 +159,17 @@ input.typed{width:100%;max-width:560px;font:inherit;font-size:clamp(17px,2.6vh,2
   border:2px dashed var(--line);background:var(--bg);color:var(--ink);text-align:center}
 input.typed:focus{outline:none;border-style:solid;border-color:var(--accent)}
 input.typed.ok{border:2px solid #1E8E4E;background:#EEF8F1;color:#0F5A30}
+/* Make a sentence (Dec 25, his wish): her own sentence with the lesson's word, checked by the AI at once. Its feedback
+   keeps its room from the start and Check / Next → keep one width, so nothing jumps. */
+.mkw{font-size:clamp(28px,min(7vw,7.4vh),48px)}
+.btn[data-mk]{min-width:7.4em}
+.mkfb{width:100%;max-width:560px;min-height:calc(4 * 1.35em);font-size:clamp(16px,2.5vh,19px);line-height:1.35;text-align:center;overflow:auto}
+.mkfb>div{padding:6px 12px;border-radius:12px}
+.mkfb .mkok{background:var(--accent-soft);color:var(--accent);font-weight:700}
+.mkfb .mkno{background:var(--ua-bg);color:var(--ink);font-weight:600}
+.mkfb .mkfix{margin-top:6px;color:var(--ink)}
+.mkfb .mkfix mark{background:none;color:var(--accent);font-weight:800;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
+.mkfb .mkwait,.mkfb .mkerr{color:var(--muted);font-weight:600}
 
 /* A "notice" screen (Nov 26, his idea): sentences first, she looks for what they share, then 👀 Show marks the key
    words; a tap (or the mouse) on a marked word says what it is. */
@@ -453,7 +464,7 @@ const noticeMarks = (l) => String(l).split(/(\{[^|}]+\|[^}]*\})/).map((x) => {
   const m = x.match(/^\{([^|}]+)\|([^}]*)\}$/);
   return m ? `<span class="nz" tabindex="0" data-note="${esc(m[2])}">${esc(m[1])}</span>` : esc(x);
 }).join('');
-const ansKey = (s) => s.t === 'quiz' ? 'quiz:' + s.q : s.t === 'game' ? 'game:' + s.words.map((w) => w[0]).join('|') : s.t + ':' + (s.en || s.ans || '');
+const ansKey = (s) => s.t === 'quiz' ? 'quiz:' + s.q : s.t === 'game' ? 'game:' + s.words.map((w) => w[0]).join('|') : s.t + ':' + (s.en || s.ans || s.w || '');
 const ansRight = (s) => String(s.t === 'recall' ? s.en : s.ans || '').replace(/[\[\]]/g, '').replace(/~~/g, '');
 const ansNorm = (x) => ' ' + String(x || '').toLowerCase().replace(/[’‘`]/g, "'")
   .replace(/\bcan't\b/g, 'can not').replace(/\bwon't\b/g, 'will not').replace(/n't\b/g, ' not').replace(/'re\b/g, ' are')
@@ -765,6 +776,16 @@ function view(s){
     ${notes.length ? `<div class="nexp">${notes.map((m) => `<div><b>${esc(m[1])}</b> = ${esc(m[2])}</div>`).join('')}</div>` : ''}
     <div class="row">${s.text && !s.quiet ? '<button class="btn" data-playall>🔊 Read it aloud</button>' : ''}${s.lines.some((l) => /\{[^|}]+\|/.test(l)) ? `<button class="btn main" data-show="mark">${esc(s.button || '👀 Show')}</button>` : ''}</div>`;
   }
+  // Make a sentence (Dec 25): the word and its meaning, 💡 one example if she's stuck, her box, Check (Make, below).
+  if (s.t === 'make') return `
+    <div class="who">✍️ ${esc(s.label || 'Make a sentence')}</div>
+    <div class="big mkw">${esc(s.w)}</div>
+    ${s.ua ? `<div class="ua">${xs(s.ua)}</div>` : ''}
+    ${s.ex ? `<div class="hint" data-part="hint" hidden>💡 ${esc(s.ex)}</div>` : ''}
+    <input class="typed" type="text" data-typed="${esc(ansKey(s))}" placeholder="✍️ Your sentence"
+      autocomplete="off" autocapitalize="sentences" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="Your sentence">
+    <div class="row">${s.ex ? '<button class="btn" data-show="hint">💡 Example</button>' : ''}<button class="btn main" data-mk>Check</button></div>
+    <div class="mkfb" aria-live="polite"></div>`;
   if (s.t === 'write') return `
     <div class="who">✍️ ${esc(s.label || 'Your turn')}</div>
     ${s.ua ? `<div class="when">${xs(s.ua)}</div>` : ''}
@@ -835,6 +856,7 @@ function render(){
   jawDeg = 0; G = { cur: null, right: 0, total: 0 };
   card.innerHTML = view(slides[idx]);
   ansFill();
+  Make.paint();
   card.classList.toggle('full', !!(window.LESSON_KEY && slides[idx].t === 'clips'));   // the clips fill the screen
   card.classList.remove('in'); void card.offsetWidth; card.classList.add('in');
   Clips.render();
@@ -1039,7 +1061,8 @@ window.Lesson = Object.assign(window.Lesson || {}, {
     ansMem[k] = e;
     if (e.tw){ if (Clips.mark) Clips.mark(e); return; }   // a caption word she tapped in the clips
     const box = [...card.querySelectorAll('[data-typed]')].find((x) => x.dataset.typed === k);
-    if (box && document.activeElement !== box){ box.value = e.t || ''; if (!e.free && ansShown() && e.t) ansMark(box, !!e.ok); }
+    if (box && document.activeElement !== box){ box.value = e.t || ''; if (!e.free && !e.mk && ansShown() && e.t) ansMark(box, !!e.ok); }
+    if (e.mk) Make.paint();
     document.dispatchEvent(new CustomEvent('lesson-answers'));
   },
   answers(){
@@ -1047,6 +1070,11 @@ window.Lesson = Object.assign(window.Lesson || {}, {
     SECTIONS.forEach((x, n) => x.slides.forEach((s, i) => {
       if (s.t === 'write'){
         s.prompts.forEach((p) => { const e = ansMem['write:' + p]; if (e && e.t) out.push({s: n, i, part: x.label, home: !!x.home, q: p, r: '', t: e.t, ok: false, free: true, at: e.at || 0}); });
+        return;
+      }
+      if (s.t === 'make'){
+        const e = ansMem[ansKey(s)];
+        if (e && e.t) out.push({s: n, i, part: x.label, home: !!x.home, q: s.w, r: e.r || '', t: e.t, ok: !!e.ok, mk: 1, v: e.v || '', tip: e.tip || '', at: e.at || 0});
         return;
       }
       if (!ANS_T[s.t] && s.t !== 'quiz' && s.t !== 'game') return;
@@ -1110,6 +1138,7 @@ tabBar.addEventListener('click', (e) => {
 document.addEventListener('click', (e) => { if (!e.target.closest('.nz')) document.querySelectorAll('.nz.tip').forEach((x) => x.classList.remove('tip')); }, true);
 card.addEventListener('click', (e) => {
   const sp = e.target.closest('[data-say]'); if (sp){ say(sp.dataset.say); return; }
+  if (e.target.closest('[data-mk]')){ Make.press(); return; }
   const pb = e.target.closest('[data-pair]');
   if (pb){
     const s = SECTIONS[sec].slides[idx], x = pb.dataset.pair === '1' ? s.b : s.a;
@@ -1276,6 +1305,10 @@ function ansTyped(box){
   if (s.t === 'write'){   // her own sentence: nothing to match, kept for him to read
     ansPut(s, {t, ok: null, r: '', q: box.placeholder, free: 1}, box.dataset.typed); return;
   }
+  if (s.t === 'make'){   // her own sentence: what the last check said stays with it until she checks again
+    const k = box.dataset.typed;
+    ansPut(s, {...(ansMem[k] || {}), t, q: s.w, mk: 1}, k); Make.paint(); return;
+  }
   const ok = t ? ansOk(t, s) : null;
   ansMark(box, seen && t ? ok : null);
   ansPut(s, {t, ok, r: ansRight(s), q: String(s.ua || s.from || s.cue || s.subj || '').replace(/~~/g, ''), seen: seen ? 1 : 0});
@@ -1287,10 +1320,89 @@ function ansReveal(){
 function ansFill(){   // (a box being typed in keeps what is in it: its text is the newest)
   card.querySelectorAll('[data-typed]').forEach((box) => { if (document.activeElement === box) return; const e = ansMem[box.dataset.typed]; box.value = e && e.t ? e.t : ''; });
 }
+/* ---------- Make a sentence (Dec 25, his wish: "a new exercise where they have to make a sentence with the
+   word/phrase/grammar structure in question, and AI checks it and gives its feedback to the student on the spot") ----------
+   {t:'make', w: 'take care of', ua: 'доглядати', ex: 'I take care of my little brother.', label?, level?}, in 🏠 homework.
+   Check asks the student site (live.js: window.LessonCheck → its /api/check, Claude). Hint first (his choice): the first
+   ✏️ says what to change; when her next try is still wrong, the corrected sentence shows too (its new words marked). ✅ =
+   Check becomes Next →. What the check said stays with her answer (`a`: v verdict, nt note (natural · meaning), tip, fx
+   the fixed or more natural sentence, c the sentence it was about, n checks, nf ✏️ so far, w1 / f1 her first wrong try and
+   its fix), so his page shows it live and later, and her next lesson can open with it. Off the site there is no check. */
+const Make = (() => {
+  const busy = {}, errs = {};
+  const slide = () => SECTIONS[sec].slides[idx];
+  const words = (x) => String(x || '').toLowerCase().replace(/[’‘`]/g, "'").replace(/[^\p{L}\p{N}' ]+/gu, ' ').split(/\s+/).filter(Boolean);
+  // The sentence it gives, with the words she didn't have marked (what they share in order stays plain).
+  function marked(mine, fixed){
+    const a = words(mine), parts = String(fixed || '').split(/(\s+)/), b = parts.map((x) => words(x).join(' '));
+    const bi = b.map((w, i) => [w, i]).filter(([w]) => w);
+    const L = Array.from({length: a.length + 1}, () => new Array(bi.length + 1).fill(0));
+    for (let i = a.length - 1; i >= 0; i--) for (let j = bi.length - 1; j >= 0; j--)
+      L[i][j] = a[i] === bi[j][0] ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
+    const same = new Set();
+    for (let i = 0, j = 0; i < a.length && j < bi.length;){
+      if (a[i] === bi[j][0]){ same.add(bi[j][1]); i++; j++; } else if (L[i + 1][j] >= L[i][j + 1]) i++; else j++;
+    }
+    return parts.map((x, i) => (!b[i] || same.has(i) ? esc(x) : `<mark>${esc(x)}</mark>`)).join('');
+  }
+  const ERR = {
+    setup: T_('Перевірка ще не працює. Ваше речення збережено.', 'Проверка ещё не работает. Ваше предложение сохранено.'),
+    limit: T_('На сьогодні перевірок досить. Ваше речення збережено.', 'На сегодня проверок достаточно. Ваше предложение сохранено.'),
+    net: T_('Не вдалося перевірити. Спробуйте ще раз.', 'Не удалось проверить. Попробуйте ещё раз.'),
+    here: 'The check works on the lesson site.'};
+  function paint(){
+    const s = slide(); if (!s || s.t !== 'make') return;
+    const k = ansKey(s), e = ansMem[k] || {}, fb = card.querySelector('.mkfb'), btn = card.querySelector('[data-mk]');
+    if (!fb || !btn) return;
+    const box = card.querySelector('[data-typed]'), now = box ? box.value.trim() : String(e.t || '');
+    let h = '';
+    if (busy[k]) h = `<div class="mkwait">⏳ ${T_('Перевіряю…', 'Проверяю…')}</div>`;
+    else if (errs[k]) h = `<div class="mkerr">${esc(ERR[errs[k]] || ERR.net)}</div>`;
+    else if (e.v === 'good') h = `<div class="mkok">✅ ${esc(e.tip || T_('Чудово!', 'Отлично!'))}</div>`
+      + (e.nt === 'natural' && e.fx ? `<div class="mkfix">${T_('Природніше', 'Естественнее')}: <b>${marked(e.c, e.fx)}</b></div>` : '');
+    else if (e.v === 'fix'){
+      const fx = e.fx || s.ex || '';
+      h = `<div class="mkno">✏️ ${esc(e.tip || '')}</div>` + ((e.nf || 0) >= 2 && fx ? `<div class="mkfix">${T_('Так правильно', 'Так правильно')}: <b>${marked(e.c, fx)}</b></div>` : '');
+    }
+    fb.innerHTML = h;
+    const done = e.v === 'good' && now === String(e.c || '') && !ansRO(), ahead = !!seek(sec, idx, 1);
+    btn.textContent = done && ahead ? 'Next →' : 'Check';
+    btn.dataset.next = done && ahead ? '1' : '';
+    btn.disabled = !!busy[k] || ansRO() || (done && !ahead);   // his page shows hers; ✅ on the last screen: nothing more
+  }
+  async function press(){
+    const s = slide(); if (!s || s.t !== 'make' || ansRO()) return;
+    const k = ansKey(s), box = card.querySelector('[data-typed]'), btn = card.querySelector('[data-mk]');
+    if (busy[k]) return;
+    if (btn && btn.dataset.next){ go(1); return; }
+    const t = box ? box.value.trim().replace(/\s+/g, ' ') : '';
+    if (!t){ if (box) box.focus(); return; }
+    if (typeof window.LessonCheck !== 'function'){ errs[k] = 'here'; paint(); return; }
+    busy[k] = true; delete errs[k]; paint();
+    let res = null;
+    try {
+      res = await window.LessonCheck({k, w: s.w, ua: String(s.ua || '').replace(/~~/g, ''), ex: s.ex || '', text: t,
+        lang: RU ? 'ru' : 'uk', level: s.level || (typeof LEVEL !== 'undefined' ? LEVEL : '')});
+    } catch (err) { res = null; }
+    busy[k] = false;
+    if (!res || !/^(good|fix)$/.test(res.verdict || '')){ errs[k] = (res && res.error) || 'net'; paint(); return; }
+    const was = ansMem[k] || {}, fix = res.verdict === 'fix', nf = (was.nf || 0) + (fix ? 1 : 0);
+    const cur = box && box.isConnected ? box.value.trim() : t;
+    const e = {...was, t: cur || t, c: t, q: s.w, mk: 1, v: res.verdict, nt: fix ? '' : res.note || 'none', tip: String(res.tip || ''),
+      fx: String(res.fixed || ''), n: (was.n || 0) + 1, nf, ok: !fix,
+      r: fix ? String(res.fixed || s.ex || '') : res.note === 'natural' ? String(res.fixed || '') : ''};
+    if (fix && !was.w1){ e.w1 = t; e.f1 = e.r; }
+    ansPut(s, e, k);
+    document.dispatchEvent(new CustomEvent('lesson-check', {detail: {k, v: res.verdict, n: e.n, nf, u: res.u || null}}));
+    paint();
+  }
+  return {paint, press, marked};
+})();
 card.addEventListener('input', (e) => { const b = e.target.closest('[data-typed]'); if (b) ansTyped(b); });
 card.addEventListener('keydown', (e) => {
   const b = e.target.closest('[data-typed]'); if (!b || e.key !== 'Enter') return;
   e.preventDefault();
+  if (SECTIONS[sec].slides[idx].t === 'make'){ b.blur(); Make.press(); return; }   // Enter = Check (the keyboard goes, she sees what it says)
   if (SECTIONS[sec].slides[idx].t === 'write'){   // Enter = the next box
     const all = [...card.querySelectorAll('[data-typed]')], n = all.indexOf(b);
     if (all[n + 1]) all[n + 1].focus(); else b.blur();
