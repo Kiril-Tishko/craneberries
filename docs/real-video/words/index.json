@@ -59,7 +59,7 @@
   {"slug":"go-ahead","en":"Go ahead.","ua":"Кажіть / Прошу, давайте.","pic":"👉","n":6},
   {"slug":"go-home","en":"go home","ua":"йти додому","pic":"🏠","n":4},
   {"slug":"go-to-bed","en":"Go to bed!","ua":"Іди спати!","pic":"😴","n":4},
-  {"slug":"gonna","en":"gonna","ua":"going to (у швидкій розмові)","pic":"💨","n":3},
+  {"slug":"gonna","en":"gonna","ua":"going to (у швидкій розмові)","pic":"💨","n":2},
   {"slug":"good-morning","en":"Good morning!","ua":"Доброго ранку!","pic":"☀️","n":3},
   {"slug":"good-night","en":"Good night!","ua":"Добраніч!","pic":"🛌","n":3},
   {"slug":"good-to-see-you-again","en":"Good to see you again.","ua":"Приємно знову тебе бачити.","pic":"🤗","n":3},
