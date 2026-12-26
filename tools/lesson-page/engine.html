@@ -1359,10 +1359,10 @@ const Make = (() => {
     if (busy[k]) h = `<div class="mkwait">⏳ ${T_('Перевіряю…', 'Проверяю…')}</div>`;
     else if (errs[k]) h = `<div class="mkerr">${esc(ERR[errs[k]] || ERR.net)}</div>`;
     else if (e.v === 'good') h = `<div class="mkok">✅ ${esc(e.tip || T_('Чудово!', 'Отлично!'))}</div>`
-      + (e.nt === 'natural' && e.fx ? `<div class="mkfix">${T_('Природніше', 'Естественнее')}: <b>${marked(e.c, e.fx)}</b></div>` : '');
+      + (e.nt === 'natural' && e.fx ? `<div class="mkfix">${T_('Ще кажуть', 'Ещё говорят')}: <b>${esc(e.fx)}</b></div>` : '');   // another way people say it, not a fix (his words, Dec 26)
     else if (e.v === 'fix'){
       const fx = e.fx || s.ex || '';
-      h = `<div class="mkno">✏️ ${esc(e.tip || '')}</div>` + ((e.nf || 0) >= 2 && fx ? `<div class="mkfix">${T_('Так правильно', 'Так правильно')}: <b>${marked(e.c, fx)}</b></div>` : '');
+      h = `<div class="mkno">✏️ ${esc(e.tip || '')}</div>` + ((e.nf || 0) >= 2 && fx ? `<div class="mkfix"><b>${marked(e.c, fx)}</b></div>` : '');   // just the sentence: notes short (Dec 26)
     }
     fb.innerHTML = h;
     const done = e.v === 'good' && now === String(e.c || '') && !ansRO(), ahead = !!seek(sec, idx, 1);
