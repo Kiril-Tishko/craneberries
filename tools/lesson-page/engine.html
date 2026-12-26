@@ -96,6 +96,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 .who.swapw{background:var(--swap-bg);color:var(--swap)}
 .big{font-size:clamp(30px,7.4vw,54px);font-weight:800;line-height:1.12;text-wrap:balance}
 .pic svg{height:clamp(110px,22vh,190px);width:auto;display:block;margin:0 auto}
+/* a picture file (Dec 26: comics from his Gemini chats, tools/pics): a square box kept from the start, so nothing moves while it loads */
+.pic img{height:clamp(130px,27vh,250px);width:auto;max-width:100%;aspect-ratio:auto 1/1;object-fit:contain;display:block;margin:0 auto;border-radius:14px}
+.pic.sm img{height:clamp(70px,13vh,120px)}
 .pic{font-size:clamp(52px,10vh,92px);line-height:1;font-family:"Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji",sans-serif}
 .when{font-size:clamp(16px,2.6vh,20px);color:var(--muted);max-width:30ch;line-height:1.35}
 .ua{font-size:clamp(18px,3vh,24px);font-weight:600;color:var(--ua);background:var(--ua-bg);border-radius:14px;padding:6px 14px}
@@ -338,6 +341,8 @@ s.no{text-decoration:line-through;text-decoration-thickness:2px;text-decoration-
   .letter{font-size:clamp(64px,26vh,220px)}
   .pic{font-size:clamp(34px,12vh,92px)}
   .pic svg{height:clamp(56px,20vh,190px)}
+  .pic img{height:clamp(64px,22vh,200px)}
+  .pic.sm img{height:clamp(48px,12vh,100px)}
   .ua{padding:4px 12px}
   .btn{padding:6px 14px;font-size:16px}
   .btn.main{padding:8px 20px;font-size:18px}
@@ -512,6 +517,10 @@ const typedBox = (s) => !typeOn(s) ? '' : `<input class="typed" type="text" data
 let sec = 0, idx = 0;
 const pick = {};            // which option each change-one-thing screen shows
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+// A screen's picture: an emoji, an <svg>, or a picture file's name ('this-cat.jpg': tools/pics, or the content file's own
+// folder; prep.py copies it into pics/ beside the page and lists it in files.json, so the student site gets it too).
+const PIC_FILE = /^[\w.-]+\.(jpe?g|png|webp|gif)$/i;
+const picHtml = (p) => /^<svg/.test(p) ? p : PIC_FILE.test(p) ? `<img src="pics/${esc(p)}" alt="" draggable="false" decoding="async">` : esc(p);
 const card = document.getElementById('card');
 const xs = (t) => esc(t).replace(/~~(.+?)~~/g, '<s class="no">$1</s>')   // ~~wrong form~~ is shown crossed out
   .replace(/\(([^)]+)\)/g, '<i class="sit">($1)</i>')                     // (a situation) in italics: a setting, not part of the line
@@ -620,7 +629,7 @@ function clipSrc(s){
 function view(s){
   if (s.t === 'phrase') return `
     <div class="who ${s.who === 'hear' || s.who === 'read' ? 'hear' : ''}">${{hear:'👂 You hear', read:'📩 You read', write:'✍️ You write', story:'📖 Story', draw:'🎨 Draw it!'}[s.who] || '💬 You say'}</div>
-    ${s.pic ? `<div class="pic${s.anim ? ' anim anim-' + s.anim : ''}" aria-hidden="true">${/^<svg/.test(s.pic) ? s.pic : esc(s.pic)}</div>` : ''}
+    ${s.pic ? `<div class="pic${s.anim ? ' anim anim-' + s.anim : ''}" aria-hidden="true">${picHtml(s.pic)}</div>` : ''}
     <div class="big">${esc(s.en)}</div>
     <div class="when">${esc(s.when)}</div>
     <div class="row">${spk(s.en)}<button class="btn" data-show="ua">${T_('Переклад', 'Перевод')}</button></div>
@@ -708,7 +717,7 @@ function view(s){
   }
   if (s.t === 'word') return `
     <div class="who">${esc(s.label || '📖 New phrase')}</div>
-    ${s.pic ? `<div class="pic${s.anim ? ' anim anim-' + s.anim : ''}" aria-hidden="true">${/^<svg/.test(s.pic) ? s.pic : esc(s.pic)}</div>` : ''}
+    ${s.pic ? `<div class="pic${s.anim ? ' anim anim-' + s.anim : ''}" aria-hidden="true">${picHtml(s.pic)}</div>` : ''}
     <div class="big">${esc(s.en)}</div>
     <div class="ua">${xs(s.ua)}</div>
     ${s.ex ? `<div class="row" style="align-items:center"><span class="ex">${esc(s.ex)}</span>${spk(s.ex)}</div>` : ''}`;
@@ -731,7 +740,7 @@ function view(s){
     const sentence = s.en.split(/(\[[^\]]+\])/).map((x) => (/^\[/.test(x) ? `<span class="hlw gw">${blanks(x.slice(1, -1))}</span>` : esc(x))).join('');
     return `
     <div class="who">🧠 Say it in English</div>
-    ${s.pic ? `<div class="pic${s.anim ? ' anim anim-' + s.anim : ''}" aria-hidden="true">${/^<svg/.test(s.pic) ? s.pic : esc(s.pic)}</div>` : ''}
+    ${s.pic ? `<div class="pic${s.anim ? ' anim anim-' + s.anim : ''}" aria-hidden="true">${picHtml(s.pic)}</div>` : ''}
     <div class="recall-ua">${xs(s.ua)}</div>
     ${hinted ? `<div class="ans big2 gapline" data-step="${h0}"><span class="row" style="align-items:center"><span>${sentence}</span> ${spk(plain)}</span></div>`
       : `<div class="ans big2" data-part="ans" hidden><span class="row" style="align-items:center"><span>${esc(s.en)}</span> ${spk(plain)}</span></div>`}
@@ -751,7 +760,7 @@ function view(s){
     <div class="ua" id="ptip">${T_('Натисніть на слово 👆', 'Нажмите на слово 👆')}</div>`;
   if (s.t === 'quiz') return `
     <div class="who swapw">🎮 ${esc(s.who || 'Tap the answer!')}</div>
-    ${s.pic ? `<div class="pic${s.anim ? ' anim anim-' + s.anim : ''}" aria-hidden="true">${/^<svg/.test(s.pic) ? s.pic : esc(s.pic)}</div>` : ''}
+    ${s.pic ? `<div class="pic${s.anim ? ' anim anim-' + s.anim : ''}" aria-hidden="true">${picHtml(s.pic)}</div>` : ''}
     <div class="row" style="align-items:center"><div class="big">${esc(s.q)}</div>${spk(s.q)}</div>
     ${s.note ? `<div class="when">${esc(s.note)}</div>` : ''}
     <div class="row quiz">${s.opts.map(([t, e], i) => `<button class="word" data-quiz="${i}">${e} ${esc(t)}</button>`).join('')}</div>`;
@@ -778,7 +787,7 @@ function view(s){
     const hl = esc(s.ans).replace(/\[([^\]]+)\]/g, '<span class="hlw">$1</span>');
     return `
     <div class="who swapw">🔁 ${esc(s.who || 'Now say it about someone else')}</div>
-    ${s.pic ? `<div class="pic${s.anim ? ' anim anim-' + s.anim : ''}" aria-hidden="true">${/^<svg/.test(s.pic) ? s.pic : esc(s.pic)}</div>` : ''}
+    ${s.pic ? `<div class="pic${s.anim ? ' anim anim-' + s.anim : ''}" aria-hidden="true">${picHtml(s.pic)}</div>` : ''}
     ${s.hear ? `<div class="them"><div class="t"><span class="lbl">You hear</span>${esc(s.hear)}</div>${spk(s.hear)}</div>` : ''}
     ${s.from ? `<div class="when" style="font-size:clamp(18px,3vh,24px)">${xs(s.from)}</div>` : ''}
     ${inPlace ? `<div class="stack">
@@ -841,7 +850,7 @@ function view(s){
   // turn green), ua + en = say the Ukrainian line in English, q = answer or talk in her own words (Speak, below)
   if (s.t === 'say') return `
     <div class="who">🎤 ${esc(s.label || (s.q ? (s.sec ? 'Talk' : 'Answer out loud') : s.ua ? 'Say it in English' : 'Say it out loud'))}</div>
-    ${s.pic ? `<div class="pic" style="font-size:clamp(40px,7vh,64px)">${s.pic}</div>` : ''}
+    ${s.pic ? `<div class="pic sm" style="font-size:clamp(40px,7vh,64px)">${picHtml(s.pic)}</div>` : ''}
     ${s.q ? `<div class="mkq">${esc(s.q)}</div>` : s.ua ? `<div class="mkq">${xs(s.ua)}</div>` : `<div class="sayl">${Speak.line(s)}</div>`}
     ${s.ideas ? `<div class="ideas">${s.ideas.map((x) => `<span>${esc(x)}</span>`).join('')}</div>` : ''}
     ${s.ex ? `<div class="hint" data-part="hint" hidden>💡 ${esc(s.ex)}</div>` : ''}

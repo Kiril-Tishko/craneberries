@@ -1,4 +1,4 @@
-const P = (who, en, ua, when, pic) => ({t:'phrase', who, en, ua, when, pic});  // who: say | hear | write | read (emails); pic: an emoji for words that are easy to picture
+const P = (who, en, ua, when, pic) => ({t:'phrase', who, en, ua, when, pic});  // who: say | hear | write | read (emails); pic: an emoji for words that are easy to picture, an <svg>, or a picture file from tools/pics ('this-cat.jpg')
 const R = (ua, en, pic) => ({t:'recall', ua, en, pic});
 const SECTIONS = [
   {label:'Remember', slides:[

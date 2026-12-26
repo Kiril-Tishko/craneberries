@@ -7,7 +7,7 @@
 With "audio", the AUDIO map comes from <work-dir>/audio-map.js (voice.py writes it) and audio/all.wav is used.
 Adds: calm movement on some pictures (v.anim: sneeze, cough, drive, sleep, hop, shiver, snow, roll) and drawn pictures
 (v.svg instead of v.emo, for things no emoji shows)."""
-import sys, os, pathlib
+import sys, os, pathlib, re, shutil
 here = pathlib.Path(__file__).parent
 work, title, key = pathlib.Path(sys.argv[1]), sys.argv[2], sys.argv[3]
 audio = len(sys.argv) > 4 and sys.argv[4] == 'audio'
@@ -424,4 +424,12 @@ a = s.index('const AUDIO = {'); b = s.index('\n};', a) + 3
 s = s[:a] + ((work / 'audio-map.js').read_text() if audio else 'const AUDIO = {};') + s[b:]
 os.makedirs(work / 'page' / 'audio', exist_ok=True)
 (work / 'page' / 'index.html').write_text(s)
+# Picture files (v.img, Dec 26): found in <work-dir> or tools/pics, copied to page/pics/ (add-page.py publishes the folder).
+for name in sorted(set(re.findall(r'''\bimg\s*:\s*['"]([^'"]+)['"]''', (work / 'decks.js').read_text()))):
+    if not re.fullmatch(r'[\w.-]+\.(?:jpe?g|png|webp|gif)', name, re.I): sys.exit(f'odd picture name: {name}')
+    src = next((d / name for d in (work, here.parent / 'pics') if (d / name).is_file()), None)
+    if not src: sys.exit(f'picture not found: {name} (put it in {work} or tools/pics)')
+    os.makedirs(work / 'page' / 'pics', exist_ok=True)
+    shutil.copyfile(src, work / 'page' / 'pics' / name)
+    print('picture', name)
 print('ok', work / 'page' / 'index.html')

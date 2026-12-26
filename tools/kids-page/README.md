@@ -5,7 +5,8 @@ appear as she goes, tap quizzes, word tiles to build, gaps to type, Robo's mista
 Not `tools/lesson-page`.
 
 1. Write `<work-dir>/decks.js` (TABS + DECKS, like `example-decks.js`; card helpers: quiz_, story_, type_, build_,
-   chat_, show_, rule_; `v: {emo}` or `v: {svg}` for a drawn picture, `anim` for calm movement).
+   chat_, show_, rule_; `v: {emo}` or `v: {svg}` for a drawn picture, `v: {img: 'this-cat.jpg'}` for a picture file from
+   `tools/pics` or the work folder (make.py copies it into page/pics/), `anim` for calm movement).
 2. `python3 tools/kids-page/make.py <work-dir> "<Title>" <save-key>` → page without sound. **Publish it now** (step 7)
    and give him the link (Nov 30, his wish: the page right away, the sound after); then steps 3–6 and publish again
    (an open page loads the new copy by itself).

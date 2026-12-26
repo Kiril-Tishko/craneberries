@@ -763,6 +763,11 @@ huggingface.co, about 15 min per hour of audio).
   - Pictures: when presenting new words or phrases that are easy to picture, give the screen a big emoji
     (`pic`, the last argument of `P`/`R`, or `pic` on a `flip`). When an emoji doesn't show the thing (🛒 is not a
     checkout), draw an SVG (`pic` and card `svg` take one; keep it on one line in content.js). Reusable drawings: `tools/pics/`.
+    **Picture files** (Dec 26, his wish: comics from his Gemini picture chats, "ready for any lesson"): `pic: 'this-cat.jpg'`
+    on a lesson page (or `v: {img: 'this-cat.jpg'}` on a kids' page) shows a picture from `tools/pics/` (a one-off can sit
+    next to the content file); the build copies it beside the page, and the student site gets it with the page. Check
+    `tools/pics/README.md` (what each picture shows) before asking for a new one, and add every new picture there. Public
+    repo: nothing personal in a picture.
   - **Never put personal data on a page**: no student names (sign emails with a made-up name), no real
     details of their work or life (company deals, customers, places, dates of birth). Use made-up, general examples.
   - **No role-play** for now: he didn't like how it worked. Leave it out unless he asks for it.

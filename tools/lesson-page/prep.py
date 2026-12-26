@@ -53,7 +53,10 @@ if VOICES and not FAST:
         sets.append(st)
         extra += [used[t].replace('audio/', f'audio-{st}/', 1) for t, _ in lines]
 subprocess.run([sys.executable, str(here / 'build.py'), content, str(work / 'used-map.json'), title, str(work / 'page.html'), json.dumps(sets)], check=True)
-files = [{'path': p} for p in sorted(set(used.values()) | set(extra))]
+# Picture files (Dec 26): build.py copied them into <work-dir>/pics/ and listed them in pics.json; files.json takes them
+# too, so the student site gets them (add-lesson.pl copies what files.json lists).
+pics = json.loads((work / 'pics.json').read_text())
+files = [{'path': p} for p in sorted(set(used.values()) | set(extra) | set(pics))]
 (work / 'files.json').write_text(json.dumps(files))
 missing = [f['path'] for f in files if not (work / f['path']).exists()]
 print(len(files), 'clips; missing:', missing)

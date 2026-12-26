@@ -98,6 +98,8 @@ main{flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-cont
 
 /* ---------- pictures ---------- */
 .art{display:block;width:auto;max-width:100%;height:clamp(100px,26vh,220px);flex:none}
+/* a picture file (v.img, Dec 26: comics from his Gemini chats, tools/pics): square box kept while it loads */
+img.art{aspect-ratio:auto 1/1;object-fit:contain;border-radius:14px;margin:0 auto}
 .art.scene{height:clamp(110px,27vh,250px)}
 .art.small{height:clamp(92px,20vh,190px)}
 .art.many{height:clamp(70px,19vh,170px)}
@@ -737,6 +739,7 @@ function vis(v, cls){
   if (v.art && v.tag != null) return '<div class="prod ' + (cls || '') + '">' + art(v.art, cls) + tag(v.tag, 'big') + '</div>';
   if (v.art) return art(v.art, cls);
   if (v.many) return many(v.many[0], v.many[1], cls);
+  if (v.img) return '<img class="art ' + (cls || '') + '" src="pics/' + v.img + '" alt="" draggable="false" decoding="async">';
   if (v.emo){
     const n = (v.n || 1) * glyphs(v.emo);
     return '<div class="emo' + (n > 1 ? ' row' : '') + (n > 2 ? ' n3' : '') + '">' + v.emo.repeat(v.n || 1) + '</div>';
