@@ -577,6 +577,16 @@ huggingface.co, about 15 min per hour of audio).
     flip, turn) gets a Check beside its buttons: the lesson's own answer is ✅ at once, another right one is ✅ with «Ще кажуть:
     <the lesson's answer>», a wrong one gets a short hint (her next wrong try: the corrected sentence). Offer how many of
     each in the "ask him first" question.
+  - **🎤 Speaking in homework** (Dec 26, his wish: "a speaking exercise for homework"; `{t:'say'}`): 🏠 only, his pick is 4
+    screens a homework, one of each kind: **read it out loud** (`{t:'say', en: 'Are you going to take the train?', pic}`: the
+    words the browser hears turn green, the others get underlined, she says it again), **say it in English** (`{t:'say',
+    ua, en: '… [key words] …', ex}`), **answer out loud** (`{t:'say', q: 'What are you going to do tomorrow?', focus: 'going
+    to', ex}`) and **talk** (`{t:'say', q: 'Talk about your plans for next year.', sec: 90, focus, ideas: ['travel', 'learn'],
+    ex}`: up to 1:30, his choice). The first needs no AI; the others go to the site's check, which has its own rules for
+    speech (lessons repo `CLAUDE.md`): it knows she is talking, not writing. She never sees what the browser heard (his
+    choice: a misheard word confuses), only the tip; he sees it with the tip on her screen and on his page (🎤). Her voice
+    is never stored; on a computer ▶ Me plays her last try back to her. It works in Chrome, Edge and Safari (needs the
+    microphone allowed). Offer the lines and the topic in the "ask him first" question.
   - No "change one word" drills that only swap numbers or days: he finds them pointless. Use **change the time**
     instead (`flip`: every day → now / yesterday / tomorrow) with the tenses the student has had.
   - When the student knows a rule but forgets it in speech (he/she + s), don't explain it: use

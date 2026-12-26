@@ -48,6 +48,7 @@ fs.writeFileSync(dir + '/review.html', `<!doctype html><html><head><meta charset
       if (o.t === 'recall' && !/\[[^\]]+\]/.test(o.en || '')) flag(where, `recall with nothing hidden: "${o.en}"`);
       // Make a sentence (Dec 25): his choice, 🏠 homework only; its 💡 example has the word in it
       if (o.t === 'make' && !sec.home) flag(where, `Make a sentence outside 🏠 homework (his choice: homework only)`);
+      if (o.t === 'say' && !sec.home) flag(where, `speaking screen outside 🏠 homework (his choice: homework only)`);
       if (o.t === 'make' && o.ex && !plain(o.ex).toLowerCase().includes(plain(o.w).replace(/…|\.\.\./g, '').trim().toLowerCase().split(' ')[0])) flag(where, `the example doesn't use "${o.w}": "${o.ex}"`);
       if (['recall', 'flip'].includes(o.t) && ans) {
         const a = plain(ans).replace(/[[\]~]/g, '').trim();

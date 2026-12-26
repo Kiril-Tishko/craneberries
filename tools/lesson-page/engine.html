@@ -847,8 +847,8 @@ function view(s){
     ${s.ex ? `<div class="hint" data-part="hint" hidden>💡 ${esc(s.ex)}</div>` : ''}
     <button class="mic" data-mic aria-label="Speak">🎤</button>
     <div class="mict" aria-live="polite"></div>
-    <div class="said${s.q ? ' long' : ''}"></div>
-    <div class="mkfb sm" aria-live="polite"></div>
+    ${ansRO() ? `<div class="said${s.q ? ' long' : ''}"></div>` : ''}
+    <div class="mkfb${s.q ? '' : ' sm'}" aria-live="polite"></div>
     <div class="row">${!s.q && !s.ua ? `<button class="btn" data-say="${esc(s.en)}">🔊 Listen</button>` : s.ex ? '<button class="btn" data-show="hint">💡 Example</button>' : ''}<button class="btn" data-me hidden>▶ Me</button></div>`;
   if (s.t === 'write') return `
     <div class="who">✍️ ${esc(s.label || 'Your turn')}</div>
@@ -1499,8 +1499,10 @@ const Make = (() => {
    {t:'say', en: 'Are you going to take the train?', pic?}: she reads the line aloud; the words it heard turn green, the
    others get a yellow line. {t:'say', ua: '…', en: '…'}: she says it in English; the lesson's sentence is ✅ at once, other
    words go to the AI check (any correct one counts). {t:'say', q: 'What are you going to do tomorrow?', focus?, ex?}: her
-   own answer, checked by the AI; with sec: 30 and ideas: […] she talks for that long.
-   The browser turns her voice into text (SpeechRecognition: Chrome, Edge, Safari). On a computer ▶ Me plays what she
+   own answer, checked by the AI; with sec: 90 (his choice: 1:30) and ideas: […] she talks for up to that long.
+   The browser turns her voice into text (SpeechRecognition: Chrome, Edge, Safari); the check has its own rules for
+   speech (check.js SYSTEM_SPOKEN: a misheard word is not her mistake, nothing about writing). She doesn't see what it
+   heard (his choice), only the tip and the green words; he does, on this screen and on his page. On a computer ▶ Me plays what she
    just said: that recording stays on her page and is gone when she leaves the screen. Kept like a typed answer (`a`:
    t = what it heard, say: 1). */
 const Speak = (() => {
@@ -1511,8 +1513,9 @@ const Speak = (() => {
   const is = (s) => !!s && s.t === 'say';
   const TXT = {
     tap: T_('Натисніть і говоріть', 'Нажмите и говорите'),
-    on: T_('Слухаю… натисніть, коли закінчите', 'Слушаю… нажмите, когда закончите'),
-    ph: T_('Тут з’явиться те, що ви скажете', 'Здесь появится то, что вы скажете'),
+    on: T_('Слухаю…', 'Слушаю…'),
+    hear: T_('Чую вас. Натисніть, коли закінчите', 'Слышу вас. Нажмите, когда закончите'),
+    ph: 'What she says shows here',
     wait: T_('Перевіряю…', 'Проверяю…'),
     none: T_('Нічого не чути. Спробуйте ще раз.', 'Ничего не слышно. Попробуйте ещё раз.'),
     mic: T_('Дозвольте сторінці мікрофон і спробуйте ще раз.', 'Разрешите странице микрофон и попробуйте ещё раз.'),
@@ -1545,10 +1548,10 @@ const Speak = (() => {
     mic.classList.toggle('on', on); mic.textContent = on ? '■' : '🎤'; mic.setAttribute('aria-label', on ? 'Stop' : 'Speak');
     mic.disabled = busy || ansRO() || !SR;
     const left = on && s.sec ? Math.max(0, s.sec - (Date.now() - cur.at) / 1000) : 0;
-    lab.textContent = !SR ? TXT.no : on ? (s.sec ? `${clock(left)} · ${TXT.on}` : TXT.on) : TXT.tap;
-    const t = on ? heard : e.t || '';
-    box.innerHTML = t ? esc(t) : `<span class="ph">${on ? '…' : TXT.ph}</span>`;
-    if (on) box.scrollTop = box.scrollHeight;
+    // What it heard is not shown to her (his choice: a misheard word would confuse her), only that it hears her; he sees it.
+    const now = heard ? TXT.hear : TXT.on;
+    lab.textContent = !SR && !ansRO() ? TXT.no : on ? (s.sec ? `${clock(left)} · ${now}` : now) : s.sec && !e.t ? `${clock(s.sec)} · ${TXT.tap}` : TXT.tap;
+    if (box) box.innerHTML = e.t ? esc(e.t) : `<span class="ph">${TXT.ph}</span>`;
     const ln = card.querySelector('.sayl'); if (ln && !on) ln.innerHTML = line(s);
     let h = '';
     if (busy) h = `<div class="mkwait">⏳ ${TXT.wait}</div>`;
@@ -1595,13 +1598,13 @@ const Speak = (() => {
     c.tick = setInterval(() => {
       if (cur !== c) return;
       const now = Date.now();
-      if ((s.sec && now - c.at > s.sec * 1000) || now - c.at > 60000 || now - c.last > quiet(s)) finish(); else if (s.sec) paint();
+      if (now - c.at > (s.sec || 60) * 1000 || now - c.last > quiet(s)) finish(); else if (s.sec) paint();
     }, 250);
     try { r.start(); record(c); } catch (e) { err = 'net'; finish(); }
     paint();
   }
   // How long a pause ends it: time to think, more in her own answers, most of all in a talk.
-  const quiet = (s) => (heard ? (s.sec ? 9000 : s.q ? 4500 : 2600) : 9000);
+  const quiet = (s) => (heard ? (s.sec ? 12000 : s.q ? 5000 : 2600) : s.sec ? 15000 : 9000);
   async function finish(){
     const c = cur; if (!c) return;
     cur = null; clearInterval(c.tick); try { c.r.stop(); } catch (e) {} if (c.rec) c.rec(true);
@@ -1617,8 +1620,8 @@ const Speak = (() => {
     busy = true; paint();
     let res = null;
     const base = {k, text: t, lang: RU ? 'ru' : 'uk', level: s.level || (typeof LEVEL !== 'undefined' ? LEVEL : '')};
-    try { res = await window.LessonCheck(s.q ? {...base, kind: 'question', q: s.q, focus: s.focus || '', ex: s.ex || ''}
-      : {...base, kind: 'translate', q: String(s.ua).replace(/\{\{([^|}]+)\|[^}]*\}\}/g, '$1'), key: s.en.replace(/[[\]]/g, ''), w: ansKeys({t: 'recall', en: s.en}).join(' … ')}); } catch (e) {}
+    try { res = await window.LessonCheck(s.q ? {...base, kind: s.sec ? 'talk' : 'say-question', q: s.q, focus: s.focus || '', ex: s.ex || ''}
+      : {...base, kind: 'say-translate', q: String(s.ua).replace(/\{\{([^|}]+)\|[^}]*\}\}/g, '$1'), key: s.en.replace(/[[\]]/g, ''), w: ansKeys({t: 'recall', en: s.en}).join(' … ')}); } catch (e) {}
     busy = false;
     if (!res || !/^(good|fix)$/.test(res.verdict || '')){ save(s, k, t, {verdict: '', tip: ''}); err = 'net'; paint(); return; }
     save(s, k, t, res);
