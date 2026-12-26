@@ -3,7 +3,7 @@
   "ua": "Я збираюся …",
   "pic": "🗓️",
   "hl": "\\b(?:i[’']m (?:not )?)?going to\\b",
-  "together": {"in fact":"насправді, власне", "follow my dream":"піти за своєю мрією", "quit my job":"звільнитися (з роботи)", "a couple years later":"за кілька років", "i was like":"(I was like = я такий кажу)", "shooting a movie":"знімається в кіно (знімає фільм)"},
+  "together": {"in fact":"насправді, власне","follow my dream":"піти за своєю мрією","quit my job":"звільнитися (з роботи)","a couple years later":"за кілька років","i was like":"(I was like = я такий кажу)","shooting a movie":"знімається в кіно (знімає фільм)"},
   "gloss": {
     "i": "я",
     "will": "will — майбутній час (I will = так, зроблю)",
@@ -34,7 +34,7 @@
     "randy": "Ренді (ім’я)"
   },
   "clips": [
-    {"v":"mO3YNwrKdBw","s":32,"e":33.76,"line":"In fact, I’m going to do it tomorrow. I’m going to call him.","note":"George Clooney won a “Movie Star” award, and Brad Pitt didn’t. He jokes about calling him. He already has a plan: tomorrow. So he says I’m going to.","noteUa":"Джордж Клуні отримав нагороду «Movie Star», а Бред Пітт — ні. Клуні жартує, що подзвонить йому. План уже є: завтра. Тому I’m going to.","around":[[31.64,32,"I will."],[33.76,35.28,"He’s in Ireland shooting a movie."]]},
+    {"v":"mO3YNwrKdBw","s":32,"e":33.76,"line":"In fact, I’m going to do it tomorrow. I’m going to call him.","note":"George Clooney won a “Movie Star” award, and Brad Pitt didn’t. He jokes about calling him. He already has a plan: tomorrow. So he says I’m going to.","noteUa":"Джордж Клуні отримав нагороду «Movie Star», а Бред Пітт — ні. Клуні жартує, що подзвонить йому. План уже є: завтра. Тому I’m going to.","around":[[31.64,32,"I will."],[33.76,35.28,"He’s in Ireland shooting a movie."]],"hidden":true},
     {"v":"gojTbJVuywA","s":421.2,"e":424.3,"line":"“I’m going to quit my job. I’m going to follow my dream.”","note":"Two men worked together. One of them made a plan: quit the job and follow his dream.","noteUa":"Двоє чоловіків разом працювали. Один із них вирішив: звільнюся й піду за своєю мрією. Це план, тому I’m going to.","around":[[417.5,421.2,"We met at work, and I told him I was like, he was leaving."],[424.3,426.76,"And a couple years later he was training with us."]]},
     {"v":"4Ir8XFcrN1U","s":656.96,"e":658,"line":"I’m not going to tell anyone.","note":"A scene from a movie. Someone promises Randy to keep a secret: I’m not going to tell anyone.","noteUa":"Сцена з фільму. Хтось обіцяє Ренді зберегти таємницю: I’m not going to tell anyone — «Я нікому не скажу».","around":[[658,658.88,"I’m serious, Randy."],[658.88,659.68,"I’m serious."]]}
   ]
