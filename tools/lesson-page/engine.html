@@ -170,6 +170,10 @@ input.typed.ok{border:2px solid #1E8E4E;background:#EEF8F1;color:#0F5A30}
 .mkfb .mkfix{margin-top:6px;color:var(--ink)}
 .mkfb .mkfix mark{background:none;color:var(--accent);font-weight:800;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
 .mkfb .mkwait,.mkfb .mkerr{color:var(--muted);font-weight:600}
+.mkfb.sm{min-height:calc(2.6 * 1.35em)}
+.btn.mkt{background:var(--swap);border-color:var(--swap);color:var(--swap-ink);min-width:5.6em}
+.mkq{font-size:clamp(20px,min(5vw,4.4vh),30px);font-weight:800;line-height:1.25;max-width:32ch;text-wrap:balance}
+.mkmsg{min-height:calc(2 * 1.4em + 24px)}
 
 /* A "notice" screen (Nov 26, his idea): sentences first, she looks for what they share, then 👀 Show marks the key
    words; a tap (or the mouse) on a marked word says what it is. */
@@ -464,7 +468,7 @@ const noticeMarks = (l) => String(l).split(/(\{[^|}]+\|[^}]*\})/).map((x) => {
   const m = x.match(/^\{([^|}]+)\|([^}]*)\}$/);
   return m ? `<span class="nz" tabindex="0" data-note="${esc(m[2])}">${esc(m[1])}</span>` : esc(x);
 }).join('');
-const ansKey = (s) => s.t === 'quiz' ? 'quiz:' + s.q : s.t === 'game' ? 'game:' + s.words.map((w) => w[0]).join('|') : s.t + ':' + (s.en || s.ans || s.w || '');
+const ansKey = (s) => s.t === 'quiz' ? 'quiz:' + s.q : s.t === 'game' ? 'game:' + s.words.map((w) => w[0]).join('|') : s.t + ':' + (s.en || s.ans || s.w || s.q || s.task || '');
 const ansRight = (s) => String(s.t === 'recall' ? s.en : s.ans || '').replace(/[\[\]]/g, '').replace(/~~/g, '');
 const ansNorm = (x) => ' ' + String(x || '').toLowerCase().replace(/[’‘`]/g, "'")
   .replace(/\bcan't\b/g, 'can not').replace(/\bwon't\b/g, 'will not').replace(/n't\b/g, ' not').replace(/'re\b/g, ' are')
@@ -635,7 +639,8 @@ function view(s){
       <div class="hint" data-part="hint" hidden>${esc(s.hint)}</div>
       <div class="ans" data-part="ans" hidden><span class="row" style="justify-content:flex-start;align-items:center">${esc(s.ans)} ${spk(s.ans)}</span></div></div>
     ${typedBox(s)}
-    <div class="row"><button class="btn" data-show="hint">💡 Hint</button><button class="btn" data-show="ans">Answer</button></div>
+    <div class="row"><button class="btn" data-show="hint">💡 Hint</button><button class="btn" data-show="ans">Answer</button>${Make.btn(s)}</div>
+    ${Make.fb(s)}
     ${s.after ? `<div class="after row" data-part="after" hidden style="align-items:center">They say: “${esc(s.after)}” ${spk(s.after)}</div>` : ''}`;
   }
   if (s.t === 'email') return `
@@ -710,7 +715,8 @@ function view(s){
     ${hinted ? `<div class="ans big2 gapline" data-step="${h0}"><span class="row" style="align-items:center"><span>${sentence}</span> ${spk(plain)}</span></div>`
       : `<div class="ans big2" data-part="ans" hidden><span class="row" style="align-items:center"><span>${esc(s.en)}</span> ${spk(plain)}</span></div>`}
     ${typedBox(s)}
-    <div class="row">${hinted ? `<button class="btn" data-hint="${h0}">${h0 === 2 ? 'Answer' : h0 ? '💡 First letter' : '💡 Hint'}</button>` : '<button class="btn" data-show="ans">Answer</button>'}</div>`;
+    <div class="row">${hinted ? `<button class="btn" data-hint="${h0}">${h0 === 2 ? 'Answer' : h0 ? '💡 First letter' : '💡 Hint'}</button>` : '<button class="btn" data-show="ans">Answer</button>'}${Make.btn(s)}</div>
+    ${Make.fb(s)}`;
   }
   if (s.t === 'sound') return `
     <div class="who swapw">🔊 The sound</div>
@@ -758,11 +764,13 @@ function view(s){
       <div class="big" data-hide-on-ans>${xs(s.subj)}${s.dots === false ? '' : ' …'}</div>
       <div class="big inplace" data-part="ans" hidden>${hl}</div></div>
     ${typedBox(s)}
-    <div class="row"><button class="btn" data-show="ans">Answer</button>${spk(full) ? `<button class="btn" data-say="${esc(full)}" data-listen hidden>🔊 Listen</button>` : ''}</div>` : `
+    <div class="row"><button class="btn" data-show="ans">Answer</button>${spk(full) ? `<button class="btn" data-say="${esc(full)}" data-listen hidden>🔊 Listen</button>` : ''}${Make.btn(s)}</div>
+    ${Make.fb(s)}` : `
     <div class="big">${xs(s.subj)}</div>
     <div class="ans big2" data-part="ans" hidden><span class="row" style="align-items:center"><span>${hl}</span> ${spk(full)}</span></div>
     ${typedBox(s)}
-    <div class="row"><button class="btn" data-show="ans">Answer</button></div>`}`;
+    <div class="row"><button class="btn" data-show="ans">Answer</button>${Make.btn(s)}</div>
+    ${Make.fb(s)}`}`;
   }
   if (s.t === 'notice'){
     const lines = s.lines.map((l) => { const p = String(l).split('\n'); const en = p.pop();
@@ -784,6 +792,28 @@ function view(s){
     ${s.ex ? `<div class="hint" data-part="hint" hidden>💡 ${esc(s.ex)}</div>` : ''}
     <input class="typed" type="text" data-typed="${esc(ansKey(s))}" placeholder="✍️ Your sentence"
       autocomplete="off" autocapitalize="sentences" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="Your sentence">
+    <div class="row">${s.ex ? '<button class="btn" data-show="hint">💡 Example</button>' : ''}<button class="btn main" data-mk>Check</button></div>
+    <div class="mkfb" aria-live="polite"></div>`;
+  // Answer the question (Dec 26): a question with the lesson's structure, her own answer, Check (only the English
+  // question, his rule for questions about her; ua only when he asks for it)
+  if (s.t === 'ask') return `
+    <div class="who">💬 ${esc(s.label || 'Answer the question')}</div>
+    <div class="mkq">${esc(s.q)}</div>
+    ${s.ua ? `<div class="when">${xs(s.ua)}</div>` : ''}
+    ${s.ex ? `<div class="hint" data-part="hint" hidden>💡 ${esc(s.ex)}</div>` : ''}
+    <input class="typed" type="text" data-typed="${esc(ansKey(s))}" placeholder="✍️ Your answer"
+      autocomplete="off" autocapitalize="sentences" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="Your answer">
+    <div class="row">${s.ex ? '<button class="btn" data-show="hint">💡 Example</button>' : ''}<button class="btn main" data-mk>Check</button></div>
+    <div class="mkfb" aria-live="polite"></div>`;
+  // Write a message (Dec 26): a tiny real situation, 2–3 sentences, Check shows what to change and the fixed message
+  if (s.t === 'msg') return `
+    <div class="who">📱 ${esc(s.label || 'Write a message')}</div>
+    <div class="mkq">${esc(s.task)}</div>
+    ${s.ua ? `<div class="when">${xs(s.ua)}</div>` : ''}
+    ${s.w ? `<div class="ua">${esc(s.w)}</div>` : ''}
+    ${s.ex ? `<div class="hint" data-part="hint" hidden>💡 ${esc(s.ex)}</div>` : ''}
+    <input class="typed mkmsg" type="text" data-typed="${esc(ansKey(s))}" placeholder="✍️ Your message"
+      autocomplete="off" autocapitalize="sentences" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="Your message">
     <div class="row">${s.ex ? '<button class="btn" data-show="hint">💡 Example</button>' : ''}<button class="btn main" data-mk>Check</button></div>
     <div class="mkfb" aria-live="polite"></div>`;
   if (s.t === 'write') return `
@@ -1062,7 +1092,7 @@ window.Lesson = Object.assign(window.Lesson || {}, {
     if (e.tw){ if (Clips.mark) Clips.mark(e); return; }   // a caption word she tapped in the clips
     const box = [...card.querySelectorAll('[data-typed]')].find((x) => x.dataset.typed === k);
     if (box && document.activeElement !== box){ box.value = e.t || ''; if (!e.free && !e.mk && ansShown() && e.t) ansMark(box, !!e.ok); }
-    if (e.mk) Make.paint();
+    if (e.mk || e.v) Make.paint();
     document.dispatchEvent(new CustomEvent('lesson-answers'));
   },
   answers(){
@@ -1072,9 +1102,9 @@ window.Lesson = Object.assign(window.Lesson || {}, {
         s.prompts.forEach((p) => { const e = ansMem['write:' + p]; if (e && e.t) out.push({s: n, i, part: x.label, home: !!x.home, q: p, r: '', t: e.t, ok: false, free: true, at: e.at || 0}); });
         return;
       }
-      if (s.t === 'make'){
+      if (s.t === 'make' || s.t === 'ask' || s.t === 'msg'){
         const e = ansMem[ansKey(s)];
-        if (e && e.t) out.push({s: n, i, part: x.label, home: !!x.home, q: s.w, r: e.r || '', t: e.t, ok: !!e.ok, mk: 1, v: e.v || '', tip: e.tip || '', at: e.at || 0});
+        if (e && e.t) out.push({s: n, i, part: x.label, home: !!x.home, q: s.w || s.q || s.task, r: e.r || '', t: e.t, ok: !!e.ok, mk: 1, v: e.v || '', tip: e.tip || '', at: e.at || 0});
         return;
       }
       if (!ANS_T[s.t] && s.t !== 'quiz' && s.t !== 'game') return;
@@ -1305,13 +1335,16 @@ function ansTyped(box){
   if (s.t === 'write'){   // her own sentence: nothing to match, kept for him to read
     ansPut(s, {t, ok: null, r: '', q: box.placeholder, free: 1}, box.dataset.typed); return;
   }
-  if (s.t === 'make'){   // her own sentence: what the last check said stays with it until she checks again
+  if (Make.own(s)){   // her own sentence or message: what the last check said stays with it until she checks again
     const k = box.dataset.typed;
-    ansPut(s, {...(ansMem[k] || {}), t, q: s.w, mk: 1}, k); Make.paint(); return;
+    ansPut(s, {...(ansMem[k] || {}), t, q: s.w || s.q || s.task, mk: 1}, k); Make.paint(); return;
   }
-  const ok = t ? ansOk(t, s) : null;
+  // (a homework answer the AI checked keeps what it said: right stays right while the text is the one it checked)
+  const k = ansKey(s), was = ansMem[k] && ansMem[k].v ? ansMem[k] : {}, ai = !!was.v && was.c === t;
+  const ok = ai ? was.v === 'good' : t ? ansOk(t, s) : null;
   ansMark(box, seen && t ? ok : null);
-  ansPut(s, {t, ok, r: ansRight(s), q: String(s.ua || s.from || s.cue || s.subj || '').replace(/~~/g, ''), seen: seen ? 1 : 0});
+  ansPut(s, {...was, t, ok, r: ansRight(s), q: String(s.ua || s.from || s.cue || s.subj || '').replace(/~~/g, ''), seen: seen ? 1 : 0});
+  if (Make.typed(s)) Make.paint();
 }
 function ansReveal(){
   const box = card.querySelector('[data-typed]'); if (!box) return;
@@ -1350,59 +1383,88 @@ const Make = (() => {
     limit: T_('На сьогодні перевірок досить. Ваше речення збережено.', 'На сегодня проверок достаточно. Ваше предложение сохранено.'),
     net: T_('Не вдалося перевірити. Спробуйте ще раз.', 'Не удалось проверить. Попробуйте ещё раз.'),
     here: 'The check works on the lesson site.'};
+  const plainUa = (x) => String(x || '').replace(/\{\{([^|}]+)\|[^}]*\}\}/g, '$1').replace(/~~/g, '').replace(/\s+/g, ' ').trim();
+  const cyr = (x) => /[\u0400-\u04FF]/.test(String(x || ''));
+  // Its own screens, and (Dec 26, his choice: "any correct answer counts") the ✍️ answers in 🏠 homework.
+  const own = (s) => !!s && (s.t === 'make' || s.t === 'ask' || s.t === 'msg');
+  const typed = (s) => !!s && !!ANS_T[s.t] && typeOn(s) && !!SECTIONS[sec].home;
+  const on = (s) => own(s) || typed(s);
+  // What a check asks: make (a sentence with w) · question (an answer to q, with its focus) · message (for the situation
+  // q) · translate (her answer to a recall or flip: any correct one counts; key = the lesson's answer).
+  function req(s, text){
+    const base = {text, lang: RU ? 'ru' : 'uk', level: s.level || (typeof LEVEL !== 'undefined' ? LEVEL : '')};
+    if (s.t === 'make') return {...base, kind: 'make', w: s.w, ua: plainUa(s.ua), ex: s.ex || ''};
+    if (s.t === 'ask') return {...base, kind: 'question', q: s.q, focus: s.focus || '', ex: s.ex || ''};
+    if (s.t === 'msg') return {...base, kind: 'message', q: s.task, ua: plainUa(s.ua), w: s.w || '', ex: s.ex || ''};
+    if (s.t === 'turn') return {...base, kind: 'question', q: s.them || plainUa(s.cue), ex: ansRight(s)};
+    const q = s.t === 'recall' ? plainUa(s.ua) : cyr(s.from) ? plainUa(s.from) : `${plainUa(s.from)} → ${plainUa(s.subj)}`;
+    return {...base, kind: 'translate', q, key: ansRight(s), w: ansKeys(s).join(' … ')};
+  }
   function paint(){
-    const s = slide(); if (!s || s.t !== 'make') return;
+    const s = slide(); if (!on(s)) return;
     const k = ansKey(s), e = ansMem[k] || {}, fb = card.querySelector('.mkfb'), btn = card.querySelector('[data-mk]');
     if (!fb || !btn) return;
     const box = card.querySelector('[data-typed]'), now = box ? box.value.trim() : String(e.t || '');
+    const same = !!e.v && now === String(e.c || '');
     let h = '';
     if (busy[k]) h = `<div class="mkwait">⏳ ${T_('Перевіряю…', 'Проверяю…')}</div>`;
     else if (errs[k]) h = `<div class="mkerr">${esc(ERR[errs[k]] || ERR.net)}</div>`;
-    else if (e.v === 'good') h = `<div class="mkok">✅ ${esc(e.tip || T_('Чудово!', 'Отлично!'))}</div>`
-      + (e.nt === 'natural' && e.fx ? `<div class="mkfix">${T_('Ще кажуть', 'Ещё говорят')}: <b>${esc(e.fx)}</b></div>` : '');   // another way people say it, not a fix (his words, Dec 26)
-    else if (e.v === 'fix'){
-      const fx = e.fx || s.ex || '';
-      h = `<div class="mkno">✏️ ${esc(e.tip || '')}</div>` + ((e.nf || 0) >= 2 && fx ? `<div class="mkfix"><b>${marked(e.c, fx)}</b></div>` : '');   // just the sentence: notes short (Dec 26)
+    else if (e.v === 'good'){
+      // another way people say it, never a fix (his words, Dec 26): the natural way, or the lesson's own answer when
+      // hers was right in other words
+      const also = e.nt === 'natural' && e.fx ? e.fx : typed(s) && e.c && !ansOk(e.c, s) ? ansRight(s) : '';
+      h = `<div class="mkok">✅ ${esc(e.tip || T_('Чудово!', 'Отлично!'))}</div>` + (also ? `<div class="mkfix">${T_('Ще кажуть', 'Ещё говорят')}: <b>${esc(also)}</b></div>` : '');
+    } else if (e.v === 'fix'){
+      // hint first: the corrected sentence comes with her next wrong try (a message: at once); just the sentence, no label
+      const fx = e.fx || (typed(s) ? ansRight(s) : s.ex) || '';
+      h = `<div class="mkno">✏️ ${esc(e.tip || '')}</div>` + ((s.t === 'msg' || (e.nf || 0) >= 2) && fx ? `<div class="mkfix"><b>${marked(e.c, fx)}</b></div>` : '');
     }
     fb.innerHTML = h;
-    const done = e.v === 'good' && now === String(e.c || '') && !ansRO(), ahead = !!seek(sec, idx, 1);
+    if (typed(s) && box) ansMark(box, (e.v === 'good' && same) || (ansShown() && !!now && ansOk(now, s)));
+    const done = e.v === 'good' && same && !ansRO(), ahead = !!seek(sec, idx, 1);
     btn.textContent = done && ahead ? 'Next →' : 'Check';
     btn.dataset.next = done && ahead ? '1' : '';
-    btn.disabled = !!busy[k] || ansRO() || (done && !ahead);   // his page shows hers; ✅ on the last screen: nothing more
+    btn.disabled = !!busy[k] || ansRO() || (done && !ahead);
+  }
+  function save(s, k, t, res){
+    const was = ansMem[k] || {}, fix = res.verdict === 'fix', nf = (was.nf || 0) + (fix ? 1 : 0);
+    const box = card.querySelector('[data-typed]'), cur = slide() === s && box ? box.value.trim() : '';
+    const e = {...was, t: cur || t, c: t, v: res.verdict, nt: fix ? '' : res.note || 'none', tip: String(res.tip || ''),
+      fx: String(res.fixed || ''), n: (was.n || 0) + 1, nf, ok: !fix};
+    if (own(s)){ e.q = s.w || s.q || s.task; e.mk = 1; e.r = fix ? String(res.fixed || s.ex || '') : res.note === 'natural' ? String(res.fixed || '') : ''; }
+    else { e.q = was.q || String(s.ua || s.from || s.cue || s.subj || '').replace(/~~/g, ''); e.r = ansRight(s); }
+    if (fix && !was.w1){ e.w1 = t; e.f1 = String(res.fixed || e.r || ''); }
+    ansPut(s, e, k);
+    document.dispatchEvent(new CustomEvent('lesson-check', {detail: {k, v: res.verdict, n: e.n, nf, u: res.u || null}}));
   }
   async function press(){
-    const s = slide(); if (!s || s.t !== 'make' || ansRO()) return;
+    const s = slide(); if (!on(s) || ansRO()) return;
     const k = ansKey(s), box = card.querySelector('[data-typed]'), btn = card.querySelector('[data-mk]');
     if (busy[k]) return;
     if (btn && btn.dataset.next){ go(1); return; }
     const t = box ? box.value.trim().replace(/\s+/g, ' ') : '';
     if (!t){ if (box) box.focus(); return; }
+    delete errs[k];
+    if (typed(s) && ansOk(t, s)){ save(s, k, t, {verdict: 'good', note: 'none', tip: T_('Правильно!', 'Правильно!'), fixed: ''}); paint(); return; }   // the lesson's answer: no need to ask
     if (typeof window.LessonCheck !== 'function'){ errs[k] = 'here'; paint(); return; }
-    busy[k] = true; delete errs[k]; paint();
+    busy[k] = true; paint();
     let res = null;
-    try {
-      res = await window.LessonCheck({k, w: s.w, ua: String(s.ua || '').replace(/~~/g, ''), ex: s.ex || '', text: t,
-        lang: RU ? 'ru' : 'uk', level: s.level || (typeof LEVEL !== 'undefined' ? LEVEL : '')});
-    } catch (err) { res = null; }
+    try { res = await window.LessonCheck({k, ...req(s, t)}); } catch (err) { res = null; }
     busy[k] = false;
     if (!res || !/^(good|fix)$/.test(res.verdict || '')){ errs[k] = (res && res.error) || 'net'; paint(); return; }
-    const was = ansMem[k] || {}, fix = res.verdict === 'fix', nf = (was.nf || 0) + (fix ? 1 : 0);
-    const cur = box && box.isConnected ? box.value.trim() : t;
-    const e = {...was, t: cur || t, c: t, q: s.w, mk: 1, v: res.verdict, nt: fix ? '' : res.note || 'none', tip: String(res.tip || ''),
-      fx: String(res.fixed || ''), n: (was.n || 0) + 1, nf, ok: !fix,
-      r: fix ? String(res.fixed || s.ex || '') : res.note === 'natural' ? String(res.fixed || '') : ''};
-    if (fix && !was.w1){ e.w1 = t; e.f1 = e.r; }
-    ansPut(s, e, k);
-    document.dispatchEvent(new CustomEvent('lesson-check', {detail: {k, v: res.verdict, n: e.n, nf, u: res.u || null}}));
+    save(s, k, t, res);
     paint();
   }
-  return {paint, press, marked};
+  // Check and its feedback on a typed homework screen (its own screens have them in their view)
+  const btn = (s) => (typed(s) ? '<button class="btn mkt" data-mk>Check</button>' : '');   // a normal-size button: beside 💡 First letter on a small phone
+  const fb = (s) => (typed(s) ? '<div class="mkfb sm" aria-live="polite"></div>' : '');
+  return {paint, press, marked, on, own, typed, btn, fb};
 })();
 card.addEventListener('input', (e) => { const b = e.target.closest('[data-typed]'); if (b) ansTyped(b); });
 card.addEventListener('keydown', (e) => {
   const b = e.target.closest('[data-typed]'); if (!b || e.key !== 'Enter') return;
   e.preventDefault();
-  if (SECTIONS[sec].slides[idx].t === 'make'){ b.blur(); Make.press(); return; }   // Enter = Check (the keyboard goes, she sees what it says)
+  if (Make.on(SECTIONS[sec].slides[idx])){ b.blur(); Make.press(); return; }   // Enter = Check (the keyboard goes, she sees what it says)
   if (SECTIONS[sec].slides[idx].t === 'write'){   // Enter = the next box
     const all = [...card.querySelectorAll('[data-typed]')], n = all.indexOf(b);
     if (all[n + 1]) all[n + 1].focus(); else b.blur();

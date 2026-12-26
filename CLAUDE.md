@@ -569,6 +569,14 @@ huggingface.co, about 15 min per hour of audio).
     sentence when her next try is still wrong, ✅ = Next →. A grammar structure works too (`w: 'If I were you, I would …'`,
     `ua` its meaning). Her mistakes there are offered for the next lesson's opening like her wrong typed answers (he
     decides which go in). Off the student site (qa, a local copy) the screen can't check; review.js flags one outside 🏠.
+  - **More AI-checked homework** (Dec 26, his picks; same check, same short feedback): **Answer the question**
+    (`{t:'ask', q: 'What did you do on Saturday?', focus: 'past simple', ex: 'I went to the market.'}`: only the English
+    question, she answers in her own words, hint first) and **Write a message** (`{t:'msg', task: 'Text a friend: you’ll be
+    10 minutes late.', ua: 'Напишіть другу, що запізнитеся на 10 хвилин.', w: 'running late', ex}`: 2–3 sentences; Check shows
+    what to change and the fixed message at once). And **any correct answer counts**: every ✍️ answer in 🏠 homework (recall,
+    flip, turn) gets a Check beside its buttons: the lesson's own answer is ✅ at once, another right one is ✅ with «Ще кажуть:
+    <the lesson's answer>», a wrong one gets a short hint (her next wrong try: the corrected sentence). Offer how many of
+    each in the "ask him first" question.
   - No "change one word" drills that only swap numbers or days: he finds them pointless. Use **change the time**
     instead (`flip`: every day → now / yesterday / tomorrow) with the tenses the student has had.
   - When the student knows a rule but forgets it in speech (he/she + s), don't explain it: use
