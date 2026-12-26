@@ -174,6 +174,27 @@ input.typed.ok{border:2px solid #1E8E4E;background:#EEF8F1;color:#0F5A30}
 .btn.mkt{background:var(--swap);border-color:var(--swap);color:var(--swap-ink);min-width:5.6em}
 .mkq{font-size:clamp(20px,min(5vw,4.4vh),30px);font-weight:800;line-height:1.25;max-width:32ch;text-wrap:balance}
 .mkmsg{min-height:calc(2 * 1.4em + 24px)}
+/* Say it out loud (Dec 26, his wish: a speaking exercise for homework): a big mic, what it heard, the feedback. The
+   mic's label, the bubble and the feedback keep their room from the start, so nothing jumps. */
+.mic{width:clamp(76px,13vh,104px);height:clamp(76px,13vh,104px);border-radius:50%;border:0;background:var(--swap);color:var(--swap-ink);font-size:clamp(32px,5.6vh,44px);
+  line-height:1;display:grid;place-items:center;position:relative;flex:none;box-shadow:0 6px 18px rgba(0,0,0,.14)}
+.mic.on{background:#D93A3A;color:#fff}
+.mic.on::before{content:"";position:absolute;inset:-8px;border-radius:50%;border:4px solid #D93A3A;opacity:.5;animation:micp 1.1s ease-out infinite}
+.mic:disabled{opacity:.45}
+@keyframes micp{from{transform:scale(.92);opacity:.6}to{transform:scale(1.18);opacity:0}}
+@media (prefers-reduced-motion:reduce){.mic.on::before{animation:none}}
+.mict{font-size:15px;font-weight:600;color:var(--muted);min-height:1.3em;font-variant-numeric:tabular-nums}
+.said{width:100%;max-width:560px;min-height:calc(2 * 1.35em + 22px);font-size:clamp(17px,2.7vh,21px);font-weight:600;line-height:1.35;color:var(--ink);
+  background:var(--bg);border:2px dashed var(--line);border-radius:18px 18px 6px 18px;padding:9px 14px;overflow:auto;max-height:22vh}
+.said.long{min-height:calc(3 * 1.35em + 22px)}
+.said .ph{color:var(--muted);font-weight:500}
+.sayl{font-size:clamp(26px,min(5.6vw,6vh),42px);font-weight:800;line-height:1.2;text-wrap:balance}
+.sayl .w{border-bottom:4px solid transparent;transition:color .2s}
+.sayl .w.y{color:#1E8E4E}
+.sayl .w.n{border-bottom-color:#E0A100}
+:root[data-theme="dark"] .sayl .w.y{color:#5CCB8A}
+.ideas{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.ideas span{font-size:16px;font-weight:600;color:var(--accent);background:var(--accent-soft);border-radius:99px;padding:5px 13px}
 
 /* A "notice" screen (Nov 26, his idea): sentences first, she looks for what they share, then 👀 Show marks the key
    words; a tap (or the mouse) on a marked word says what it is. */
@@ -816,6 +837,19 @@ function view(s){
       autocomplete="off" autocapitalize="sentences" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="Your message">
     <div class="row">${s.ex ? '<button class="btn" data-show="hint">💡 Example</button>' : ''}<button class="btn main" data-mk>Check</button></div>
     <div class="mkfb" aria-live="polite"></div>`;
+  // Say it out loud (Dec 26, his wish: a speaking exercise for homework), three kinds: en = read the line aloud (its words
+  // turn green), ua + en = say the Ukrainian line in English, q = answer or talk in her own words (Speak, below)
+  if (s.t === 'say') return `
+    <div class="who">🎤 ${esc(s.label || (s.q ? (s.sec ? 'Talk' : 'Answer out loud') : s.ua ? 'Say it in English' : 'Say it out loud'))}</div>
+    ${s.pic ? `<div class="pic" style="font-size:clamp(40px,7vh,64px)">${s.pic}</div>` : ''}
+    ${s.q ? `<div class="mkq">${esc(s.q)}</div>` : s.ua ? `<div class="mkq">${xs(s.ua)}</div>` : `<div class="sayl">${Speak.line(s)}</div>`}
+    ${s.ideas ? `<div class="ideas">${s.ideas.map((x) => `<span>${esc(x)}</span>`).join('')}</div>` : ''}
+    ${s.ex ? `<div class="hint" data-part="hint" hidden>💡 ${esc(s.ex)}</div>` : ''}
+    <button class="mic" data-mic aria-label="Speak">🎤</button>
+    <div class="mict" aria-live="polite"></div>
+    <div class="said${s.q ? ' long' : ''}"></div>
+    <div class="mkfb sm" aria-live="polite"></div>
+    <div class="row">${!s.q && !s.ua ? `<button class="btn" data-say="${esc(s.en)}">🔊 Listen</button>` : s.ex ? '<button class="btn" data-show="hint">💡 Example</button>' : ''}<button class="btn" data-me hidden>▶ Me</button></div>`;
   if (s.t === 'write') return `
     <div class="who">✍️ ${esc(s.label || 'Your turn')}</div>
     ${s.ua ? `<div class="when">${xs(s.ua)}</div>` : ''}
@@ -887,6 +921,7 @@ function render(){
   card.innerHTML = view(slides[idx]);
   ansFill();
   Make.paint();
+  Speak.open();
   card.classList.toggle('full', !!(window.LESSON_KEY && slides[idx].t === 'clips'));   // the clips fill the screen
   card.classList.remove('in'); void card.offsetWidth; card.classList.add('in');
   Clips.render();
@@ -1092,7 +1127,7 @@ window.Lesson = Object.assign(window.Lesson || {}, {
     if (e.tw){ if (Clips.mark) Clips.mark(e); return; }   // a caption word she tapped in the clips
     const box = [...card.querySelectorAll('[data-typed]')].find((x) => x.dataset.typed === k);
     if (box && document.activeElement !== box){ box.value = e.t || ''; if (!e.free && !e.mk && ansShown() && e.t) ansMark(box, !!e.ok); }
-    if (e.mk || e.v) Make.paint();
+    if (e.mk || e.v){ Make.paint(); Speak.paint(); }
     document.dispatchEvent(new CustomEvent('lesson-answers'));
   },
   answers(){
@@ -1102,9 +1137,9 @@ window.Lesson = Object.assign(window.Lesson || {}, {
         s.prompts.forEach((p) => { const e = ansMem['write:' + p]; if (e && e.t) out.push({s: n, i, part: x.label, home: !!x.home, q: p, r: '', t: e.t, ok: false, free: true, at: e.at || 0}); });
         return;
       }
-      if (s.t === 'make' || s.t === 'ask' || s.t === 'msg'){
+      if (s.t === 'make' || s.t === 'ask' || s.t === 'msg' || s.t === 'say'){
         const e = ansMem[ansKey(s)];
-        if (e && e.t) out.push({s: n, i, part: x.label, home: !!x.home, q: s.w || s.q || s.task, r: e.r || '', t: e.t, ok: !!e.ok, mk: 1, v: e.v || '', tip: e.tip || '', at: e.at || 0});
+        if (e && e.t) out.push({s: n, i, part: x.label, home: !!x.home, q: s.w || s.q || s.task || s.ua || s.en, r: e.r || '', t: e.t, ok: !!e.ok, mk: 1, v: e.v || '', tip: e.tip || '', at: e.at || 0});
         return;
       }
       if (!ANS_T[s.t] && s.t !== 'quiz' && s.t !== 'game') return;
@@ -1459,6 +1494,147 @@ const Make = (() => {
   const btn = (s) => (typed(s) ? '<button class="btn mkt" data-mk>Check</button>' : '');   // a normal-size button: beside 💡 First letter on a small phone
   const fb = (s) => (typed(s) ? '<div class="mkfb sm" aria-live="polite"></div>' : '');
   return {paint, press, marked, on, own, typed, btn, fb};
+})();
+/* ---------- Say it out loud (Dec 26, his wish: "a speaking exercise for homework") ----------
+   {t:'say', en: 'Are you going to take the train?', pic?}: she reads the line aloud; the words it heard turn green, the
+   others get a yellow line. {t:'say', ua: '…', en: '…'}: she says it in English; the lesson's sentence is ✅ at once, other
+   words go to the AI check (any correct one counts). {t:'say', q: 'What are you going to do tomorrow?', focus?, ex?}: her
+   own answer, checked by the AI; with sec: 30 and ideas: […] she talks for that long.
+   The browser turns her voice into text (SpeechRecognition: Chrome, Edge, Safari). On a computer ▶ Me plays what she
+   just said: that recording stays on her page and is gone when she leaves the screen. Kept like a typed answer (`a`:
+   t = what it heard, say: 1). */
+const Speak = (() => {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const phone = /iPhone|iPad|Android/i.test(navigator.userAgent) || (/Mac/.test(navigator.platform || '') && navigator.maxTouchPoints > 1);
+  let cur = null, mine = null, busy = false, err = '', heard = '';   // cur: the listening that is on; mine: her last recording
+  const slide = () => SECTIONS[sec].slides[idx];
+  const is = (s) => !!s && s.t === 'say';
+  const TXT = {
+    tap: T_('Натисніть і говоріть', 'Нажмите и говорите'),
+    on: T_('Слухаю… натисніть, коли закінчите', 'Слушаю… нажмите, когда закончите'),
+    ph: T_('Тут з’явиться те, що ви скажете', 'Здесь появится то, что вы скажете'),
+    wait: T_('Перевіряю…', 'Проверяю…'),
+    none: T_('Нічого не чути. Спробуйте ще раз.', 'Ничего не слышно. Попробуйте ещё раз.'),
+    mic: T_('Дозвольте сторінці мікрофон і спробуйте ще раз.', 'Разрешите странице микрофон и попробуйте ещё раз.'),
+    net: T_('Не вдалося розпізнати. Спробуйте ще раз.', 'Не удалось распознать. Попробуйте ещё раз.'),
+    no: T_('Мікрофон тут не працює. Відкрийте сторінку в Chrome або Safari.', 'Микрофон здесь не работает. Откройте страницу в Chrome или Safari.'),
+    good: T_('Чудово!', 'Отлично!'), again: T_('Скажіть ще раз підкреслені слова.', 'Скажите ещё раз подчёркнутые слова.')};
+  // Two ways to say one thing count as the same: I'm = I am, going to = gonna, numbers as words.
+  const FULL = [[/\bgonna\b/g, 'going to'], [/\bwanna\b/g, 'want to'], [/\bcan't\b/g, 'can not'], [/\bcannot\b/g, 'can not'], [/\bwon't\b/g, 'will not'], [/n't\b/g, ' not'],
+    [/\blet's\b/g, 'let us'], [/'m\b/g, ' am'], [/'re\b/g, ' are'], [/'ll\b/g, ' will'], [/'ve\b/g, ' have'], [/\b(it|he|she|that|what|where|who|there|how)'s\b/g, '$1 is']];
+  const words = (t) => { let x = String(t || '').toLowerCase().replace(/[’‘`]/g, "'").replace(/[[\]]/g, ''); FULL.forEach(([a, b]) => { x = x.replace(a, b); }); return x.replace(/[^\p{L}\p{N}' ]+/gu, ' ').split(/\s+/).filter(Boolean); };
+  // Which words of the line she said, in order: for each word on the screen, were all its parts heard?
+  function match(line, said){
+    const shown = String(line).replace(/[[\]]/g, '').split(/\s+/), parts = shown.map(words), a = parts.flat(), b = words(said);
+    const L = Array.from({length: a.length + 1}, () => new Array(b.length + 1).fill(0));
+    for (let i = a.length - 1; i >= 0; i--) for (let j = b.length - 1; j >= 0; j--) L[i][j] = a[i] === b[j] ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
+    const ok = new Set(); let i = 0, j = 0;
+    while (i < a.length && j < b.length){ if (a[i] === b[j]){ ok.add(i); i++; j++; } else if (L[i + 1][j] >= L[i][j + 1]) i++; else j++; }
+    let n = 0; const hit = parts.map((p) => { const all = p.every((_, k) => ok.has(n + k)); n += p.length; return all; });
+    return {shown, hit, all: hit.every(Boolean), extra: b.length - ok.size};
+  }
+  function line(s){
+    const e = ansMem[ansKey(s)], m = match(s.en, e && e.t ? e.t : '');
+    return m.shown.map((w, i) => `<span class="w${e && e.t ? (m.hit[i] ? ' y' : ' n') : ''}">${esc(w)}</span>`).join(' ');
+  }
+  const clock = (n) => `${Math.floor(n / 60)}:${String(Math.floor(n % 60)).padStart(2, '0')}`;
+  function paint(){
+    const s = slide(); if (!is(s)) return;
+    const e = ansMem[ansKey(s)] || {}, on = !!cur, mic = card.querySelector('[data-mic]'), lab = card.querySelector('.mict'), box = card.querySelector('.said'), fb = card.querySelector('.mkfb');
+    if (!mic) return;
+    mic.classList.toggle('on', on); mic.textContent = on ? '■' : '🎤'; mic.setAttribute('aria-label', on ? 'Stop' : 'Speak');
+    mic.disabled = busy || ansRO() || !SR;
+    const left = on && s.sec ? Math.max(0, s.sec - (Date.now() - cur.at) / 1000) : 0;
+    lab.textContent = !SR ? TXT.no : on ? (s.sec ? `${clock(left)} · ${TXT.on}` : TXT.on) : TXT.tap;
+    const t = on ? heard : e.t || '';
+    box.innerHTML = t ? esc(t) : `<span class="ph">${on ? '…' : TXT.ph}</span>`;
+    if (on) box.scrollTop = box.scrollHeight;
+    const ln = card.querySelector('.sayl'); if (ln && !on) ln.innerHTML = line(s);
+    let h = '';
+    if (busy) h = `<div class="mkwait">⏳ ${TXT.wait}</div>`;
+    else if (err) h = `<div class="mkerr">${TXT[err] || TXT.net}</div>`;
+    else if (!on && e.v === 'good'){
+      const also = e.nt === 'natural' && e.fx ? e.fx : '';
+      h = `<div class="mkok">✅ ${esc(e.tip || TXT.good)}</div>` + (also ? `<div class="mkfix">${T_('Ще кажуть', 'Ещё говорят')}: <b>${esc(also)}</b></div>` : '');
+    } else if (!on && e.v === 'fix')
+      h = `<div class="mkno">🔁 ${esc(e.tip || '')}</div>` + (e.fx && (s.sec || (e.nf || 0) >= 2) ? `<div class="mkfix"><b>${Make.marked(e.c, e.fx)}</b></div>` : '');
+    fb.innerHTML = h;
+    const me = card.querySelector('[data-me]'); if (me) me.hidden = on || !mine;
+  }
+  function stopMine(){ if (mine){ try { mine.a.pause(); } catch (e) {} URL.revokeObjectURL(mine.url); mine = null; } }
+  function open(){ halt(); stopMine(); busy = false; err = ''; heard = ''; paint(); }   // a new screen: nothing listens on
+  function halt(){ if (cur){ const c = cur; cur = null; clearInterval(c.tick); try { c.r.abort(); } catch (e) {} if (c.rec) c.rec(false); } }
+  // On a computer her voice is also recorded for ▶ Me (a phone gives the microphone to one of the two only).
+  async function record(c){
+    if (phone || !navigator.mediaDevices || !window.MediaRecorder) return;
+    try {
+      const st = await navigator.mediaDevices.getUserMedia({audio: true}), bits = [], m = new MediaRecorder(st);
+      let keep = false;
+      const end = (k) => { keep = k; try { if (m.state !== 'inactive') m.stop(); } catch (e) {} st.getTracks().forEach((t) => t.stop()); };
+      m.ondataavailable = (e) => { if (e.data && e.data.size) bits.push(e.data); };
+      m.onstop = () => { if (!keep || !bits.length || slide() !== c.s) return; stopMine(); const url = URL.createObjectURL(new Blob(bits, {type: m.mimeType})); mine = {url, a: new Audio(url)}; paint(); };
+      if (cur !== c){ end(false); return; }
+      m.start(); c.rec = end;
+    } catch (e) {}
+  }
+  function start(){
+    const s = slide(); if (!is(s) || ansRO() || busy || !SR) return;
+    stopAll(); if (mine) try { mine.a.pause(); } catch (e) {}
+    err = ''; heard = '';
+    const r = new SR(), c = cur = {r, s, at: Date.now(), last: Date.now(), rec: null, tick: 0, base: ''};
+    r.lang = 'en-US'; r.continuous = true; r.interimResults = true;
+    r.onresult = (e) => {
+      if (cur !== c) return;
+      let t = '';   // (Android gives each result again with the next words added: the longer one replaces it)
+      for (let i = 0; i < e.results.length; i++){ const x = e.results[i][0].transcript.trim(); if (!x) continue; t = t && x.toLowerCase().startsWith(t.toLowerCase()) ? x : `${t} ${x}`.trim(); }
+      heard = `${c.base} ${t}`.trim(); c.last = Date.now(); paint();
+      if (s.en && !s.ua && match(s.en, heard).all) setTimeout(() => { if (cur === c) finish(); }, 500);   // the whole line is said
+    };
+    r.onerror = (e) => { if (cur !== c || e.error === 'no-speech' || e.error === 'aborted') return; err = /not-allowed|service-not-allowed|audio-capture/.test(e.error) ? 'mic' : 'net'; finish(); };
+    r.onend = () => { if (cur !== c) return; if (Date.now() - c.last < quiet(s) && !err){ c.base = heard; try { r.start(); return; } catch (e) {} } finish(); };   // the browser stopped too early: go on
+    c.tick = setInterval(() => {
+      if (cur !== c) return;
+      const now = Date.now();
+      if ((s.sec && now - c.at > s.sec * 1000) || now - c.at > 60000 || now - c.last > quiet(s)) finish(); else if (s.sec) paint();
+    }, 250);
+    try { r.start(); record(c); } catch (e) { err = 'net'; finish(); }
+    paint();
+  }
+  // How long a pause ends it: time to think, more in her own answers, most of all in a talk.
+  const quiet = (s) => (heard ? (s.sec ? 9000 : s.q ? 4500 : 2600) : 9000);
+  async function finish(){
+    const c = cur; if (!c) return;
+    cur = null; clearInterval(c.tick); try { c.r.stop(); } catch (e) {} if (c.rec) c.rec(true);
+    const s = c.s, t = heard.replace(/\s+/g, ' ').trim(), k = ansKey(s);
+    if (!t){ if (!err) err = 'none'; paint(); return; }
+    err = '';
+    if (!s.q){
+      const m = match(s.en, t);
+      if (m.all && m.extra <= 2){ save(s, k, t, {verdict: 'good', tip: TXT.good}); return; }
+      if (!s.ua){ save(s, k, t, {verdict: 'fix', tip: TXT.again}); return; }
+    }
+    if (typeof window.LessonCheck !== 'function'){ save(s, k, t, {verdict: '', tip: ''}); return; }
+    busy = true; paint();
+    let res = null;
+    const base = {k, text: t, lang: RU ? 'ru' : 'uk', level: s.level || (typeof LEVEL !== 'undefined' ? LEVEL : '')};
+    try { res = await window.LessonCheck(s.q ? {...base, kind: 'question', q: s.q, focus: s.focus || '', ex: s.ex || ''}
+      : {...base, kind: 'translate', q: String(s.ua).replace(/\{\{([^|}]+)\|[^}]*\}\}/g, '$1'), key: s.en.replace(/[[\]]/g, ''), w: ansKeys({t: 'recall', en: s.en}).join(' … ')}); } catch (e) {}
+    busy = false;
+    if (!res || !/^(good|fix)$/.test(res.verdict || '')){ save(s, k, t, {verdict: '', tip: ''}); err = 'net'; paint(); return; }
+    save(s, k, t, res);
+  }
+  function save(s, k, t, res){
+    const was = ansMem[k] || {}, fix = res.verdict === 'fix', nf = (was.nf || 0) + (fix ? 1 : 0);
+    const e = {...was, t, c: t, v: res.verdict, nt: fix ? '' : res.note || 'none', tip: String(res.tip || ''), fx: String(res.fixed || ''), n: (was.n || 0) + 1, nf,
+      ok: res.verdict === 'good', mk: 1, say: 1, q: s.q || s.ua || s.en, r: fix ? String(res.fixed || s.en || '').replace(/[[\]]/g, '') : ''};
+    if (fix && !was.w1){ e.w1 = t; e.f1 = e.r; }
+    ansPut(s, e, k); paint();
+  }
+  card.addEventListener('click', (e) => {
+    if (e.target.closest('[data-mic]')){ if (cur) finish(); else start(); return; }
+    if (e.target.closest('[data-me]') && mine){ stopAll(); mine.a.currentTime = 0; mine.a.play().catch(() => {}); }
+  });
+  return {line, paint, open, match};
 })();
 card.addEventListener('input', (e) => { const b = e.target.closest('[data-typed]'); if (b) ansTyped(b); });
 card.addEventListener('keydown', (e) => {

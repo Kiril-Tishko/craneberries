@@ -19,5 +19,6 @@ for (const sec of SECTIONS) for (const s of sec.slides) {
   if (s.t === 'game') s.words.forEach(([w]) => add(w, 'me'));
   if (s.t === 'quiz') { add(s.q, 'them'); s.opts.forEach(([t]) => add(t, 'me')); }
   if (s.t === 'letter') add(s.en, 'them');
+  if (s.t === 'say' && s.en) add(s.en.replace(/[\[\]]/g, ''), 'me');
 }
 console.log(JSON.stringify([...out.entries()]));
