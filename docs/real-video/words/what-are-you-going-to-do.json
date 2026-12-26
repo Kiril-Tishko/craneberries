@@ -3,7 +3,7 @@
   "ua": "Що ти збираєшся робити?",
   "pic": "🤔",
   "hl": "\\b(?:(?:what|when|where|how) )?are you going to(?: do)?\\b",
-  "together": {"gets fixed up":"відремонтують (till the place gets fixed up = поки дім не відремонтують)", "mess with":"зачіпати, зв’язуватися з", "in fact":"насправді, власне", "premiere event":"прем’єра (урочистий показ)", "red carpet":"червона доріжка", "going to":"(I’m not going to tell her = я їй не скажу)"},
+  "together": {"gets fixed up":"відремонтують (till the place gets fixed up = поки дім не відремонтують)","mess with":"зачіпати, зв’язуватися з","in fact":"насправді, власне","premiere event":"прем’єра (урочистий показ)","red carpet":"червона доріжка","going to":"(I’m not going to tell her = я їй не скажу)"},
   "gloss": {
     "but": "але",
     "still": "усе ще",
@@ -70,7 +70,7 @@
     "it": "це"
   },
   "clips": [
-    {"v":"fB_LliDc2cE","s":766,"e":767,"line":"What are you going to do?","note":"Their home needs repairs. Someone asks about their plan: What are you going to do? The plan: stay in Malibu.","noteUa":"Їхній дім треба ремонтувати. Їх питають про план: What are you going to do? — «Що ви збираєтеся робити?» План: пожити в Малібу.","around":[[761,763,"But still livable."],[767,771,"Well, till the place gets fixed up, we’re all staying in Malibu with…"]]},
+    {"v":"fB_LliDc2cE","s":766,"e":767.6,"line":"What are you going to do?","note":"Their home needs repairs. Someone asks about their plan: What are you going to do? The plan: stay in Malibu.","noteUa":"Їхній дім треба ремонтувати. Їх питають про план: What are you going to do? — «Що ви збираєтеся робити?» План: пожити в Малібу.","around":[[761,763,"But still livable."],[767,771,"Well, till the place gets fixed up, we’re all staying in Malibu with…"]]},
     {"v":"7cTgktguWY8","s":1441.52,"e":1444.5,"line":"What are you going to do now?","note":"A cartoon. The enemies have caught the heroes and ask: What are you going to do now? The answer is a surprise: We surrender.","noteUa":"Мультфільм. Вороги наздогнали героїв і питають: What are you going to do now? — «Що тепер робитимете?» Відповідь несподівана: «Ми здаємося».","around":[[1436.16,1439.76,"If you mess with the wolf, you get the fangs."],[1439.76,1441.52,"I’ve hit you twice."],[1446.56,1448.6,"We surrender."]]},
     {"v":"6OyYs9ee5lU","s":517.2,"e":520.36,"line":"I said, “What are you going to wear tonight?” ’Cause tonight is our premiere event.","note":"An actress texted Hannah. They have a big party tonight, so she asks about clothes: What are you going to wear?","noteUa":"Акторка написала Ханні. Сьогодні в них прем’єра, тож вона питає про одяг: What are you going to wear tonight? — «Що ти вдягнеш сьогодні ввечері?»","around":[[515.04,517.2,"In fact, I was just texting Hannah."],[520.36,522.24,"We’re doing a red carpet and a party."]]},
     {"v":"-VX8W0VWUpA","s":7761.52,"e":7764,"line":"When, when are you going to tell her?","note":"They talk about a surprise for someone. The question is about the plan: When are you going to tell her? The answer: not yet.","noteUa":"Говорять про сюрприз для когось. Питають про план: When are you going to tell her? — «Коли ти їй скажеш?» Відповідь: поки що ні.","around":[[7760.36,7761.52,"That’s so exciting."],[7764.12,7768,"I’m not going to tell her until we drive there, ’cause I’m gonna make a video like surprising her."]]},
