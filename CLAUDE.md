@@ -522,7 +522,7 @@ huggingface.co, about 15 min per hour of audio).
     any chat, start to finish: attach the repo (`add_repo`, push access), clone it next to this one and follow its
     `CLAUDE.md` (`perl tools/add-lesson.pl <work-dir> <siteCode> <YYYY-MM-DD>-<short-name>`; the code is `siteCode` in
     the Notebook's `students/<slug>`). Push straight to its `main`: that is his standing OK, and the push publishes the
-    site. Then check the live page: the new title shows and one mp3 loads as audio (a missing page also returns 200).
+    site. Then check the live page: the new title shows and one mp3 loads as audio (a missing page returns the site's not-found page, status 404).
     Voice: `pip install kokoro-onnx soundfile faster-whisper`, ffmpeg with rubberband, and `kokoro-v1.0.onnx`,
     `kokoro-v1.0.int8.onnx` and `voices-v1.0.bin` from the kokoro-onnx GitHub release `model-files-v1.0` (voice.py). Lesson pages are never published as Claude artifacts any more (Dec 20, his choice: the student site only).
   - **Ask him first, for every student**: before building a lesson page, ask what to include with AskUserQuestion
