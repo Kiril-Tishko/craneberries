@@ -535,8 +535,8 @@ huggingface.co, about 15 min per hour of audio).
     stays out. Opening-recall
     sentences are as simple as possible ("Головний офіс у Чикаго.", "Заспокойся.", not "Заспокойся, все добре."). **His open promises come first** (`promises/<slug>` without a tick in
     `state/promises-<slug>`, "next lesson" ones above all): offer each one as an option, and put them in `nextLesson`.
-    **Then ask again once it is built** (his wish: every time): before you hand over the
-    link, ask him about what you added (anything to cut or change) and what else to add, to the lesson and to its 🏠 homework
+    **Then ask again once it is finished** (his wish: every time; Dec 27: only when the page is really done, sound
+    and clips in, not while they are still being made; changes he thinks of earlier he writes in the chat): ask him about what you added (anything to cut or change) and what else to add, to the lesson and to its 🏠 homework
     (AskUserQuestion, multiple choice, several answers allowed, an example under each option), then make his changes.
     **The link goes in that question's text**: the dialog hides the chat, so a link only in the reply above it is
     never seen. **And in the reply too**: a link in the dialog can't be copied, so it also goes on its own line in the
@@ -767,7 +767,13 @@ huggingface.co, about 15 min per hour of audio).
     on a lesson page (or `v: {img: 'this-cat.jpg'}` on a kids' page) shows a picture from `tools/pics/` (a one-off can sit
     next to the content file); the build copies it beside the page, and the student site gets it with the page. Check
     `tools/pics/README.md` (what each picture shows) before asking for a new one, and add every new picture there. Public
-    repo: nothing personal in a picture.
+    repo: nothing personal in a picture. **New ones**: **ask him which to order** (his wish, Dec 27; multiple choice: the
+    sentence, and the scene under it), then send the list to his "Lesson pictures" chat (`list_sessions` finds it by its
+    title, `send_message`): per picture the file name, the sentence, one clear scene, what must be easy to see. It draws
+    them with Gemini in his Chrome, so his PC must be on; the message waits until then. It can't send files: it puts them
+    on a private page (`list_artifacts`), and you add them to the lesson when they come, before the lesson starts. Emojis
+    until then. Several pictures on one screen, each with its words: `{t:'pics', label, items: [['this-cat.jpg', '[this]
+    cat', 'цей кіт · поруч'], …]}` (4 fit; a tap says the words).
   - **Never put personal data on a page**: no student names (sign emails with a made-up name), no real
     details of their work or life (company deals, customers, places, dates of birth). Use made-up, general examples.
   - **No role-play** for now: he didn't like how it worked. Leave it out unless he asks for it.
