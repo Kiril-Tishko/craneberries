@@ -64,6 +64,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .tab.home[aria-selected="true"]{background:var(--home);color:var(--home-ink)}
 .dots .hometag{font-size:12px;font-weight:700;color:var(--home);line-height:8px;margin-right:4px;white-space:nowrap}
 .dots.home i.on{background:var(--home)}
+@media (max-width:560px){.dots .hometag{display:none}}   /* a phone: the tabs above already say it (Dec 27) */
 .tab .shut{display:inline-block;margin:-4px -6px -4px 4px;padding:4px 6px;border-radius:99px;opacity:.75;font-size:12px}
 @media (hover:hover){.tab .shut:hover{opacity:1;background:rgba(127,127,127,.25)}}
 .dots{display:flex;gap:5px;justify-content:center;flex:none;padding:4px 0 2px}
@@ -196,6 +197,18 @@ input.typed.ok{border:2px solid #1E8E4E;background:#EEF8F1;color:#0F5A30}
 .mic:disabled{opacity:.45}
 @keyframes micp{from{transform:scale(.92);opacity:.6}to{transform:scale(1.18);opacity:0}}
 @media (prefers-reduced-motion:reduce){.mic.on::before{animation:none}}
+/* 💡 or 🔊 on the left, the mic, ▶ (hear yourself) on the right; under them one place for the example and the tip (Dec 27,
+   his words: "keep it clean": on a phone the buttons and empty rows were scattered) */
+.microw{display:flex;align-items:center;justify-content:center;gap:clamp(16px,6vw,30px);margin-top:clamp(4px,1.4vh,14px)}
+.mside{width:52px;height:52px;border-radius:50%;border:0;background:var(--accent-soft);color:var(--accent);font-size:21px;line-height:1;display:grid;place-items:center;flex:none;padding:0}
+i.mside,.mside.off{visibility:hidden}
+.sfb{display:grid;width:100%;max-width:560px;justify-items:center;align-items:start}
+.sfb>*{grid-area:1/1}
+.sfb .mkfb{min-height:calc(4 * 1.35em + 34px);overflow:visible}
+.sfb .mkfb.sm{min-height:calc(2 * 1.35em + 14px)}
+@media (max-height:600px){.mic{width:70px;height:70px;font-size:30px}.sfb .mkfb{font-size:15px;min-height:calc(4 * 1.3em + 26px);line-height:1.3}.sfb .mkfb>div{padding:4px 10px}.sfb .hint{font-size:16px}.card .ideas span{font-size:14px;padding:3px 9px}.card .ideas{gap:6px}}
+.all .u .sit{display:inline;font-size:1em;font-style:normal}
+.sfb .hint{margin:0;font-size:clamp(17px,2.6vh,21px);line-height:1.35;text-wrap:balance}
 .mict{font-size:15px;font-weight:600;color:var(--muted);min-height:1.3em;font-variant-numeric:tabular-nums}
 .said{width:100%;max-width:560px;min-height:calc(2 * 1.35em + 22px);font-size:clamp(17px,2.7vh,21px);font-weight:600;line-height:1.35;color:var(--ink);
   background:var(--bg);border:2px dashed var(--line);border-radius:18px 18px 6px 18px;padding:9px 14px;overflow:auto;max-height:22vh}
@@ -867,12 +880,12 @@ function view(s){
     ${s.pic ? `<div class="pic sm" style="font-size:clamp(40px,7vh,64px)">${picHtml(s.pic)}</div>` : ''}
     ${s.q ? `<div class="mkq">${esc(s.q)}</div>` : s.ua ? `<div class="mkq">${xs(s.ua)}</div>` : `<div class="sayl">${Speak.line(s)}</div>`}
     ${s.ideas ? `<div class="ideas">${s.ideas.map((x) => `<span>${esc(x)}</span>`).join('')}</div>` : ''}
-    ${s.ex ? `<div class="hint" data-part="hint" hidden>💡 ${esc(s.ex)}</div>` : ''}
-    <button class="mic" data-mic aria-label="Speak">🎤</button>
+    <div class="microw">${!s.q && !s.ua ? `<button class="mside" data-say="${esc(s.en)}" aria-label="Listen">🔊</button>` : s.ex ? '<button class="mside" data-show="hint" aria-label="Example">💡</button>' : '<i class="mside"></i>'}
+      <button class="mic" data-mic aria-label="Speak">🎤</button>
+      <button class="mside" data-me aria-label="Hear yourself">▶</button></div>
     <div class="mict" aria-live="polite"></div>
     ${ansRO() ? `<div class="said${s.q ? ' long' : ''}"></div>` : ''}
-    <div class="mkfb${s.q ? '' : ' sm'}" aria-live="polite"></div>
-    <div class="row">${!s.q && !s.ua ? `<button class="btn" data-say="${esc(s.en)}">🔊 Listen</button>` : s.ex ? '<button class="btn" data-show="hint">💡 Example</button>' : ''}<button class="btn" data-me hidden>▶ Me</button></div>`;
+    <div class="sfb"><div class="mkfb${s.q ? '' : ' sm'}" aria-live="polite"></div>${s.ex ? `<div class="hint" data-part="hint" hidden>💡 ${esc(s.ex)}</div>` : ''}</div>`;
   if (s.t === 'write') return `
     <div class="who">✍️ ${esc(s.label || 'Your turn')}</div>
     ${s.ua ? `<div class="when">${xs(s.ua)}</div>` : ''}
@@ -1535,9 +1548,7 @@ const Speak = (() => {
   const slide = () => SECTIONS[sec].slides[idx];
   const is = (s) => !!s && s.t === 'say';
   const TXT = {
-    tap: T_('Натисніть і говоріть', 'Нажмите и говорите'),
-    on: T_('Слухаю…', 'Слушаю…'),
-    hear: T_('Чую вас. Натисніть, коли закінчите', 'Слышу вас. Нажмите, когда закончите'),
+    tap: 'Tap and speak', on: 'Listening…', hear: 'I can hear you. Tap to finish.',   // English (Dec 27, his wish: no translations on a speaking screen); the tips stay in her language
     ph: 'What she says shows here',
     wait: T_('Перевіряю…', 'Проверяю…'),
     none: T_('Нічого не чути. Спробуйте ще раз.', 'Ничего не слышно. Попробуйте ещё раз.'),
@@ -1585,7 +1596,8 @@ const Speak = (() => {
     } else if (!on && e.v === 'fix')
       h = `<div class="mkno">🔁 ${esc(e.tip || '')}</div>` + (e.fx && (s.sec || (e.nf || 0) >= 2) ? `<div class="mkfix"><b>${Make.marked(e.c, e.fx)}</b></div>` : '');
     fb.innerHTML = h;
-    const me = card.querySelector('[data-me]'); if (me) me.hidden = on || !mine;
+    const me = card.querySelector('[data-me]'); if (me) me.classList.toggle('off', on || !mine);
+    const ht = card.querySelector('.sfb .hint'); if (ht) ht.style.visibility = h && !ht.hidden ? 'hidden' : '';   // the tip takes the example's place
   }
   function stopMine(){ if (mine){ try { mine.a.pause(); } catch (e) {} URL.revokeObjectURL(mine.url); mine = null; } }
   function open(){ halt(); stopMine(); busy = false; err = ''; heard = ''; paint(); }   // a new screen: nothing listens on
