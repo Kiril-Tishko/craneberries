@@ -3,7 +3,7 @@
   "ua": "Що ти збираєшся робити?",
   "pic": "🤔",
   "hl": "\\b(?:(?:what|when|where|how) )?are you going to(?: do)?\\b",
-  "together": {"gets fixed up":"відремонтують (till the place gets fixed up = поки дім не відремонтують)","mess with":"зачіпати, зв’язуватися з","in fact":"насправді, власне","premiere event":"прем’єра (урочистий показ)","red carpet":"червона доріжка","going to":"(I’m not going to tell her = я їй не скажу)"},
+  "together": {"gets fixed up":"відремонтують (till the place gets fixed up = поки дім не відремонтують)","mess with":"зачіпати, зв’язуватися з","in fact":"насправді, власне","premiere event":"прем’єра (урочистий показ)","red carpet":"червона доріжка","going to":"(I’m not going to tell her = я їй не скажу)","drive around":"поїжджу, покатаюся","i’m going to":"я збираюся","have it back":"отримати її назад"},
   "gloss": {
     "but": "але",
     "still": "усе ще",
@@ -18,7 +18,7 @@
     "staying": "живемо (тимчасово), зупинилися",
     "in": "в",
     "malibu": "Малібу (місто біля океану)",
-    "with": {"*":"з, у (staying with = живемо в когось)","it with":"з (with her = з нею)"},
+    "with": {"*":"з, у (staying with = живемо в когось)","it with":"з (with her = з нею)","do with it":"з (with it = з нею, з машиною)"},
     "if": "якщо",
     "you": {"*":"ти, ви","hit you":"тебе"},
     "wolf": "вовк",
@@ -36,7 +36,7 @@
     "cause": "’cause = because: бо",
     "is": "є (tonight is … = сьогодні …)",
     "our": "наша",
-    "was": "was texting = писала (повідомлення)",
+    "was": {"*":"was texting = писала (повідомлення)","it was yours":"була (минуле від be)"},
     "just": {"*":"щойно"},
     "texting": "писала повідомлення",
     "hannah": "Ханна (ім’я)",
@@ -67,13 +67,25 @@
     "want": "хочу",
     "to": "to — частка перед дієсловом (to do = робити)",
     "do": "робити",
-    "it": "це"
+    "it": "це",
+    "did": "did — допоміжне слово минулого часу (I did = так, вкрав)",
+    "my": "моя",
+    "car": "машина",
+    "didn’t": "didn’t = did not: не (минулий час)",
+    "know": "знаю, знав",
+    "yours": "твоя",
+    "don’t": "don’t = do not: не",
+    "then": "тоді",
+    "can": "можна (can I …? = можна мені …?)",
+    "no": "ні",
+    "keep": "залишити собі"
   },
   "clips": [
     {"v":"fB_LliDc2cE","s":766,"e":767.6,"line":"What are you going to do?","note":"Their home needs repairs. Someone asks about their plan: What are you going to do? The plan: stay in Malibu.","noteUa":"Їхній дім треба ремонтувати. Їх питають про план: What are you going to do? — «Що ви збираєтеся робити?» План: пожити в Малібу.","around":[[761,763,"But still livable."],[767,771,"Well, till the place gets fixed up, we’re all staying in Malibu with…"]]},
     {"v":"7cTgktguWY8","s":1441.52,"e":1444.5,"line":"What are you going to do now?","note":"A cartoon. The enemies have caught the heroes and ask: What are you going to do now? The answer is a surprise: We surrender.","noteUa":"Мультфільм. Вороги наздогнали героїв і питають: What are you going to do now? — «Що тепер робитимете?» Відповідь несподівана: «Ми здаємося».","around":[[1436.16,1439.76,"If you mess with the wolf, you get the fangs."],[1439.76,1441.52,"I’ve hit you twice."],[1446.56,1448.6,"We surrender."]]},
     {"v":"6OyYs9ee5lU","s":517.2,"e":520.36,"line":"I said, “What are you going to wear tonight?” ’Cause tonight is our premiere event.","note":"An actress texted Hannah. They have a big party tonight, so she asks about clothes: What are you going to wear?","noteUa":"Акторка написала Ханні. Сьогодні в них прем’єра, тож вона питає про одяг: What are you going to wear tonight? — «Що ти вдягнеш сьогодні ввечері?»","around":[[515.04,517.2,"In fact, I was just texting Hannah."],[520.36,522.24,"We’re doing a red carpet and a party."]]},
     {"v":"-VX8W0VWUpA","s":7761.52,"e":7764,"line":"When, when are you going to tell her?","note":"They talk about a surprise for someone. The question is about the plan: When are you going to tell her? The answer: not yet.","noteUa":"Говорять про сюрприз для когось. Питають про план: When are you going to tell her? — «Коли ти їй скажеш?» Відповідь: поки що ні.","around":[[7760.36,7761.52,"That’s so exciting."],[7764.12,7768,"I’m not going to tell her until we drive there, ’cause I’m gonna make a video like surprising her."]]},
-    {"v":"b6BHhPtDnN0","s":634,"e":636,"line":"Are you going to tell her that?","note":"From the show Suits. A man wants to celebrate with one special woman. The question: Are you going to tell her that?","noteUa":"Серіал Suits. Чоловік хоче святкувати саме з нею. Його питають: Are you going to tell her that? — «Ти збираєшся їй це сказати?»","around":[[631,634,"…celebrate, and she’s the person I want to do it with."]]}
+    {"v":"b6BHhPtDnN0","s":634,"e":636,"line":"Are you going to tell her that?","note":"From the show Suits. A man wants to celebrate with one special woman. The question: Are you going to tell her that?","noteUa":"Серіал Suits. Чоловік хоче святкувати саме з нею. Його питають: Are you going to tell her that? — «Ти збираєшся їй це сказати?»","around":[[631,634,"…celebrate, and she’s the person I want to do it with."]]},
+    {"v":"YQ49jxqTPVg","s":9,"e":17,"line":"I didn’t know it was yours. What are you going to do with it? I don’t know. Drive around. Then can I have it back?","note":"Seinfeld. Someone stole Jerry’s car. Jerry talks to the thief on the phone and asks about his plan: What are you going to do with it?","noteUa":"Серіал «Сайнфелд». У Джеррі вкрали машину. Він говорить зі злодієм телефоном і питає про його плани: What are you going to do with it? — «Що ти збираєшся з нею робити?»","around":[[6,9,"I did. But that’s my car."],[17,20,"No, I’m going to keep it."]]}
   ]
 }
