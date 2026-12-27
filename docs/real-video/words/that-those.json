@@ -3,7 +3,7 @@
   "ua": "той, та, то · ті (далі)",
   "pic": "👉",
   "hl": "\\b(?:that[’']s|that|those)\\b",
-  "together": {"have to":"мусимо", "what are you going to do":"що ти збираєшся робити", "drive around":"поїжджу, покатаюся", "i’m going to":"я збираюся", "let go":"відпустіть", "got me":"гадки не маю", "in the middle":"посередині", "of course":"звісно", "grown-ups":"дорослі", "be gentle":"обережніше"},
+  "together": {"have to":"мусимо","what are you going to do":"що ти збираєшся робити","drive around":"поїжджу, покатаюся","i’m going to":"я збираюся","let go":"відпустіть","got me":"гадки не маю","in the middle":"посередині","of course":"звісно","grown-ups":"дорослі","be gentle":"обережніше"},
   "gloss": {
     "i": "я",
     "mean": "(I mean = ну, тобто)",
@@ -67,7 +67,7 @@
     {"v":"CoBDgSFMXl4","s":739,"e":742,"line":"That is our building, and we sell paper.","note":"The Office. Michael looks at a picture of their office building: That is our building.","noteUa":"Серіал «Офіс». Майкл дивиться на малюнок їхнього офісу: That is our building — «То наша будівля».","around":[[726,732,"I mean, there’s my window, and there’s my car. Is that your car? Uh-huh."]]},
     {"v":"YQ49jxqTPVg","s":6,"e":9,"line":"I did. But that’s my car.","note":"Seinfeld. Someone stole Jerry’s car. Jerry calls the car phone, and the thief answers! The car is far away: that’s my car.","noteUa":"Серіал «Сайнфелд». У Джеррі вкрали машину. Він дзвонить на телефон у машині, і відповідає злодій! Машина далеко, тому that’s my car.","around":[[0,1,"Did you steal my car?"],[1,6,"Yes, I did. You did?"],[9,17,"I didn’t know it was yours. What are you going to do with it? I don’t know. Drive around. Then can I have it back?"],[17,20,"No, I’m going to keep it."]]},
     {"v":"boOzKLyomJo","s":6795.44,"e":6796.48,"line":"Those are my diaries.","note":"A cartoon, We Bare Bears. Someone is taking the bears’ things. There are many diaries, so: Those are my diaries.","noteUa":"Мультфільм про ведмедів. У них забирають речі. Щоденників багато, тому Those are my diaries.","around":[[6793.2,6794.72,"Sir, please be gentle with that."],[6794.72,6795.44,"No, no, let go."],[6796.88,6798.32,"You can’t just take our stuff."]]},
-    {"v":"3aWgVLvw2MA","s":69,"e":70,"line":"What are those? Those are canalones.","note":"Chef Gordon Ramsay asks about the food: What are those? The answer starts the same way: Those are …","noteUa":"Шеф-кухар Гордон Рамзі питає про страву: What are those? Відповідь починається так само: Those are … Їх кілька, тому those.","around":[[65,69,"It’s not that bad."],[70,72,"Canalone?"]]},
+    {"v":"3aWgVLvw2MA","s":69,"e":70.7,"line":"What are those? Those are canalones.","note":"Chef Gordon Ramsay asks about the food: What are those? The answer starts the same way: Those are …","noteUa":"Шеф-кухар Гордон Рамзі питає про страву: What are those? Відповідь починається так само: Those are … Їх кілька, тому those.","around":[[65,69,"It’s not that bad."],[70,72,"Canalone?"]]},
     {"v":"dihImL1ZUMU","s":21.76,"e":23.76,"line":"Who are those people?","note":"The show Friends. They look at old photos: Who are those people? Then they see Nana: that’s Nana. One person, so that’s.","noteUa":"Серіал «Друзі». Дивляться старі фото: Who are those people? — «Хто ті люди?» А бабуся одна, тому that’s Nana.","around":[[19.2,21.76,"Can we be grown-ups now?"],[23.76,24.64,"Got me."],[24.64,27.04,"Oh, that’s Nana right there in the middle."]]}
   ]
 }
