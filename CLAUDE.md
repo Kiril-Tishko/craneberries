@@ -583,7 +583,7 @@ huggingface.co, about 15 min per hour of audio).
     there; only the tip after she speaks is in her language): **read it out loud** (`{t:'say', en: 'Are you going to take the train?', pic}`: the
     words the browser hears turn green, the others get underlined, she says it again; two lines are fine), **answer out loud** (`{t:'say', q: 'What are you going to do tomorrow?', focus: 'going
     to', ex}`) and **talk** (`{t:'say', q: 'Talk about your plans for next year.', sec: 90, focus, ideas: ['travel', 'learn'],
-    ex}`: up to 1:30, his choice). The first needs no AI; the others go to the site's check, which has its own rules for
+    ex}`: up to 1:30, his choice, but the screen never says so, no time and no countdown: it is only room to talk and think). The first needs no AI; the others go to the site's check, which has its own rules for
     speech (lessons repo `CLAUDE.md`): it knows she is talking, not writing. She never sees what the browser heard (his
     choice: a misheard word confuses), only the tip; he sees it with the tip on her screen and on his page (🎤). Her voice
     is never stored; on a computer ▶ beside the mic plays her last try back to her. On the

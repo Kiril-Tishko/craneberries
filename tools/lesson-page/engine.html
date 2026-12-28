@@ -1549,6 +1549,7 @@ const Speak = (() => {
   const is = (s) => !!s && s.t === 'say';
   const TXT = {
     tap: 'Tap and speak', on: 'Listening…', hear: 'I can hear you. Tap to finish.',   // English (Dec 27, his wish: no translations on a speaking screen); the tips stay in her language
+    his: 'The mic works on the student’s page',   // on his page it is off (Dec 28: it said “Tap and speak” there and looked broken)
     ph: 'What she says shows here',
     wait: T_('Перевіряю…', 'Проверяю…'),
     none: T_('Нічого не чути. Спробуйте ще раз.', 'Ничего не слышно. Попробуйте ещё раз.'),
@@ -1574,17 +1575,16 @@ const Speak = (() => {
     const e = ansMem[ansKey(s)], m = match(s.en, e && e.t ? e.t : '');
     return m.shown.map((w, i) => `<span class="w${e && e.t ? (m.hit[i] ? ' y' : ' n') : ''}">${esc(w)}</span>`).join(' ');
   }
-  const clock = (n) => `${Math.floor(n / 60)}:${String(Math.floor(n % 60)).padStart(2, '0')}`;
   function paint(){
     const s = slide(); if (!is(s)) return;
     const e = ansMem[ansKey(s)] || {}, on = !!cur, mic = card.querySelector('[data-mic]'), lab = card.querySelector('.mict'), box = card.querySelector('.said'), fb = card.querySelector('.mkfb');
     if (!mic) return;
     mic.classList.toggle('on', on); mic.textContent = on ? '■' : '🎤'; mic.setAttribute('aria-label', on ? 'Stop' : 'Speak');
     mic.disabled = busy || ansRO() || !SR;
-    const left = on && s.sec ? Math.max(0, s.sec - (Date.now() - cur.at) / 1000) : 0;
     // What it heard is not shown to her (his choice: a misheard word would confuse her), only that it hears her; he sees it.
     const now = heard ? TXT.hear : TXT.on;
-    lab.textContent = !SR && !ansRO() ? TXT.no : on ? (s.sec ? `${clock(left)} · ${now}` : now) : s.sec && !e.t ? `${clock(s.sec)} · ${TXT.tap}` : TXT.tap;
+    // No clock on a talk (Dec 28, his wish: the 1:30 is only room to talk and think, so nothing says it).
+    lab.textContent = ansRO() ? TXT.his : !SR ? TXT.no : on ? now : TXT.tap;
     if (box) box.innerHTML = e.t ? esc(e.t) : `<span class="ph">${TXT.ph}</span>`;
     const ln = card.querySelector('.sayl'); if (ln && !on) ln.innerHTML = line(s);
     let h = '';
@@ -1633,7 +1633,7 @@ const Speak = (() => {
     c.tick = setInterval(() => {
       if (cur !== c) return;
       const now = Date.now();
-      if (now - c.at > (s.sec || 60) * 1000 || now - c.last > quiet(s)) finish(); else if (s.sec) paint();
+      if (now - c.at > (s.sec || 60) * 1000 || now - c.last > quiet(s)) finish();
     }, 250);
     try { r.start(); record(c); } catch (e) { err = 'net'; finish(); }
     paint();
