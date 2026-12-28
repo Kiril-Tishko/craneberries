@@ -568,7 +568,8 @@ huggingface.co, about 15 min per hour of audio).
     stuck (`ex`: a short everyday sentence with the word in it), writes her own sentence and taps Check: the student site's
     AI check (lessons repo `CLAUDE.md`, "AI sentence check") answers at once, in her language: hint first, the corrected
     sentence when her next try is still wrong, ✅ = Next →. A grammar structure works too (`w: 'If I were you, I would …'`,
-    `ua` its meaning). Her mistakes there are offered for the next lesson's opening like her wrong typed answers (he
+    `ua` its meaning). **No translations in the homework** (Dec 28, his wish): leave `ua` out and make the meaning clear with a
+    frame instead (`w: 'It’s too …'`, `w: 'It was really …'`); no Ukrainian sentences to translate there unless he asks. Her mistakes there are offered for the next lesson's opening like her wrong typed answers (he
     decides which go in). Off the student site (qa, a local copy) the screen can't check; review.js flags one outside 🏠.
   - **More AI-checked homework** (Dec 26, his picks; same check, same short feedback): **Answer the question**
     (`{t:'ask', q: 'What did you do on Saturday?', focus: 'past simple', ex: 'I went to the market.'}`: only the English
@@ -808,7 +809,7 @@ teacher        {note, english[{t, said, better, why}], habits[], strengths[], im
 studentCards[] one of:
   {type: "words",   kicker, title, sub, items[{ua, en, ex, emoji?}]}
                     items with `emoji` render as big picture rows; with `kid`, as a grid of colored picture tiles;
-                    `grid: true` gives the tile grid in the adult look (no reading needed; `cols: 3` for 6+ items keeps it phone-sized); an item's `wide: true` = a tile across both columns, picture left, text right (a long sentence); an item's `svg` replaces
+                    `grid: true` gives the tile grid in the adult look (no reading needed; `cols: 3` for 6+ items keeps it phone-sized); an item's `wide: true` = a tile across both columns, picture left, text right (a long sentence); an item's `img` = a picture from `tools/pics/` filling the top of its tile; an item's `svg` replaces
                     the emoji when no emoji fits (🍴 shows a fork AND a knife, 🍽️ a plate with cutlery);
                     "\n" in `en` starts a new line ("It takes me …\nIt took me …": each form on its own line);
                     `[brackets]` in `en` highlight only that part ("[I want to] relax."); `say` = how it sounds in the

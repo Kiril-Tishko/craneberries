@@ -56,11 +56,14 @@ const tileFit = (en, three) => {
   return len > fits ? ` style="font-size:${Math.max(three ? 14 : 18, Math.floor(base * fits / len))}px"` : '';
 };
 
+// A picture from tools/pics (or an absolute path) fills the top of its tile (Dec 28: the this / these / that / those cats).
+const kimg = (f) => `<img class="kimg" alt="" src="data:image/jpeg;base64,${fs.readFileSync(path.isAbsolute(f) ? f : path.join(__dirname, 'pics', f)).toString('base64')}">`;
+
 const body = {
   // Items with an emoji get big picture rows (for children): emoji, the English word, the Ukrainian below.
   // kid, or grid: true → picture tiles (big emoji, the word, Ukrainian only if given); cols: 3 → three smaller tiles a row (for 6+ items)
   words: (c) => (kid || c.grid) ? `<div class="kgrid${kid ? '' : ' flat'}${c.cols === 3 ? ' c3' : ''}">${c.items.map((w, i) => `
-    <div class="ktile t${i % 6}${w.wide ? ' wide' : ''}">${w.svg ? `<span class="kemo ksvg">${w.svg}</span>` : `<span class="kemo">${esc(w.emoji || '')}</span>`}
+    <div class="ktile t${i % 6}${w.wide ? ' wide' : ''}${w.img ? ' pict' : ''}">${w.img ? kimg(w.img) : w.svg ? `<span class="kemo ksvg">${w.svg}</span>` : `<span class="kemo">${esc(w.emoji || '')}</span>`}
       ${w.wide ? '<span class="kwt">' : ''}<span class="kword"${w.wide ? '' : tileFit(w.en.replace(/[\[\]]/g, ''), c.cols === 3)}>${hlw(w.en)}</span>${sayl(w)}${w.ua ? `<span class="ua">${esc(w.ua)}</span>` : ''}${w.wide ? '</span>' : ''}</div>`).join('')}</div>`
     : c.items.some((w) => w.emoji || w.svg) ? `<div class="prows">${c.items.map((w) => `
     <div class="prow">${w.svg ? `<span class="pemo psvg">${w.svg}</span>` : `<span class="pemo">${esc(w.emoji || '')}</span>`}
@@ -299,6 +302,8 @@ const html = `<!doctype html>
   .kgrid .ktile.wide .ksvg,.kgrid .ktile.wide .ksvg svg{height:92px}
   .kwt{display:flex;flex-direction:column;gap:4px;min-width:0}
   .flat .ktile.wide .kword{font-size:27px;margin-top:0}
+  .kgrid .ktile.pict{padding:8px 8px 14px}
+  .kimg{display:block;width:100%;border-radius:20px}
   .ksvg{display:block;height:104px;line-height:0}
   .ksvg svg{height:104px;width:auto}
   .kph{margin-top:18px;display:grid;gap:12px}
