@@ -229,7 +229,8 @@ huggingface.co, about 15 min per hour of audio).
     "Is that a thing?" → `is-that-a-thing`) = `{en, ua, pic, hl?, versions?, together?, gloss?, clips: [{v, s, e, line,
     note, noteUa?, around?, hidden?}]}`: v = YouTube id, s/e = where the line starts/ends (seconds; exact decimals when
     known), note = the 💡 note in English, noteUa in Ukrainian, around = `[[start, end, line], …]` 1–2 lines before and
-    after (for "With context"), hidden = kept but not shown, hl = a regex for other forms of the word ("rip[- ]?off"),
+    after (for "With context"), hidden = kept but not shown, hl = a regex for other forms of the word ("rip[- ]?off"), hlUa = the Ukrainian of a highlighted form that means
+    something else (`{"that’s": "…"}` among this · these; keys in small letters with ’),
     tall = a YouTube Short (portrait; the player shows its top third at full width, where the faces are, and edit mode sets it for a /shorts/ link).
     **Slang and too-hard words say so in their tap bubble** (his wish; nothing in the captions themselves): a
     dot and a small note under the translation. `words/tags.json` = `{slang, vslang, rude, hard}` lists for the whole

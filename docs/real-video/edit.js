@@ -108,6 +108,7 @@ function wordText(w){
   const head = {en: w.en || '', ua: w.ua || '', pic: w.pic || ''};
   if (w.ru) head.ru = w.ru;   // Russian: one student only (Nov 24), kept as it is
   if (w.hl) head.hl = w.hl;
+  if (w.hlUa) head.hlUa = w.hlUa;   // a yellow form's own Ukrainian, kept as it is
   const clips = w.clips.map((c) => {
     const o = {v: c.v, s: c.s, e: c.e, line: c.line || ''};
     if (c.note) o.note = c.note;

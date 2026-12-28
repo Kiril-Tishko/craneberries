@@ -2,7 +2,8 @@
   "en": "this · these",
   "ua": "цей, ця, це · ці (поруч)",
   "pic": "👇",
-  "hl": "\\b(?:this|these)\\b",
+  "hl": "\\b(?:this|these|that[’']s)\\b",
+  "hlUa": {"that’s": "а то (далі від неї)"},
   "together": {"come here":"іди сюди", "get you in and out":"(So get you in and out of here = щоб ви могли зайти й вийти)", "what about":"а як щодо", "hold up":"підніміть, покажіть", "how much are":"скільки коштують", "plus tax":"плюс податок"},
   "gloss": {
     "hi": "привіт",

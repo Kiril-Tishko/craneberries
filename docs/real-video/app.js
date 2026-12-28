@@ -380,7 +380,9 @@ function tapLine(text){
 function tapGloss(el){
   const mk = el.closest('mark');
   const wt = RU ? word.ru : word.ua;
-  if (mk) return wt ? {en: mk.textContent, ua: wt, box: mk} : null;
+  // A yellow form with a meaning of its own ("that’s" among this · these): hlUa has its Ukrainian.
+  const own = mk && !RU && (word.hlUa || {})[wbase(mk.textContent)];
+  if (mk) return own || wt ? {en: mk.textContent, ua: own || wt, box: mk} : null;
   const ph = el.closest('.ph');
   if (ph) {
     const k = Object.keys(word.together || {}).find((x) => wbase(x) === wbase(ph.textContent));
@@ -1121,7 +1123,7 @@ $('corner').onclick = () => {
   corner = [];
   // Leaving goes through the same question as ✕ when something isn't saved (Dec 16: the corner left without asking).
   if (App.toggleEdit) { if (App.editing && App.leaveEdit) App.leaveEdit(); else App.toggleEdit(); return; }
-  const s = document.createElement('script'); s.src = 'edit.js?v=10'; s.onload = () => App.toggleEdit(); document.head.appendChild(s);
+  const s = document.createElement('script'); s.src = 'edit.js?v=11'; s.onload = () => App.toggleEdit(); document.head.appendChild(s);
 };
 let resizeT = null;
 window.addEventListener('resize', () => { hidePop(); clearTimeout(resizeT); resizeT = setTimeout(sizeCaption, 150); });
