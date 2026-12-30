@@ -143,6 +143,9 @@ huggingface.co, about 15 min per hour of audio).
   "One sound: «поз». Ends in z." stayed). One word alone is fine when that word is the problem.
   Never repeat a pair the student already had (check their earlier lessons' cards and their `brief` first).
   Fast-speech forms from the lesson (let me → "lemme") are a good alternative.
+- **Two sentences in one card row** (wanted / didn't want): each translation on its own line under them ("\n" in the
+  `note`), never side by side (his mark-up, Dec 30). A picture shows the action itself (do the dishes = a plate under the
+  tap, not a plate with a fork), and a short phrase stays on one line (`wide: true` when a tile is too narrow).
 - The **full mistakes report** is for the teacher only, on the site, with timestamps and priorities.
 - A **report on the teacher**: their own English (quote, better version, why) and their teaching
   (what worked, what to try next time). **Be as blunt as possible**: only the teacher reads it. Keep
