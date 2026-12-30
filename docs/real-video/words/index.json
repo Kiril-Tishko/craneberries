@@ -7,6 +7,7 @@
   {"slug":"a-police-chase","en":"a police chase","ua":"поліцейська погоня","pic":"🚓","n":1},
   {"slug":"accept","en":"accept","ua":"приймати","pic":"✅","n":4},
   {"slug":"an-ad","en":"an ad","ua":"реклама (оголошення)","pic":"📺","n":4},
+  {"slug":"animal-shelter","en":"animal shelter","ua":"притулок для тварин","pic":"🐶","n":4},
   {"slug":"announce","en":"announce","ua":"оголошувати, оголосити","pic":"📢","n":3},
   {"slug":"are-there-any-questions","en":"Are there any questions?","ua":"Є запитання?","pic":"🙋","n":1},
   {"slug":"argue","en":"argue","ua":"сперечатися","pic":"🗣️","n":6},
@@ -222,6 +223,7 @@
   {"slug":"without-further-ado","en":"without further ado","ua":"без зайвих слів (одразу до справи)","pic":"🎤","n":4},
   {"slug":"word","en":"word","ua":"слово","pic":"💬","n":3},
   {"slug":"world","en":"world","ua":"світ","pic":"🌍","n":3},
+  {"slug":"would-rather","en":"would rather","ua":"краще б, радше","pic":"🚶‍♀️","n":3},
   {"slug":"you-dont-believe-me","en":"You don’t believe me?","ua":"Ти мені не віриш?","pic":"🤨","n":3},
   {"slug":"youre-lucky","en":"You’re lucky.","ua":"Тобі пощастило.","pic":"🍀","n":2},
   {"slug":"youre-on-mute","en":"You’re on mute.","ua":"У вас вимкнений мікрофон.","pic":"🔇","n":2}
