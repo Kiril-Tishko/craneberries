@@ -802,6 +802,7 @@ function view(s){
     <div class="rules">${s.rows.map(([icon, head, text, ex]) => `<div class="rulebox"><div class="rh">${icon} ${xs(head)}</div>
       ${text ? `<div class="rt">${xs(text)}</div>` : ''}<div class="rx">${ex.split(' · ').map((x) => `<div>${xs(x).replace(/\[([^\]]+)\]/g, '<span class="hlw">$1</span>')}</div>`).join('')}</div></div>`).join('')}</div>`;
   if (s.t === 'flip'){
+    // icon, who, btn (Dec 30): her own sentence with a word or a frame, where the answer is only a 💡 Example
     // The answer is shown where it was asked: when the prompt is the English sentence with a gap or only its
     // start, the full sentence takes its place (never both). A Ukrainian prompt or a crossed-out wrong form stays.
     const full = s.ans.replace(/[\[\]]/g, '');
@@ -809,7 +810,7 @@ function view(s){
     const inPlace = s.inline != null ? s.inline : (/_|…/.test(s.subj) || s.dots !== false || start !== s.subj || full.toLowerCase().startsWith(start.toLowerCase()));
     const hl = esc(s.ans).replace(/\[([^\]]+)\]/g, '<span class="hlw">$1</span>');
     return `
-    <div class="who swapw">🔁 ${esc(s.who || 'Now say it about someone else')}</div>
+    <div class="who swapw">${s.icon || '🔁'} ${esc(s.who || 'Now say it about someone else')}</div>
     ${s.pic ? `<div class="pic${s.anim ? ' anim anim-' + s.anim : ''}" aria-hidden="true">${picHtml(s.pic)}</div>` : ''}
     ${s.hear ? `<div class="them"><div class="t"><span class="lbl">You hear</span>${esc(s.hear)}</div>${spk(s.hear)}</div>` : ''}
     ${s.from ? `<div class="when" style="font-size:clamp(18px,3vh,24px)">${xs(s.from)}</div>` : ''}
@@ -817,12 +818,12 @@ function view(s){
       <div class="big" data-hide-on-ans>${xs(s.subj)}${s.dots === false ? '' : ' …'}</div>
       <div class="big inplace" data-part="ans" hidden>${hl}</div></div>
     ${typedBox(s)}
-    <div class="row"><button class="btn" data-show="ans">Answer</button>${spk(full) ? `<button class="btn" data-say="${esc(full)}" data-listen hidden>🔊 Listen</button>` : ''}${Make.btn(s)}</div>
+    <div class="row"><button class="btn" data-show="ans">${esc(s.btn || 'Answer')}</button>${spk(full) ? `<button class="btn" data-say="${esc(full)}" data-listen hidden>🔊 Listen</button>` : ''}${Make.btn(s)}</div>
     ${Make.fb(s)}` : `
     <div class="big">${xs(s.subj)}</div>
     <div class="ans big2" data-part="ans" hidden><span class="row" style="align-items:center"><span>${hl}</span> ${spk(full)}</span></div>
     ${typedBox(s)}
-    <div class="row"><button class="btn" data-show="ans">Answer</button>${Make.btn(s)}</div>
+    <div class="row"><button class="btn" data-show="ans">${esc(s.btn || 'Answer')}</button>${Make.btn(s)}</div>
     ${Make.fb(s)}`}`;
   }
   if (s.t === 'notice'){

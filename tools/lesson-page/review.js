@@ -58,7 +58,7 @@ fs.writeFileSync(dir + '/review.html', `<!doctype html><html><head><meta charset
       }
       if (o.t === 'flip' && o.subj && o.ans) {
         const s = plain(o.subj).replace(/~~/g, ''), a = plain(o.ans).replace(/[[\]]/g, '');
-        if (!/_|…|\.\.\./.test(s) && !a.toLowerCase().startsWith(s.toLowerCase().replace(/[.?!]$/, '')) && !/~~/.test(o.subj)) flag(where, `the start "${s}" doesn't lead to "${a}"`);
+        if (!o.btn && !/_|…|\.\.\./.test(s) && !a.toLowerCase().startsWith(s.toLowerCase().replace(/[.?!]$/, '')) && !/~~/.test(o.subj)) flag(where, `the start "${s}" doesn't lead to "${a}"`);
       }
       if (['recall', 'flip'].includes(o.t) && ask && !/before you go/i.test(sec.label)) {   // the final check repeats on purpose
         const key = plain(ask).toLowerCase().replace(/[^\p{L}\p{N} ]/gu, '').trim();

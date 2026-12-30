@@ -779,6 +779,11 @@ huggingface.co, about 15 min per hour of audio).
     cat', 'цей кіт · поруч'], …]}` (4 fit; a tap says the words).
   - **Never put personal data on a page**: no student names (sign emails with a made-up name), no real
     details of their work or life (company deals, customers, places, dates of birth). Use made-up, general examples.
+  - **Her own sentences, out loud** (Dec 30, his pick: single words come easily, making sentences is the hard part): a `flip`
+    with `icon: '🗣️'`, `who`, `btn: '💡 Example'`, where the answer is only an example she may open: finish a frame
+    (`subj: 'I’m scared of …'`), a word (`subj: 'shelter'`, `from` its Ukrainian), two words in one sentence
+    (`'stuff + had a fight'`), make it longer (`from: 'I was tired.'`, `subj: 'I was tired, but …'`); then a story from 5
+    words (a `notice` with only the words) and one story to read. The picture never gives the example away.
   - **No role-play** for now: he didn't like how it worked. Leave it out unless he asks for it.
   - **Open questions about her** (`{t:'turn', them, hint, ans}`: "What were you doing at 9 this morning?"): only the English
     question, `cue: ''` (his words: "Just leave the main question").
