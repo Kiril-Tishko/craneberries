@@ -758,8 +758,10 @@ function view(s){
     // The sentence is one line from the first step to the answer, so nothing on it moves (his wish, Nov 24): the
     // hidden words are their own letters in clear ink, each over a short line (one line per letter, so a one-letter
     // word gets one), the first step shows the lines, the second each word's first letter, the third the words.
+    // first: 'need' = only this word's first letter shows at the letters step (Jan 2, his wish: "only the n").
+    const lets = s.first ? String(s.first).split(' ') : null;
     const blanks = (w) => w.split(' ').map((x) => [...x].map((c, i) => (/[\p{L}\p{N}]/u.test(c)
-      ? `<span class="gc${i === 0 ? ' f' : ''}">${esc(c)}</span>` : `<span class="gc p">${esc(c)}</span>`)).join('')).join(' ');
+      ? `<span class="gc${i === 0 && (!lets || lets.includes(x)) ? ' f' : ''}">${esc(c)}</span>` : `<span class="gc p">${esc(c)}</span>`)).join('')).join(' ');
     const sentence = s.en.split(/(\[[^\]]+\])/).map((x) => (/^\[/.test(x) ? `<span class="hlw gw">${blanks(x.slice(1, -1))}</span>` : esc(x))).join('');
     return `
     <div class="who">🧠 Say it in English</div>

@@ -636,7 +636,8 @@ huggingface.co, about 15 min per hour of audio).
     then the words appear right where their blanks were (`.gapline` in engine.html, `data-step` 1 → 3).
     `hint: 1` on a recall shows the gap line from the start, as if Hint were already pressed (the button then gives the
     first letter); `hint: 2` shows the first letters too (the button is then Answer): «Це абсурд!» → "That's
-    r_________!", so the answer can't be "absurd". Use them only where the next rule says or when he asks: older words'
+    r_________!", so the answer can't be "absurd". `first: 'need'` with `hint: 2` = only that word's first letter shows ("I n___ __ ___ some bread.").
+    Use them only where the next rule says or when he asks: older words'
     gap lines too stay hidden until Hint (his wish).
     The blanks have one place per letter: "a" or "I" gets one blank, never two.
     **Give `hint: 1` to every recall whose Ukrainian has more than one fair English translation** (his rule):
