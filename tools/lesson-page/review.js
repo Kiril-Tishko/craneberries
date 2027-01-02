@@ -45,6 +45,7 @@ fs.writeFileSync(dir + '/review.html', `<!doctype html><html><head><meta charset
         if (!ru && /[ыэъёЫЭЪЁ]/.test(t)) flag(where, `Russian letters on a Ukrainian page (${k}): "${t}"`);
         if (ru && /[іїєґІЇЄҐ]/.test(t)) flag(where, `Ukrainian letters on a Russian page (${k}): "${t}"`);
       }
+      if (o.t === 'phrase' && /[\[\]]/.test(o.en || '')) flag(where, `brackets show as they are on this screen: "${o.en}"`);
       if (o.t === 'recall' && !/\[[^\]]+\]/.test(o.en || '')) flag(where, `recall with nothing hidden: "${o.en}"`);
       // Make a sentence (Dec 25): his choice, 🏠 homework only; its 💡 example has the word in it
       if (o.t === 'make' && !sec.home) flag(where, `Make a sentence outside 🏠 homework (his choice: homework only)`);
